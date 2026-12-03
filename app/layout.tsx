@@ -2,10 +2,12 @@ import type { Metadata, Viewport } from 'next'
 import { Mona_Sans, Newsreader } from 'next/font/google'
 import { SiteFooter } from '@/components/SiteFooter'
 import { SiteHeader } from '@/components/SiteHeader'
+import { ThemeProvider } from '@/components/ThemeProvider'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import './styles/globals.css'
 
-// Font theme Midnight: Mona Sans (tiêu đề rộng wdth 125 nét 300, giao diện ở độ rộng thường) và
-// Newsreader (văn bản bài viết, chất học thuật). Cả hai có bộ chữ tiếng Việt; next/font tự host.
+// Font: Mona Sans (giao diện, tiêu đề) và Newsreader (văn bản bài viết, chất học thuật).
+// Cả hai có bộ chữ tiếng Việt; next/font tự host, không gọi Google lúc chạy.
 const mona = Mona_Sans({
   subsets: ['latin', 'latin-ext', 'vietnamese'],
   axes: ['wdth'],
@@ -27,22 +29,30 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  // Nền xanh đêm của theme (giá trị hex tương ứng --color-paper; thẻ meta không đọc được biến CSS).
-  themeColor: '#070d24',
+  // Màu thanh trình duyệt theo nền (hex tương ứng --background; thẻ meta không đọc được biến CSS).
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f9fafc' },
+    { media: '(prefers-color-scheme: dark)', color: '#070d24' },
+  ],
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi" className={`${mona.variable} ${newsreader.variable} overflow-x-clip`}>
+    // suppressHydrationWarning: next-themes gắn class "dark" trước khi React hydrate.
+    <html lang="vi" suppressHydrationWarning className={`${mona.variable} ${newsreader.variable} overflow-x-clip`}>
       <body className="flex min-h-dvh flex-col overflow-x-clip">
-        <a href="#main" className="skip">
-          Bỏ qua menu
-        </a>
-        <SiteHeader />
-        <main id="main" className="flex-1">
-          {children}
-        </main>
-        <SiteFooter />
+        <ThemeProvider>
+          <TooltipProvider>
+            <a href="#main" className="skip">
+              Bỏ qua menu
+            </a>
+            <SiteHeader />
+            <main id="main" className="flex-1">
+              {children}
+            </main>
+            <SiteFooter />
+          </TooltipProvider>
+        </ThemeProvider>
       </body>
     </html>
   )

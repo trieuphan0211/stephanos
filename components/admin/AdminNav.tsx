@@ -30,7 +30,7 @@ function NavList({ groups, pathname }: { groups: AdminNavGroup[]; pathname: stri
     <nav aria-label="Quản trị" className="grid gap-lg">
       {groups.map((g) => (
         <div key={g.label}>
-          <p className="face-label mb-2xs text-sm text-muted">
+          <p className="face-label mb-2xs text-sm text-muted-foreground">
             {g.label}
           </p>
           <ul className="grid">
@@ -39,10 +39,10 @@ function NavList({ groups, pathname }: { groups: AdminNavGroup[]; pathname: stri
                 <Link
                   href={i.href as Route}
                   aria-current={isCurrent(i.href) ? 'page' : undefined}
-                  className="flex min-h-9 items-center justify-between gap-xs border-l-2 border-transparent py-2xs pl-sm text-ink no-underline transition-colors duration-(--dur-short) hover:bg-paper-3 aria-[current=page]:border-accent aria-[current=page]:bg-paper-3 aria-[current=page]:font-semibold"
+                  className="flex min-h-9 items-center justify-between gap-xs border-l-2 border-transparent py-2xs pl-sm text-ink no-underline transition-colors duration-(--dur-short) hover:bg-paper-3 aria-[current=page]:border-brand aria-[current=page]:bg-paper-3 aria-[current=page]:font-semibold"
                 >
                   <span className="min-w-0 truncate">{i.label}</span>
-                  {i.private && <span className="pr-xs text-xs text-muted">riêng tư</span>}
+                  {i.private && <span className="pr-xs text-xs text-muted-foreground">riêng tư</span>}
                 </Link>
               </li>
             ))}

@@ -2,12 +2,20 @@
 
 import Link from 'next/link'
 import type { Route } from 'next'
+import { SearchIcon } from 'lucide-react'
 import { useId, useMemo, useState } from 'react'
-import { Badge } from '@/components/Badge'
+import { Badge as FlagBadge } from '@/components/Badge'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { cn } from '@/lib/utils'
 
-// Danh sách dạng mục lục: mỗi mục một hàng kẻ mảnh, tiêu đề bên trái, tóm tắt ở giữa, ngày ở mép phải.
-// Cả hàng bấm được (link kéo giãn phủ hàng) và sáng lên một bậc khi trỏ chuột.
-// Dữ liệu render sẵn ở server; lọc chỉ ẩn/hiện.
+// Danh sách entry có bộ lọc. Dữ liệu render sẵn ở server; lọc phía client chỉ ẩn/hiện.
+// Hai kiểu hiển thị:
+//   - "cards": lưới card (papers, dự án, sách...), cả card bấm được.
+//   - "rows": hàng kẻ mảnh (các collection còn lại, admin), cả hàng bấm được.
 
 export type ListFlag = 'private' | 'draft' | 'off'
 
@@ -19,13 +27,14 @@ export type ListItem = {
   year: string | null
   tags: string[]
   facets: Record<string, string>
-  /** Các mẩu tóm tắt (hiển thị tách nhau, không nối bằng dấu chấm giữa). */
+  /** Các mẩu tóm tắt (hiển thị tách nhau, không nối bằng dấu chấm giữa). Mẩu đầu là dòng mô tả. */
   summary: string[]
   /** Chỉ dùng trong admin. */
   flags?: ListFlag[]
 }
 
 export type FacetDef = { name: string; label: string; options: { value: string; label: string }[] }
+export type ListView = 'cards' | 'rows'
 
 const FLAG_LABEL: Record<ListFlag, { text: string; tone: 'private' | 'draft' | 'neutral' }> = {
   private: { text: 'riêng tư', tone: 'private' },
@@ -33,17 +42,22 @@ const FLAG_LABEL: Record<ListFlag, { text: string; tone: 'private' | 'draft' | '
   off: { text: 'khu vực đang tắt', tone: 'neutral' },
 }
 
+/** Giá trị "tất cả" của Select (Radix không cho value rỗng). */
+const ALL = '__all'
+
 export function EntryList({
   items,
   facets,
   headingLevel = 2,
   countInHead = false,
+  view = 'rows',
 }: {
   items: ListItem[]
   facets: FacetDef[]
   headingLevel?: 2 | 3
   /** Đầu trang đã hiện tổng số mục: bộ lọc chỉ báo số khi đang lọc. */
   countInHead?: boolean
+  view?: ListView
 }) {
   const uid = useId()
   const [q, setQ] = useState('')
@@ -61,101 +75,186 @@ export function EntryList({
   const needle = q.trim().toLowerCase()
   const shown = items.filter((i) => {
     for (const [k, v] of Object.entries(sel)) {
-      if (!v) continue
+      if (!v || v === ALL) continue
       if (k === '__year' ? i.year !== v : k === '__tag' ? !i.tags.includes(v) : i.facets[k] !== v) return false
     }
     return !needle || `${i.title} ${i.summary.join(' ')}`.toLowerCase().includes(needle)
   })
   const filtered = shown.length !== items.length
+  const reset = () => {
+    setQ('')
+    setSel({})
+  }
 
   return (
-    <div className="grid gap-xl">
+    <div className="grid gap-6">
       {items.length > 1 && (
-        <form role="search" className="flex flex-wrap items-end gap-x-md gap-y-md bg-paper-2 p-md" onSubmit={(e) => e.preventDefault()}>
-          <div className="grid min-w-0 flex-[1_1_16rem] gap-2xs">
-            <label className="text-sm text-ink-2" htmlFor={`${uid}-q`}>Tìm trong danh sách</label>
-            <input placeholder="Lọc theo tiêu đề hoặc tóm tắt" className="min-h-12 w-full border border-muted bg-paper px-sm text-md text-ink placeholder:text-muted hover:border-ink-2 focus-visible:-outline-offset-1 disabled:cursor-not-allowed disabled:opacity-55" id={`${uid}-q`} name="q" type="search" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} />
+        <form role="search" className="flex flex-wrap items-end gap-3" onSubmit={(e) => e.preventDefault()}>
+          <div className="grid min-w-0 flex-[1_1_18rem] gap-1.5">
+            <label className="text-xs font-medium text-muted-foreground" htmlFor={`${uid}-q`}>
+              Tìm trong danh sách
+            </label>
+            <div className="relative">
+              <SearchIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                id={`${uid}-q`}
+                name="q"
+                type="search"
+                autoComplete="off"
+                placeholder="Lọc theo tiêu đề hoặc tóm tắt"
+                className="h-10 pl-9"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+              />
+            </div>
           </div>
           {allFacets.map((f) => (
-            <div key={f.name} className="grid min-w-0 gap-2xs">
-              <label className="text-sm text-ink-2" htmlFor={`${uid}-${f.name}`}>{f.label}</label>
-              <select
-                className="min-h-12 w-full border border-muted bg-paper px-sm text-md text-ink hover:border-ink-2 focus-visible:-outline-offset-1 disabled:cursor-not-allowed disabled:opacity-55"
-                id={`${uid}-${f.name}`}
-                name={f.name}
-                value={sel[f.name] ?? ''}
-                onChange={(e) => setSel((s) => ({ ...s, [f.name]: e.target.value }))}
-              >
-                <option value="">Tất cả</option>
-                {f.options.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
+            <div key={f.name} className="grid min-w-0 gap-1.5">
+              <label className="text-xs font-medium text-muted-foreground" id={`${uid}-${f.name}-l`}>
+                {f.label}
+              </label>
+              <Select value={sel[f.name] ?? ALL} onValueChange={(v) => setSel((s) => ({ ...s, [f.name]: v }))}>
+                <SelectTrigger aria-labelledby={`${uid}-${f.name}-l`} className="h-10 min-w-36 data-[size=default]:h-10">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={ALL}>Tất cả</SelectItem>
+                  {f.options.map((o) => (
+                    <SelectItem key={o.value} value={o.value}>
+                      {o.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           ))}
-          <p className="tabular flex min-h-12 basis-full items-center text-sm whitespace-nowrap text-muted empty:sr-only sm:ml-auto sm:basis-auto" aria-live="polite">
+          <p className="flex h-10 items-center text-sm whitespace-nowrap text-muted-foreground tabular-nums empty:sr-only sm:ml-auto" aria-live="polite">
             {filtered ? `${shown.length} trên ${items.length} mục` : countInHead ? '' : `${items.length} mục`}
           </p>
         </form>
       )}
 
       {shown.length === 0 ? (
-        <p className="text-ink-2">
-          Không có mục nào khớp bộ lọc.{' '}
-          <button
-            type="button"
-            className="cursor-pointer text-ink underline decoration-rule-2 underline-offset-[0.2em] hover:decoration-accent"
-            onClick={() => {
-              setQ('')
-              setSel({})
-            }}
-          >
+        <div className="grid justify-items-start gap-3 rounded-xl border border-dashed border-border p-8">
+          <p className="text-foreground">Không có mục nào khớp bộ lọc.</p>
+          <Button type="button" variant="outline" onClick={reset}>
             Bỏ lọc
-          </button>
-        </p>
-      ) : (
-        <ul className="-mx-md border-t border-rule-2">
+          </Button>
+        </div>
+      ) : view === 'cards' ? (
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((i) => (
-            <li
-              key={i.id}
-              className="relative grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-(--gap-columns) gap-y-xs border-b border-rule px-md py-lg transition-colors duration-(--dur-short) ease-out has-[a:hover]:bg-paper-2 has-[a:focus-visible]:bg-paper-2 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_minmax(0,1fr)]"
-            >
-              <Heading className="face-item col-start-1 max-w-none text-title">
-                {/* after: phủ cả hàng để bấm ở đâu cũng mở bài; badge và tóm tắt nằm dưới lớp này. */}
-                <Link href={i.href as Route} className="text-ink no-underline after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus focus-visible:after:outline-solid">
-                  {i.title}
-                </Link>
-              </Heading>
-              <div className="col-span-full flex min-w-0 flex-wrap gap-x-md gap-y-xs lg:col-span-1 lg:col-start-2 lg:row-start-1">
-                {i.flags && i.flags.length > 0 && (
-                  <span className="inline-flex flex-wrap gap-2xs">
-                    {i.flags.map((f) => (
-                      <Badge key={f} tone={FLAG_LABEL[f].tone}>
-                        {FLAG_LABEL[f].text}
-                      </Badge>
-                    ))}
-                  </span>
-                )}
-                {i.summary.length > 0 && (
-                  <ul className="flex flex-wrap gap-x-lg gap-y-2xs text-muted">
-                    {i.summary.map((s, n) => (
-                      <li key={n} className="first:text-ink-2">
-                        {s}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-              {i.date && (
-                <time className="col-start-2 row-start-1 justify-self-end text-sm whitespace-nowrap text-muted tabular lg:col-start-3" dateTime={i.date}>
-                  {i.date}
-                </time>
-              )}
+            <li key={i.id}>
+              <EntryCard item={i} Heading={Heading} />
             </li>
           ))}
         </ul>
+      ) : (
+        <ul className="-mx-3 grid">
+          {shown.map((i) => (
+            <li key={i.id}>
+              <EntryRow item={i} Heading={Heading} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+function Flags({ flags }: { flags?: ListFlag[] }) {
+  if (!flags || flags.length === 0) return null
+  return (
+    <span className="relative z-10 inline-flex flex-wrap gap-1">
+      {flags.map((f) => (
+        <FlagBadge key={f} tone={FLAG_LABEL[f].tone}>
+          {FLAG_LABEL[f].text}
+        </FlagBadge>
+      ))}
+    </span>
+  )
+}
+
+/** Link tiêu đề phủ cả khối cha (after:inset-0) để bấm ở đâu cũng mở bài. */
+function StretchedLink({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) {
+  return (
+    <Link
+      href={href as Route}
+      data-slot="entry-link"
+      className={cn("text-foreground outline-none after:absolute after:inset-0 after:rounded-[inherit] after:content-['']", className)}
+    >
+      {children}
+    </Link>
+  )
+}
+
+function EntryCard({ item: i, Heading }: { item: ListItem; Heading: 'h2' | 'h3' }) {
+  const [lead, ...rest] = i.summary
+  return (
+    <Card className="group relative h-full gap-4 transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg hover:shadow-umbra/10 hover:ring-brand/40 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring">
+      <CardHeader className="gap-2">
+        <div className="flex items-center justify-between gap-3">
+          {rest.length > 0 ? <Badge variant="secondary">{rest[rest.length - 1]}</Badge> : <span />}
+          {i.date && (
+            <time className="text-xs text-muted-foreground tabular-nums" dateTime={i.date}>
+              {i.date}
+            </time>
+          )}
+        </div>
+        <CardTitle className="text-lg leading-snug font-semibold">
+          <Heading className="text-[length:inherit] leading-[inherit] tracking-normal">
+            <StretchedLink href={i.href}>{i.title}</StretchedLink>
+          </Heading>
+        </CardTitle>
+        <Flags flags={i.flags} />
+      </CardHeader>
+      {(lead || rest.length > 1) && (
+        <CardContent className="grid gap-2 text-sm">
+          {lead && <p className="line-clamp-2 text-foreground-2">{lead}</p>}
+          {rest.length > 1 && (
+            <ul className="flex flex-wrap gap-x-3 gap-y-1 text-muted-foreground">
+              {rest.slice(0, -1).map((s, n) => (
+                <li key={n}>{s}</li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      )}
+      {i.tags.length > 0 && (
+        <CardFooter className="mt-auto flex-wrap gap-1.5 border-0 bg-transparent pt-0">
+          {i.tags.slice(0, 4).map((t) => (
+            <Badge key={t} variant="outline" className="font-normal text-muted-foreground">
+              #{t}
+            </Badge>
+          ))}
+        </CardFooter>
+      )}
+    </Card>
+  )
+}
+
+function EntryRow({ item: i, Heading }: { item: ListItem; Heading: 'h2' | 'h3' }) {
+  return (
+    <div className="relative grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-6 gap-y-1.5 border-b border-border px-3 py-4 transition-colors duration-200 has-[a:hover]:bg-muted/60 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_auto]">
+      <Heading className="col-start-1 text-base leading-snug font-semibold tracking-normal">
+        <StretchedLink href={i.href}>{i.title}</StretchedLink>
+      </Heading>
+      <div className="col-span-full flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-sm lg:col-span-1 lg:col-start-2 lg:row-start-1">
+        <Flags flags={i.flags} />
+        {i.summary.length > 0 && (
+          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground">
+            {i.summary.map((s, n) => (
+              <li key={n} className="first:text-foreground-2">
+                {s}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      {i.date && (
+        <time className="col-start-2 row-start-1 justify-self-end text-xs whitespace-nowrap text-muted-foreground tabular-nums lg:col-start-3" dateTime={i.date}>
+          {i.date}
+        </time>
       )}
     </div>
   )

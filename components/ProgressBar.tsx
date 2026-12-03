@@ -12,7 +12,7 @@ export function ProgressBar({ value, label }: { value: number; label?: string })
         aria-label={label ?? 'Tiến độ'}
       >
         {/* Vẽ bằng transform (không animate width). */}
-        <span className="absolute inset-0 origin-left bg-accent" style={{ transform: `scaleX(${v / 100})` }} />
+        <span className="absolute inset-0 origin-left bg-brand" style={{ transform: `scaleX(${v / 100})` }} />
       </span>
       <span className="face-label tabular min-w-[3.5ch] text-right text-sm text-ink">{v}%</span>
     </span>

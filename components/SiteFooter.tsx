@@ -1,35 +1,49 @@
 import Link from 'next/link'
 import type { Route } from 'next'
 import { Mark } from '@/components/Mark'
-import { publicSections } from '@/lib/sections'
+import { publicNavGroups } from '@/components/SiteHeader'
 
-/** Cuối trang: vòng nguyệt quế, một câu về cái tên và vài liên kết thật. Gọn, không lấn trang ngắn. */
+/** Cuối trang: logo + ý nghĩa cái tên bên trái, các cột liên kết theo khu vực (chỉ mục công khai). */
 export function SiteFooter() {
-  const about = publicSections().includes('about')
+  const groups = publicNavGroups()
   return (
-    <footer className="border-t border-rule bg-paper-2 py-xl">
-      <div className="container-page flex flex-wrap items-center justify-between gap-x-xl gap-y-lg">
-        <div className="flex items-center gap-md">
-          <Mark size={44} className="shrink-0 text-ink" />
-          <p className="grid gap-2xs">
-            <span className="face-display text-lg leading-tight text-ink">Stephanos, tiếng Hy Lạp là vòng nguyệt quế.</span>
-            <span className="text-sm text-muted">Sổ tay của Phan Ngọc Triệu.</span>
+    <footer className="mt-auto border-t border-border bg-card/40">
+      <div className="container-page grid gap-10 py-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+        <div className="grid content-start justify-items-start gap-3">
+          <Mark size={44} className="text-foreground" />
+          <p className="text-base font-semibold tracking-tight text-foreground">Stephanos</p>
+          <p className="max-w-[34ch] text-sm text-muted-foreground">
+            Tiếng Hy Lạp là vòng nguyệt quế. Sổ tay học thuật và đời sống của Phan Ngọc Triệu.
           </p>
         </div>
-        <ul className="flex flex-wrap gap-lg">
-          <li>
-            <Link href={'/tags' as Route} className="text-ink-2 focus-visible:outline-offset-4">
-              Tags
-            </Link>
-          </li>
-          {about && (
-            <li>
-              <Link href={'/about' as Route} className="text-ink-2 focus-visible:outline-offset-4">
-                Hồ sơ
-              </Link>
-            </li>
-          )}
-        </ul>
+        <nav aria-label="Liên kết cuối trang" className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+          {groups.map((g) => (
+            <div key={g.key} className="grid content-start gap-3">
+              <p className="text-sm font-medium text-foreground">{g.label}</p>
+              <ul className="grid gap-2">
+                {g.links.map((l) => (
+                  <li key={l.href}>
+                    <Link
+                      href={l.href as Route}
+                      data-slot="footer-link"
+                      className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+      </div>
+      <div className="border-t border-border">
+        <div className="container-page flex flex-wrap items-center justify-between gap-2 py-5 text-xs text-muted-foreground">
+          <span>Phan Ngọc Triệu</span>
+          <Link href={'/tags' as Route} data-slot="footer-link" className="transition-colors hover:text-foreground">
+            Tất cả tag
+          </Link>
+        </div>
       </div>
     </footer>
   )

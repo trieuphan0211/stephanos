@@ -14,7 +14,7 @@ export function TagList({ tags, counts, size = 'sm' }: { tags: string[]; counts?
           <Link href={tagHref(t)} className={lg ? 'face-display no-underline-link text-2xl text-ink' : 'text-sm text-ink'}>
             #{t}
           </Link>
-          {counts?.[t] !== undefined && <span className={`tabular text-muted ${lg ? 'text-sm' : 'text-xs'}`}>{counts[t]}</span>}
+          {counts?.[t] !== undefined && <span className={`tabular text-muted-foreground ${lg ? 'text-sm' : 'text-xs'}`}>{counts[t]}</span>}
         </li>
       ))}
     </ul>

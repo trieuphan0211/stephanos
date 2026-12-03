@@ -1,7 +1,9 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
+import { PauseIcon, PlayIcon } from 'lucide-react'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { Button } from '@/components/ui/button'
 
 export type GraphNodeInput = { href: string; title: string; kind: string; tags: string[] }
 
@@ -84,10 +86,24 @@ export function KnowledgeGraph({ entries }: { entries: GraphNodeInput[] }) {
     if (!wrap || !canvas || !ctx) return
     const { nodes, edges } = buildGraph(entries)
 
-    const css = getComputedStyle(wrap)
-    const color = (name: string) => css.getPropertyValue(name).trim()
-    const C = { ink: color('--color-ink'), muted: color('--color-muted'), rule: color('--color-rule-2'), accent: color('--color-accent') }
-    const font = css.fontFamily
+    // Màu đọc từ token; đọc lại khi đổi sáng/tối (class "dark" trên <html> thay đổi).
+    const C = { ink: '', muted: '', rule: '', accent: '' }
+    let font = ''
+    const readColors = () => {
+      const css = getComputedStyle(wrap)
+      const color = (name: string) => css.getPropertyValue(name).trim()
+      C.ink = color('--foreground')
+      C.muted = color('--muted-foreground')
+      C.rule = color('--border-strong')
+      C.accent = color('--brand')
+      font = css.fontFamily
+    }
+    readColors()
+    const mo = new MutationObserver(() => {
+      readColors()
+      draw()
+    })
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
 
     let w = 0, h = 0, raf = 0, visible = true, last = performance.now()
     let rotY = 0.6, rotX = -0.35
@@ -269,6 +285,7 @@ export function KnowledgeGraph({ entries }: { entries: GraphNodeInput[] }) {
     start()
     return () => {
       cancelAnimationFrame(raf)
+      mo.disconnect()
       ro.disconnect()
       io.disconnect()
       document.removeEventListener('visibilitychange', onVis)
@@ -280,31 +297,27 @@ export function KnowledgeGraph({ entries }: { entries: GraphNodeInput[] }) {
   }, [entries, router])
 
   return (
-    <figure className="grid min-w-0 gap-sm">
-      <div ref={wrapRef} className="relative aspect-square w-full min-w-0 touch-none bg-paper-2 select-none sm:aspect-[5/4]">
+    <figure className="grid min-w-0">
+      <div ref={wrapRef} className="relative aspect-square w-full min-w-0 touch-none select-none sm:aspect-[5/4]">
         <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full" />
         {/* Tiêu đề của điểm đang trỏ, góc dưới bên trái khung. */}
-        <p aria-live="polite" className="pointer-events-none absolute inset-x-md bottom-md min-h-[1.6em] truncate text-md text-ink">
+        <p aria-live="polite" className="pointer-events-none absolute inset-x-4 bottom-3 min-h-[1.6em] truncate text-sm text-foreground">
           {hover ? (
             <>
-              <span className="text-muted">{hover.kind}: </span>
+              <span className="text-muted-foreground">{hover.kind}: </span>
               {hover.title}
             </>
           ) : null}
         </p>
       </div>
-      <figcaption className="flex flex-wrap items-center justify-between gap-x-lg gap-y-xs text-sm text-muted">
+      <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border px-4 py-3 text-xs text-muted-foreground">
         <span className="tabular">
           {entries.length} mục công khai, {tagCount} tag. Kéo để xoay, bấm một điểm để đọc.
         </span>
-        <button
-          type="button"
-          onClick={() => setChoice(!paused)}
-          aria-pressed={paused}
-          className="min-h-11 cursor-pointer border border-rule-2 px-sm text-ink transition-colors duration-(--dur-short) ease-out hover:bg-paper-2 focus-visible:outline-offset-2"
-        >
+        <Button type="button" variant="outline" size="sm" onClick={() => setChoice(!paused)} aria-pressed={paused} className="h-8">
+          {paused ? <PlayIcon aria-hidden="true" /> : <PauseIcon aria-hidden="true" />}
           {paused ? 'Xoay tiếp' : 'Dừng xoay'}
-        </button>
+        </Button>
       </figcaption>
     </figure>
   )

@@ -1,11 +1,20 @@
 import Link from 'next/link'
 import type { Route } from 'next'
+import { Fragment } from 'react'
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb'
 
 export type Crumb = { label: string; href?: string }
 
 /**
- * Đầu trang nội dung: đường dẫn vị trí, tiêu đề Mona rộng nét 300, câu dẫn serif.
- * `count` (tuỳ chọn) hiện bên phải như một con số lớn (số mục thật của trang); `aside` là chữ nhỏ (vd ngày).
+ * Đầu trang nội dung: đường dẫn vị trí, tiêu đề, câu dẫn.
+ * `count` (tuỳ chọn) hiện số mục thật bên phải; `aside` là chữ nhỏ (vd ngày).
  */
 export function PageHead({
   crumbs = [],
@@ -21,40 +30,44 @@ export function PageHead({
   count?: { value: number; unit: string }
 }) {
   return (
-    <header className="settle mb-xl grid grid-cols-1 items-end gap-x-(--gap-columns) gap-y-md lg:grid-cols-[minmax(0,9fr)_minmax(0,3fr)]">
+    <header className="mb-10 grid gap-5">
       {crumbs.length > 0 && (
-        <nav aria-label="Vị trí" className="lg:col-span-2">
-          {/* Dấu "/" phân cấp đặt bằng CSS (before:) để trình đọc màn hình không đọc. */}
-          <ol className="flex flex-wrap gap-x-xs gap-y-2xs text-sm text-muted">
-            {crumbs.map((c) => (
-              <li key={c.label} className="[&+&]:before:mr-xs [&+&]:before:text-rule-2 [&+&]:before:content-['/']">
-                {c.href ? (
-                  <Link href={c.href as Route} className="text-ink-2">
-                    {c.label}
-                  </Link>
-                ) : (
-                  <span>{c.label}</span>
-                )}
-              </li>
+        <Breadcrumb>
+          <BreadcrumbList>
+            {crumbs.map((c, n) => (
+              <Fragment key={c.label}>
+                {n > 0 && <BreadcrumbSeparator />}
+                <BreadcrumbItem>
+                  {c.href ? (
+                    <BreadcrumbLink asChild>
+                      <Link href={c.href as Route}>{c.label}</Link>
+                    </BreadcrumbLink>
+                  ) : (
+                    <BreadcrumbPage className="text-muted-foreground">{c.label}</BreadcrumbPage>
+                  )}
+                </BreadcrumbItem>
+              </Fragment>
             ))}
-          </ol>
-        </nav>
+          </BreadcrumbList>
+        </Breadcrumb>
       )}
-      <div className="grid min-w-0 gap-md">
-        <h1 className="max-w-[22ch]">{title}</h1>
-        {standfirst && <p className="standfirst">{standfirst}</p>}
-      </div>
-      {(count || aside) && (
-        <div className="flex items-baseline gap-sm lg:justify-self-end">
-          {count && (
-            <>
-              <span className="face-display tabular text-display-s leading-none text-ink">{count.value}</span>
-              <span className="text-muted">{count.unit}</span>
-            </>
-          )}
-          {aside && <div className="tabular text-muted">{aside}</div>}
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <div className="grid min-w-0 gap-3">
+          <h1 className="max-w-[24ch] text-4xl sm:text-5xl">{title}</h1>
+          {standfirst && <p className="max-w-[60ch] text-lead text-muted-foreground">{standfirst}</p>}
         </div>
-      )}
+        {(count || aside) && (
+          <div className="flex items-baseline gap-2 rounded-xl border border-border bg-card px-4 py-2">
+            {count && (
+              <>
+                <span className="text-2xl font-semibold tracking-tight text-foreground tabular-nums">{count.value}</span>
+                <span className="text-sm text-muted-foreground">{count.unit}</span>
+              </>
+            )}
+            {aside && <div className="text-sm text-muted-foreground tabular-nums">{aside}</div>}
+          </div>
+        )}
+      </div>
     </header>
   )
 }

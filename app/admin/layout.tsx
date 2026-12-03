@@ -52,7 +52,7 @@ export default function AdminLayout({ children }: LayoutProps<'/admin'>) {
       </aside>
       <div className="min-w-0">
         {/* Trang admin đọc session (request-time) nên phải nằm trong Suspense khi bật Cache Components. */}
-        <Suspense fallback={<p className="text-muted">Đang tải…</p>}>{children}</Suspense>
+        <Suspense fallback={<p className="text-muted-foreground">Đang tải…</p>}>{children}</Suspense>
         <div className="mt-2xl lg:hidden">
           <SignOutButton />
         </div>

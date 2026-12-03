@@ -2,7 +2,7 @@
  * Logo của Stephanos: vòng nguyệt quế (στέφανος) màu xanh lá ngọc, hai nhánh đối xứng chừa khoảng hở
  * ở đỉnh, một chấm sáng nơi khoảng hở (người được trao vòng). Lá phía ngoài nhạt hơn để có chiều sâu.
  * Toạ độ sinh bằng code (cung tròn + lá thon nhỏ dần về ngọn), xem lịch sử commit của file này.
- * Lá và cuống dùng màu nhấn (token --color-accent); chấm dùng currentColor.
+ * Lá và cuống dùng màu nhấn (token --brand); chấm dùng currentColor.
  * Dưới 40px dùng bản giản lược: 4 cặp lá to hơn, nét dày hơn, khung cắt sát.
  * Bản file tĩnh: public/brand/stephanos-*.svg; favicon: app/icon.svg.
  */
@@ -30,9 +30,9 @@ export function Mark({ size = 28, className, title }: { size?: number; className
       aria-hidden={title ? undefined : true}
       aria-label={title}
     >
-      <path d={g.stem} fill="none" strokeWidth={small ? 2.6 : 1.6} strokeLinecap="round" className="stroke-accent" />
-      <path d={g.solid} className="fill-accent" />
-      <path d={g.soft} opacity=".72" className="fill-accent" />
+      <path d={g.stem} fill="none" strokeWidth={small ? 2.6 : 1.6} strokeLinecap="round" className="stroke-brand" />
+      <path d={g.solid} className="fill-brand" />
+      <path d={g.soft} opacity=".72" className="fill-brand" />
       <circle cx="32" cy={small ? 9 : 10.5} r={small ? 3.6 : 2.6} fill="currentColor" />
     </svg>
   )

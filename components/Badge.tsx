@@ -6,7 +6,7 @@ const TONE = {
   // Nháp: viền đứt.
   draft: 'border border-dashed border-rule-2 text-ink',
   // Xanh ngọc: tối đa một nhãn mỗi màn hình.
-  accent: 'bg-accent text-accent-ink',
+  accent: 'bg-brand text-brand-foreground',
 } as const
 
 export function Badge({ tone = 'neutral', children }: { tone?: keyof typeof TONE; children: React.ReactNode }) {

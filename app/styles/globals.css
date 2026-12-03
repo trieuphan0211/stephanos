@@ -1,16 +1,21 @@
-/* Hallmark · shape: Stage hero over the notebook's 3D graph, then index rows · genre: atmospheric · theme: Midnight, accent jade green oklch 78% 0.14 160 by request (dealt 3/3, seed stephanos-modern-academic-research-a878·c5957362·2026-12-03·r0) · job: read · draw: none
- * hero: Stage · nav: edge-aligned, wordmark, shortcuts and a contents disclosure · footer: statement · imagery: the product, a 3D graph of the notebook's public entries and tags · signature: the notebook drawn as a slowly turning 3D graph of its own entries and tags, under a jade laurel wreath mark
- * axes: dark/grotesk-sans/cool · posture: restrained · modes: dark (light derived for phase 8) · fonts: Mona Sans display and UI, Newsreader for reading prose · redesign: full (brand kept: Midnight, jade, laurel) · stack: tailwind v4 · contrast: pass · fold: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V5 · weakest: R, the graph moves; it turns slowly, stops off-screen, under reduced motion and on a visible pause control */
+/* Hallmark · shape: Stage hero over the notebook's 3D graph, then card grids · genre: modern-minimal · theme: custom on shadcn/ui (Midnight ground, jade brand, laurel mark), by the owner's request · job: read · draw: none
+ * hero: Stage · nav: sticky bar with a sections menu, theme toggle and a mobile sheet · footer: link columns · imagery: the product, a 3D graph of public entries and tags · signature: the jade laurel mark over a slowly turning 3D graph of the notebook
+ * axes: dark/grotesk-sans/cool · posture: confident · modes: dark default + light (next-themes) · fonts: Mona Sans, Newsreader for prose · stack: tailwind v4 + shadcn/ui + a CSS scroll-driven reveal · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: R, cards are the owner's chosen idiom; each card holds one real entry and none nests another */
 /* Hallmark · waive 37 · Newsreader joins Mona Sans only inside .prose and the standfirst · the owner asked for an academic read; long notes and papers read better in a serif */
-/* Hallmark · answered F4 · the second filled recipe styles the admin app screen's submit, a separate signed-in page; each public page keeps one turquoise button */
-/* Hallmark · dismissed 77 · interior pages are reading and list pages, not landings; the home page holds its hero, recent entries and three sections now, and phase 7 adds the work and life blocks with real entries */
-/* Hallmark · waive 44c · interior list and entry pages open with a short page head (title bar) and the list or article right under it · reading pages, not landings; the hero rule applies to the home page */
-/* Hallmark · waive 79 · the same interior page heads end near y 300 with the content starting below · a reading page leads with its text, not a centred visual */
+/* Hallmark · answered F4 · the admin submit is the second filled control, on a separate signed-in screen */
+/* Hallmark · dismissed 77 · the home sections are a three-across card grid of real recent entries and three section cards; interior pages are reading and list pages, not landings */
+/* Hallmark · waive 81 · the recent-entry cards are text cards naming one real entry each, not picture slots · the notebook has no images for these entries */
+/* Hallmark · waive 44c · interior list and entry pages open with a short page head and the list right under it · reading pages, not landings */
+/* Hallmark · waive 79 · the same interior page heads end near y 300 with the content starting below · a reading page leads with its text */
 /* Hallmark · waive 49b · a Quotes entry title is the quotation itself, and the Code link shows the repository path · the title and the link cannot be shortened without changing the record */
 @import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
 @import './tokens.css';
 @import './base.css';
+
+@custom-variant dark (&:is(.dark *));
 
 /* ── Utility riêng của theme ─────────────────────────────────────────────── */
 @utility container-page {
@@ -36,7 +41,7 @@
 @utility no-underline-link {
   text-decoration-line: none;
   transition: color var(--dur-short) var(--ease-out);
-  &:hover { color: var(--color-accent); }
+  &:hover { color: var(--brand); }
 }
 
 /* ── Thành phần dùng chung ──────────────────────────────────────────────── */
@@ -47,17 +52,17 @@
     top: calc(-1 * var(--spacing-3xl));
     z-index: var(--z-toast);
     padding: var(--spacing-xs) var(--spacing-md);
-    background: var(--color-accent);
-    color: var(--color-accent-ink);
+    background: var(--brand);
+    color: var(--brand-foreground);
   }
   .skip:focus-visible { top: var(--spacing-md); }
 
   /* Standfirst: câu dẫn bằng serif học thuật, cỡ lớn. */
-  .standfirst { font-family: var(--font-prose); font-size: var(--text-lead); line-height: 1.45; color: var(--color-ink-2); max-width: 52ch; }
+  .standfirst { font-family: var(--font-prose); font-size: var(--text-lead); line-height: 1.45; color: var(--foreground-2); max-width: 52ch; }
 
   /* Mặt nổi: một bậc sáng hơn nền, vuông góc, không viền. */
-  .well { background: var(--color-paper-2); }
-  .well-raised { background: var(--color-paper-3); box-shadow: var(--shadow-card); }
+  .well { background: var(--card); }
+  .well-raised { background: var(--secondary); box-shadow: 0 24px 48px -24px color-mix(in oklab, var(--umbra) 60%, transparent); }
 
   /* Nút: xanh ngọc đặc (một nút mỗi trang) + nút viền rule-2. Vuông, 48px. */
   .btn {
@@ -66,9 +71,9 @@
     gap: var(--spacing-xs);
     min-height: 48px;
     padding: 0 var(--spacing-lg);
-    border: var(--rule-hair) solid var(--color-accent);
-    background: var(--color-accent);
-    color: var(--color-accent-ink);
+    border: var(--rule-hair) solid var(--brand);
+    background: var(--brand);
+    color: var(--brand-foreground);
     font-family: var(--font-display);
     font-weight: 500;
     font-size: var(--text-md);
@@ -78,13 +83,13 @@
     cursor: pointer;
     transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
   }
-  .btn:hover { background: var(--color-focus); border-color: var(--color-focus); }
+  .btn:hover { background: var(--ring); border-color: var(--ring); }
   .btn:active { transform: translateY(1px); }
-  .btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+  .btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
   .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; transform: none; }
   .btn[aria-busy="true"] { cursor: progress; }
-  .btn-quiet { background: transparent; color: var(--color-ink); border-color: var(--color-rule-2); }
-  .btn-quiet:hover { background: var(--color-paper-2); border-color: var(--color-rule-2); }
+  .btn-quiet { background: transparent; color: var(--foreground); border-color: var(--border-strong); }
+  .btn-quiet:hover { background: var(--card); border-color: var(--border-strong); }
 
   /* Một lần "lắng" khi vào trang: từ mờ 0.6 lên 1 (nội dung luôn hiện, không phụ thuộc JS). */
   .settle { animation: settle var(--dur-long) var(--ease-out) both; }
@@ -92,10 +97,10 @@
   /* Bảng thông số (dl) của một entry. */
   .meta { display: grid; grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr); }
   .meta > div { display: contents; }
-  .meta dt, .meta dd { padding-block: var(--spacing-sm); border-bottom: var(--rule-hair) solid var(--color-rule); }
+  .meta dt, .meta dd { padding-block: var(--spacing-sm); border-bottom: var(--rule-hair) solid var(--border); }
   .meta > div:last-child > * { border-bottom: 0; }
-  .meta dt { padding-inline-end: var(--spacing-lg); color: var(--color-muted); font-weight: 500; font-size: var(--text-sm); line-height: 1.7; }
-  .meta dd { color: var(--color-ink); overflow-wrap: break-word; min-width: 0; }
+  .meta dt { padding-inline-end: var(--spacing-lg); color: var(--muted-foreground); font-weight: 500; font-size: var(--text-sm); line-height: 1.7; }
+  .meta dd { color: var(--foreground); overflow-wrap: break-word; min-width: 0; }
   @media (max-width: 30rem) {
     .meta { grid-template-columns: minmax(0, 1fr); }
     .meta dt { border-bottom: 0; padding-bottom: 0; }
@@ -103,13 +108,13 @@
 
   /* Bảng khóa/giá trị (hyperparams, metrics): chỉ kẻ ngang, số đều. */
   .kv { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  .kv caption { text-align: left; padding-bottom: var(--spacing-xs); color: var(--color-ink); font-weight: 500; }
-  .kv th, .kv td { padding: var(--spacing-xs) var(--spacing-md) var(--spacing-xs) 0; border-bottom: var(--rule-hair) solid var(--color-rule); text-align: left; vertical-align: top; }
-  .kv th { color: var(--color-muted); font-size: var(--text-sm); }
-  .kv td { color: var(--color-ink); }
+  .kv caption { text-align: left; padding-bottom: var(--spacing-xs); color: var(--foreground); font-weight: 500; }
+  .kv th, .kv td { padding: var(--spacing-xs) var(--spacing-md) var(--spacing-xs) 0; border-bottom: var(--rule-hair) solid var(--border); text-align: left; vertical-align: top; }
+  .kv th { color: var(--muted-foreground); font-size: var(--text-sm); }
+  .kv td { color: var(--foreground); }
 
   /* Văn bản Markdown: Newsreader, cỡ đọc 19px, dòng 1.7. */
-  .prose { min-width: 0; max-width: var(--container-prose); font-family: var(--font-prose); font-size: var(--text-prose); line-height: 1.7; color: var(--color-ink-2); overflow-wrap: break-word; }
+  .prose { min-width: 0; max-width: var(--container-prose); font-family: var(--font-prose); font-size: var(--text-prose); line-height: 1.7; color: var(--foreground-2); overflow-wrap: break-word; }
   .prose > * + * { margin-top: var(--spacing-md); }
   .prose h2, .prose h3, .prose h4 { margin-top: var(--spacing-xl); font-family: var(--font-display); }
   .prose h2 { font-size: var(--text-2xl); max-width: none; }
@@ -117,40 +122,40 @@
   .prose h2 + *, .prose h3 + *, .prose h4 + * { margin-top: var(--spacing-sm); }
   .prose ul { list-style: disc; padding-inline-start: var(--spacing-lg); }
   .prose ol { list-style: decimal; padding-inline-start: var(--spacing-lg); }
-  .prose li::marker { color: var(--color-muted); }
+  .prose li::marker { color: var(--muted-foreground); }
   .prose li + li { margin-top: var(--spacing-2xs); }
-  .prose a { color: var(--color-ink); }
+  .prose a { color: var(--foreground); }
   .prose em { font-style: italic; }
-  .prose blockquote { padding-inline-start: var(--spacing-lg); font-style: italic; color: var(--color-ink); border-inline-start: 2px solid var(--color-rule-2); }
-  .prose hr { border-top: var(--rule-hair) solid var(--color-rule); margin-block: var(--spacing-xl); }
-  .prose img { outline: 1px solid color-mix(in oklab, var(--color-ink) 8%, transparent); outline-offset: -1px; }
+  .prose blockquote { padding-inline-start: var(--spacing-lg); font-style: italic; color: var(--foreground); border-inline-start: 2px solid var(--border-strong); }
+  .prose hr { border-top: var(--rule-hair) solid var(--border); margin-block: var(--spacing-xl); }
+  .prose img { outline: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent); outline-offset: -1px; }
   .prose table { width: 100%; border-collapse: collapse; font-family: var(--font-body); font-size: var(--text-md); font-variant-numeric: tabular-nums; display: block; overflow-x: auto; }
-  .prose th, .prose td { padding: var(--spacing-xs) var(--spacing-md) var(--spacing-xs) 0; border-bottom: var(--rule-hair) solid var(--color-rule); text-align: left; }
-  .prose th { color: var(--color-ink); border-bottom-color: var(--color-rule-2); white-space: nowrap; }
-  .prose :not(pre) > code { padding: 0 var(--spacing-2xs); background: var(--color-paper-3); color: var(--color-ink); }
-  .prose .katex { color: var(--color-ink); }
+  .prose th, .prose td { padding: var(--spacing-xs) var(--spacing-md) var(--spacing-xs) 0; border-bottom: var(--rule-hair) solid var(--border); text-align: left; }
+  .prose th { color: var(--foreground); border-bottom-color: var(--border-strong); white-space: nowrap; }
+  .prose :not(pre) > code { padding: 0 var(--spacing-2xs); background: var(--secondary); color: var(--foreground); }
+  .prose .katex { color: var(--foreground); }
   .prose .katex-display, .prose pre, .prose figure { max-width: 100%; }
   .prose .katex-display { overflow-x: auto; overflow-y: hidden; padding-block: var(--spacing-2xs); }
 
-  pre { overflow-x: auto; padding: var(--spacing-md) var(--spacing-lg); background: var(--color-paper-2); font-size: var(--text-sm); line-height: 1.6; }
+  pre { overflow-x: auto; padding: var(--spacing-md) var(--spacing-lg); background: var(--card); font-size: var(--text-sm); line-height: 1.6; }
 
   /* Danh sách key results. */
   .kr { display: grid; }
-  .kr > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(10rem, 14rem); gap: var(--spacing-md); align-items: center; padding-block: var(--spacing-sm); border-bottom: var(--rule-hair) solid var(--color-rule); color: var(--color-ink); }
+  .kr > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(10rem, 14rem); gap: var(--spacing-md); align-items: center; padding-block: var(--spacing-sm); border-bottom: var(--rule-hair) solid var(--border); color: var(--foreground); }
   @media (max-width: 60rem) { .kr > li { grid-template-columns: minmax(0, 1fr); gap: var(--spacing-xs); } }
 
-  .alert { padding: var(--spacing-md) var(--spacing-lg); border: var(--rule-hair) solid var(--color-error); color: var(--color-error); background: var(--color-paper-2); }
+  .alert { padding: var(--spacing-md) var(--spacing-lg); border: var(--rule-hair) solid var(--destructive); color: var(--destructive); background: var(--card); }
 }
 
 @keyframes settle { from { opacity: 0.6; } }
 
-/* Shiki: mỗi token mang --shiki-light / --shiki-dark; Midnight mặc định tối. */
-[data-rehype-pretty-code-figure] span { color: var(--shiki-dark); }
-[data-mode="light"] [data-rehype-pretty-code-figure] span { color: var(--shiki-light); }
+/* Shiki: mỗi token mang --shiki-light / --shiki-dark; theo class .dark của next-themes. */
+[data-rehype-pretty-code-figure] span { color: var(--shiki-light); }
+.dark [data-rehype-pretty-code-figure] span { color: var(--shiki-dark); }
 
 /* ── Admin (màn hình ứng dụng): cùng palette và font, thang chữ cố định, control 40px ─────────── */
 @layer components {
-  .admin { font-size: var(--text-md); line-height: 1.5; color: var(--color-ink-2); }
+  .admin { font-size: var(--text-md); line-height: 1.5; color: var(--foreground-2); }
   .admin h1 { max-width: none; font-size: 2rem; line-height: 1.1; }
   .admin h2 { max-width: none; font-size: 1.375rem; line-height: 1.15; }
   .admin h3 { font-size: 1.125rem; }
@@ -162,16 +167,16 @@
     width: 100%;
     min-height: 40px;
     padding: var(--spacing-xs) var(--spacing-sm);
-    border: var(--rule-hair) solid var(--color-muted);
-    background: var(--color-paper);
-    color: var(--color-ink);
+    border: var(--rule-hair) solid var(--input);
+    background: var(--background);
+    color: var(--foreground);
     font-family: var(--font-body);
     font-size: var(--text-md);
   }
-  .admin input:hover, .admin select:hover, .admin textarea:hover { border-color: var(--color-ink-2); }
-  .admin input:focus-visible, .admin select:focus-visible, .admin textarea:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -1px; }
+  .admin input:hover, .admin select:hover, .admin textarea:hover { border-color: var(--foreground-2); }
+  .admin input:focus-visible, .admin select:focus-visible, .admin textarea:focus-visible { outline: 2px solid var(--ring); outline-offset: -1px; }
   .admin input:disabled, .admin select:disabled, .admin textarea:disabled { opacity: 0.55; cursor: not-allowed; }
-  .admin input[type="checkbox"] { width: 1.125rem; height: 1.125rem; accent-color: var(--color-accent); }
+  .admin input[type="checkbox"] { width: 1.125rem; height: 1.125rem; accent-color: var(--brand); }
   .admin input[type="file"] { font-size: var(--text-sm); }
   .admin .code, .admin textarea[name="body"], .admin textarea[name="yaml"] { font-family: var(--font-mono); font-size: var(--text-sm); line-height: 1.6; }
 
@@ -182,37 +187,37 @@
     gap: var(--spacing-xs);
     min-height: 40px;
     padding: 0 var(--spacing-md);
-    border: var(--rule-hair) solid var(--color-rule-2);
+    border: var(--rule-hair) solid var(--border-strong);
     background: transparent;
-    color: var(--color-ink);
+    color: var(--foreground);
     white-space: nowrap;
     cursor: pointer;
     transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
   }
-  .admin button:hover { background: var(--color-paper-2); }
+  .admin button:hover { background: var(--card); }
   .admin button:active { transform: translateY(1px); }
   .admin button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
-  .admin button[type="submit"] { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
-  .admin button[type="submit"]:hover { background: var(--color-focus); }
-  .admin button.danger { border-color: var(--color-error); background: transparent; color: var(--color-error); }
-  .admin button.danger:hover { background: var(--color-paper-2); }
+  .admin button[type="submit"] { background: var(--brand); border-color: var(--brand); color: var(--brand-foreground); }
+  .admin button[type="submit"]:hover { background: var(--ring); }
+  .admin button.danger { border-color: var(--destructive); background: transparent; color: var(--destructive); }
+  .admin button.danger:hover { background: var(--card); }
 
   .admin table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  .admin th, .admin td { padding: var(--spacing-xs) var(--spacing-md) var(--spacing-xs) 0; border-bottom: var(--rule-hair) solid var(--color-rule); text-align: left; vertical-align: middle; }
-  .admin thead th { color: var(--color-muted); font-size: var(--text-sm); border-bottom-color: var(--color-rule-2); white-space: nowrap; }
+  .admin th, .admin td { padding: var(--spacing-xs) var(--spacing-md) var(--spacing-xs) 0; border-bottom: var(--rule-hair) solid var(--border); text-align: left; vertical-align: middle; }
+  .admin thead th { color: var(--muted-foreground); font-size: var(--text-sm); border-bottom-color: var(--border-strong); white-space: nowrap; }
 
   .admin-form { display: grid; gap: var(--spacing-xl); max-width: 52rem; }
   /* Nhóm trường: mặt nổi một bậc sáng (không hộp lồng hộp). */
-  .admin-fieldset { display: grid; gap: var(--spacing-md); padding: var(--spacing-lg); background: var(--color-paper-2); }
-  .admin-fieldset legend { float: left; width: 100%; margin-bottom: var(--spacing-xs); color: var(--color-ink); font-weight: 600; }
-  .admin-fieldset label:not(.check) { display: grid; gap: var(--spacing-2xs); color: var(--color-ink-2); font-size: var(--text-sm); }
-  .admin-fieldset .check, .admin .check { display: flex; align-items: center; gap: var(--spacing-xs); color: var(--color-ink); }
-  .admin small { color: var(--color-muted); font-weight: 400; }
+  .admin-fieldset { display: grid; gap: var(--spacing-md); padding: var(--spacing-lg); background: var(--card); }
+  .admin-fieldset legend { float: left; width: 100%; margin-bottom: var(--spacing-xs); color: var(--foreground); font-weight: 600; }
+  .admin-fieldset label:not(.check) { display: grid; gap: var(--spacing-2xs); color: var(--foreground-2); font-size: var(--text-sm); }
+  .admin-fieldset .check, .admin .check { display: flex; align-items: center; gap: var(--spacing-xs); color: var(--foreground); }
+  .admin small { color: var(--muted-foreground); font-weight: 400; }
   .admin-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-md); }
-  .admin-preview { padding: var(--spacing-lg); background: var(--color-paper); overflow-x: auto; }
-  .admin-error { display: grid; gap: var(--spacing-xs); padding: var(--spacing-md) var(--spacing-lg); border: var(--rule-hair) solid var(--color-error); color: var(--color-error); background: var(--color-paper); }
+  .admin-preview { padding: var(--spacing-lg); background: var(--background); overflow-x: auto; }
+  .admin-error { display: grid; gap: var(--spacing-xs); padding: var(--spacing-md) var(--spacing-lg); border: var(--rule-hair) solid var(--destructive); color: var(--destructive); background: var(--background); }
   .admin-error ul { list-style: disc; padding-inline-start: var(--spacing-lg); }
-  .admin-status { color: var(--color-accent); }
+  .admin-status { color: var(--brand); }
 }
 
 /* Tiêu đề của một mục trong danh sách (h2/h3): nét 500 ở độ rộng thường, không phải mặt chữ rộng. */
@@ -223,3 +228,29 @@
   letter-spacing: normal;
   line-height: 1.25;
 }
+
+
+/* ── Hiệu ứng (CSS thuần, không cần JS) ─────────────────────────────────── */
+/* Hiện dần khi cuộn tới: scroll-driven animation. Trình duyệt không hỗ trợ → hiện ngay.
+   Giảm chuyển động → base.css rút thời lượng về ~0 nên cũng hiện ngay. */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
+/* Chỉ trượt, không làm mờ: nội dung luôn đọc được kể cả khi chưa cuộn tới. */
+@keyframes reveal { from { transform: translateY(24px); } }
+
+/* Lưới chấm làm nền hero, mờ dần ra rìa. */
+.dot-grid {
+  background-image: radial-gradient(circle at 1px 1px, color-mix(in oklab, var(--foreground) 14%, transparent) 1px, transparent 0);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black 30%, transparent 75%);
+}
+/* Quầng sáng ngọc rất nhẹ phía sau đồ thị (một lần duy nhất trên trang chủ). */
+.brand-glow {
+  background: radial-gradient(closest-side, var(--brand-soft), transparent);
+}
+@media print { .reveal { animation: none; } }

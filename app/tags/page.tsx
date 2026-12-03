@@ -28,10 +28,10 @@ export default async function TagsPage() {
                 className="flex items-baseline justify-between gap-md px-md py-md text-ink no-underline focus-visible:-outline-offset-2"
               >
                 <span className="text-lg">
-                  <span className="text-muted">#</span>
+                  <span className="text-muted-foreground">#</span>
                   {tag}
                 </span>
-                <span className="tabular text-sm text-muted">{count} mục</span>
+                <span className="tabular text-sm text-muted-foreground">{count} mục</span>
               </Link>
             </li>
           ))}

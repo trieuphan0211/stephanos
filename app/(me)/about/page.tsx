@@ -77,7 +77,7 @@ export default async function AboutPage() {
                 ))}
             </dl>
             {p.now.updated && (
-              <p className="mt-sm text-sm text-muted">
+              <p className="mt-sm text-sm text-muted-foreground">
                 Cập nhật <time dateTime={p.now.updated}>{p.now.updated}</time>
               </p>
             )}
@@ -104,7 +104,7 @@ export default async function AboutPage() {
                   <span className="text-ink">
                     <strong>{e.degree}</strong>, {e.school}
                   </span>
-                  <span className="face-label tabular text-sm text-muted">{range(e.start, e.end)}</span>
+                  <span className="face-label tabular text-sm text-muted-foreground">{range(e.start, e.end)}</span>
                   {e.note && <span>{e.note}</span>}
                 </li>
               ))}
@@ -120,7 +120,7 @@ export default async function AboutPage() {
                   <span className="text-ink">
                     <strong>{e.role}</strong>, {e.org}
                   </span>
-                  <span className="face-label tabular text-sm text-muted">{range(e.start, e.end)}</span>
+                  <span className="face-label tabular text-sm text-muted-foreground">{range(e.start, e.end)}</span>
                   {e.description && <span>{e.description}</span>}
                 </li>
               ))}
