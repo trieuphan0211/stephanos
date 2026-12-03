@@ -1,0 +1,15 @@
+{
+  "_ghiChu": "MẪU: dữ liệu seed ban đầu. Sau khi seed, sửa hồ sơ trong /admin. Thay các mục trống bằng nội dung thật.",
+  "name": "Phan Ngọc Triệu",
+  "englishName": "Stephen",
+  "headline": "Developer chuẩn bị học thạc sĩ AI",
+  "bio": "",
+  "researchInterests": [],
+  "skills": [],
+  "experience": [],
+  "education": [],
+  "publications": [],
+  "goals": { "short": [], "long": [] },
+  "socials": [],
+  "now": { "learning": [], "reading": [], "building": ["Stephanos"], "updated": "2026-12-03" }
+}

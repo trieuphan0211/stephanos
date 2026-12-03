@@ -1,0 +1,22 @@
+# deps
+node_modules/
+
+# next
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# env: KHÔNG BAO GIỜ commit secrets
+.env*
+!.env.example
+
+# dữ liệu local / backup
+.local-content/
+*.zip
+
+# misc
+.DS_Store
+Thumbs.db
+npm-debug.log*
+.vercel

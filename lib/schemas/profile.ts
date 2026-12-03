@@ -1,0 +1,55 @@
+import { z } from 'zod'
+
+// Không có trường nào cho số điện thoại, địa chỉ, giấy tờ tùy thân hay tài khoản ngân hàng: cố ý.
+const period = { start: z.string(), end: z.string().optional() }
+
+export const profileSchema = z.object({
+  name: z.string(),
+  englishName: z.string(),
+  headline: z.string().default(''),
+  bio: z.string().default(''),
+  researchInterests: z.array(z.string()).default([]),
+  skills: z
+    .array(z.object({ name: z.string(), level: z.enum(['basic', 'intermediate', 'advanced', 'expert']) }))
+    .default([]),
+  experience: z
+    .array(z.object({ role: z.string(), org: z.string(), ...period, description: z.string().optional() }))
+    .default([]),
+  education: z
+    .array(z.object({ degree: z.string(), school: z.string(), ...period, note: z.string().optional() }))
+    .default([]),
+  publications: z
+    .array(
+      z.object({
+        title: z.string(),
+        authors: z.array(z.string()).default([]),
+        venue: z.string().optional(),
+        year: z.number().int(),
+        url: z.url().optional(),
+      }),
+    )
+    .default([]),
+  goals: z.object({ short: z.array(z.string()).default([]), long: z.array(z.string()).default([]) }).default({
+    short: [],
+    long: [],
+  }),
+  socials: z.array(z.object({ label: z.string(), url: z.url() })).default([]),
+  cvUrl: z.string().optional(),
+  now: z
+    .object({
+      learning: z.array(z.string()).default([]),
+      reading: z.array(z.string()).default([]),
+      building: z.array(z.string()).default([]),
+      updated: z.string().optional(),
+    })
+    .default({ learning: [], reading: [], building: [] }),
+})
+
+export type Profile = z.infer<typeof profileSchema>
+
+export const SKILL_LEVEL_LABEL: Record<Profile['skills'][number]['level'], string> = {
+  basic: 'Cơ bản',
+  intermediate: 'Khá',
+  advanced: 'Tốt',
+  expert: 'Thành thạo',
+}
