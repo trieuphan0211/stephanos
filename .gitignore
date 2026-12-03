@@ -27,3 +27,6 @@ pnpm-lock.yaml
 
 # hallmark: ảnh chụp render (sinh lại được)
 .hallmark/shots/
+
+# graphify (đồ thị tri thức sinh tự động)
+graphify-out/

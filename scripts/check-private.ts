@@ -2,7 +2,7 @@
 // (yêu cầu đã `npm run build`). Script tự chạy `next start` trên cổng riêng, rồi với tư cách KHÁCH:
 //  1. Gọi trực tiếp URL của mọi entry private/nháp và collection luôn private → phải 404.
 //  2. Crawl mọi trang công khai (HTML + payload RSC) → không được chứa tiêu đề hay đường dẫn private.
-// GĐ8 bổ sung: sitemap, RSS, tìm kiếm, /year.
+// GĐ7: thêm /roadmap, /life (lưới thói quen chỉ owner), /year/[năm]. GĐ8 bổ sung: sitemap, RSS, tìm kiếm.
 import { spawn } from 'node:child_process'
 import { setTimeout as sleep } from 'node:timers/promises'
 
@@ -14,12 +14,13 @@ const { db, closeDb } = await import('../db')
 const { entries } = await import('../db/schema')
 const { COLLECTION_NAMES } = await import('../lib/schemas/collections')
 const { isCollectionPublic, isEntryPublic } = await import('../lib/visibility-core')
+const { publicSections } = await import('../lib/sections')
 
 const PORT = Number(process.env.CHECK_PORT ?? 3199)
 const BASE = `http://localhost:${PORT}`
 
 const rows = await db
-  .select({ c: entries.collection, slug: entries.slug, title: entries.title, private: entries.private, draft: entries.draft, tags: entries.tags })
+  .select({ c: entries.collection, slug: entries.slug, title: entries.title, private: entries.private, draft: entries.draft, tags: entries.tags, date: entries.date })
   .from(entries)
 await closeDb()
 
@@ -50,8 +51,14 @@ if (process.env.CHECK_SELFTEST && visible[0]) forbidden.set(visible[0].title, 'S
 const publicTags = new Set(visible.flatMap((r) => r.tags))
 const hiddenOnlyTags = [...new Set(hidden.flatMap((r) => r.tags))].filter((t) => !publicTags.has(t))
 
+// Năm có trang /year: entry công khai có ngày, trừ papers (xem lib/public.ts).
+const years = [...new Set(visible.filter((r) => r.date && r.collection !== 'papers').map((r) => r.date!.slice(0, 4)))]
+
 const publicPages = [
   '/',
+  ...(publicSections().includes('work') ? ['/roadmap'] : []),
+  ...(publicSections().includes('life') ? ['/life'] : []),
+  ...years.map((y) => `/year/${y}`),
   '/about',
   '/login',
   '/tags',
@@ -60,6 +67,9 @@ const publicPages = [
   ...[...publicTags].map((t) => `/tags/${encodeURIComponent(t)}`),
 ]
 const mustBe404 = [
+  '/year/1900',
+  '/year/abc',
+  ...(publicSections().includes('life') ? [] : ['/life']),
   ...COLLECTION_NAMES.filter((c) => !isCollectionPublic(c)).map((c) => `/${c}`),
   ...hidden.map((r) => `/${r.collection}/${r.slug}`),
   ...hiddenOnlyTags.map((t) => `/tags/${encodeURIComponent(t)}`),

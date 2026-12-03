@@ -2,6 +2,7 @@ import { getSessionCookie } from 'better-auth/cookies'
 import { NextResponse, type NextRequest } from 'next/server'
 import { publicIndex } from '@/lib/public-index'
 import { isCollectionName } from '@/lib/schemas/collections'
+import { publicSections } from '@/lib/sections'
 import { isCollectionPublic } from '@/lib/visibility-core'
 
 // Proxy làm 2 việc, đều chạy TRƯỚC khi trang bắt đầu stream:
@@ -46,6 +47,10 @@ export async function proxy(request: NextRequest) {
     if (second !== undefined && !(await publicIndex()).entries.has(`${first}/${second}`)) return notFound(request)
   } else if (first === 'tags' && second !== undefined) {
     if (segs.length > 2 || !(await publicIndex()).tags.has(second)) return notFound(request)
+  } else if (first === 'year') {
+    if (segs.length !== 2 || !(await publicIndex()).years.has(second!)) return notFound(request)
+  } else if ((first === 'life' && !publicSections().includes('life')) || (first === 'roadmap' && !publicSections().includes('work'))) {
+    return notFound(request)
   }
   return NextResponse.next()
 }

@@ -7,6 +7,13 @@ import { COLLECTION_INTRO } from '@/lib/collection-intro'
 import { COLLECTION_NAMES } from '@/lib/schemas/collections'
 import { navFor, SECTION_LABEL, SECTIONS } from '@/lib/sections'
 
+// Mô tả cho các trang không phải collection (collection lấy mô tả từ COLLECTION_INTRO).
+const PAGE_DESC: Record<string, string> = {
+  '/roadmap': 'Lộ trình học AI, từng nút gắn với tài liệu đang học.',
+  '/life': 'Mọi mục của phần cuộc sống trên một trang.',
+  '/about': 'Kinh nghiệm, học vấn, kỹ năng và mục tiêu.',
+}
+
 /** Menu công khai: chỉ các mục khách được xem (navFor('public')), kèm mô tả ngắn. */
 export function publicNavGroups(): NavGroup[] {
   const nav = navFor('public')
@@ -15,7 +22,7 @@ export function publicNavGroups(): NavGroup[] {
     label: SECTION_LABEL[s],
     links: nav[s].map((i) => {
       const c = COLLECTION_NAMES.find((n) => `/${n}` === i.href)
-      return { href: i.href, label: i.label, desc: c ? COLLECTION_INTRO[c] : undefined }
+      return { href: i.href, label: i.label, desc: c ? COLLECTION_INTRO[c] : PAGE_DESC[i.href] }
     }),
   }))
 }

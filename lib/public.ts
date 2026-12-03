@@ -58,7 +58,12 @@ export async function publicByTag(tag: string): Promise<EntrySummary[]> {
   for (const r of rows) {
     const c = r.collection as CollectionName
     const parsed = COLLECTIONS[c]?.schema.safeParse(r.data)
-    if (parsed?.success) out.push({ ...r, collection: c, data: parsed.data as EntryData<CollectionName> })
+    if (parsed?.success)
+      out.push({
+        ...r,
+        collection: c,
+        data: parsed.data as EntryData<CollectionName>,
+      })
   }
   return out
 }
@@ -71,16 +76,31 @@ export async function renderPublicMarkdown(body: string): Promise<string> {
 }
 
 /** Entry công khai mới cập nhật nhất (mọi collection), cho trang chủ. */
-export async function publicRecent(limit = 6): Promise<{ collection: CollectionName; slug: string; title: string; date: string | null }[]> {
+export async function publicRecent(limit = 6): Promise<
+  {
+    collection: CollectionName
+    slug: string
+    title: string
+    date: string | null
+  }[]
+> {
   'use cache'
   cacheTag('entries')
   const rows = await db
-    .select({ collection: entries.collection, slug: entries.slug, title: entries.title, date: entries.date })
+    .select({
+      collection: entries.collection,
+      slug: entries.slug,
+      title: entries.title,
+      date: entries.date,
+    })
     .from(entries)
     .where(publicEntryWhere())
     .orderBy(sql`${entries.updatedAt} desc`, entries.title)
     .limit(limit)
-  return rows.map((r) => ({ ...r, collection: r.collection as CollectionName }))
+  return rows.map((r) => ({
+    ...r,
+    collection: r.collection as CollectionName,
+  }))
 }
 
 /** Số entry công khai theo collection (chỉ các collection có ít nhất 1 mục). */
@@ -95,22 +115,39 @@ export async function publicCounts(): Promise<Partial<Record<CollectionName, num
   return Object.fromEntries(rows.map((r) => [r.c, r.n]))
 }
 
-export type GraphEntry = { collection: CollectionName; slug: string; title: string; tags: string[] }
+export type GraphEntry = {
+  collection: CollectionName
+  slug: string
+  title: string
+  tags: string[]
+}
 
 /** Entry công khai kèm tag, cho đồ thị 3D ở trang chủ (chỉ public, có cache). */
 export async function publicGraph(limit = 90): Promise<GraphEntry[]> {
   'use cache'
   cacheTag('entries')
   const rows = await db
-    .select({ collection: entries.collection, slug: entries.slug, title: entries.title, tags: entries.tags })
+    .select({
+      collection: entries.collection,
+      slug: entries.slug,
+      title: entries.title,
+      tags: entries.tags,
+    })
     .from(entries)
     .where(publicEntryWhere())
     .orderBy(sql`${entries.updatedAt} desc`, entries.title)
     .limit(limit)
-  return rows.map((r) => ({ ...r, collection: r.collection as CollectionName }))
+  return rows.map((r) => ({
+    ...r,
+    collection: r.collection as CollectionName,
+  }))
 }
 
-export type EntryLink = { collection: CollectionName; slug: string; title: string }
+export type EntryLink = {
+  collection: CollectionName
+  slug: string
+  title: string
+}
 
 /** Tiêu đề công khai của các slug trong một collection (giữ đúng thứ tự, bỏ slug không công khai). */
 export async function publicTitles(c: CollectionName, slugs: string[]): Promise<EntryLink[]> {
@@ -138,7 +175,11 @@ export async function publicBacklinks(slug: string): Promise<EntryLink[]> {
   const wikiLike = '%[[' + likeEsc + '%'
   const wikiRe = '\\[\\[' + reEsc + '(\\||\\]\\])'
   const rows = await db
-    .select({ collection: entries.collection, slug: entries.slug, title: entries.title })
+    .select({
+      collection: entries.collection,
+      slug: entries.slug,
+      title: entries.title,
+    })
     .from(entries)
     .where(
       and(
@@ -153,5 +194,99 @@ export async function publicBacklinks(slug: string): Promise<EntryLink[]> {
       ),
     )
     .orderBy(entries.collection, entries.title)
-  return rows.map((r) => ({ ...r, collection: r.collection as CollectionName }))
+  return rows.map((r) => ({
+    ...r,
+    collection: r.collection as CollectionName,
+  }))
+}
+
+export type LinkedEntry = EntryLink & { progress?: number }
+
+/**
+ * (Public) Entry gắn với từng node roadmap: learning qua `roadmapNode`, các collection khác qua tag
+ * trùng id node (vd paper có tag "transformers"). Trả về map id node → danh sách entry.
+ */
+export async function publicRoadmapLinks(nodeIds: string[]): Promise<Record<string, LinkedEntry[]>> {
+  'use cache'
+  cacheTag('entries', 'roadmap')
+  if (nodeIds.length === 0) return {}
+  const ids = sql.join(
+    nodeIds.map((id) => sql`${id}`),
+    sql`, `,
+  )
+  const rows = await db
+    .select({
+      collection: entries.collection,
+      slug: entries.slug,
+      title: entries.title,
+      tags: entries.tags,
+      data: entries.data,
+    })
+    .from(entries)
+    .where(and(publicEntryWhere(), sql`(${entries.data}->>'roadmapNode' in (${ids}) or ${entries.tags} && array[${ids}]::text[])`))
+    .orderBy(entries.collection, entries.title)
+  const out: Record<string, LinkedEntry[]> = {}
+  for (const r of rows) {
+    const d = (r.data ?? {}) as { roadmapNode?: string; progress?: number }
+    const nodes = new Set(r.tags.filter((t) => nodeIds.includes(t)))
+    if (d.roadmapNode && nodeIds.includes(d.roadmapNode)) nodes.add(d.roadmapNode)
+    for (const n of nodes) {
+      ;(out[n] ??= []).push({
+        collection: r.collection as CollectionName,
+        slug: r.slug,
+        title: r.title,
+        ...(r.collection === 'learning' && typeof d.progress === 'number' ? { progress: d.progress } : {}),
+      })
+    }
+  }
+  return out
+}
+
+// /year gom theo cột date. Papers bị loại: date của paper là NĂM XUẤT BẢN, không phải năm đọc,
+// nên đưa vào sẽ tạo trang "Stephanos 2017" sai sự thật.
+const yearWhere = () => and(publicEntryWhere(), sql`${entries.date} is not null`, sql`${entries.collection} <> 'papers'`)
+
+/** (Public) Các năm có ít nhất một entry công khai có ngày, mới nhất trước. */
+export async function publicYears(): Promise<number[]> {
+  'use cache'
+  cacheTag('entries')
+  const rows = await db
+    .selectDistinct({ y: sql<number>`extract(year from ${entries.date})::int` })
+    .from(entries)
+    .where(yearWhere())
+  return rows.map((r) => r.y).sort((a, b) => b - a)
+}
+
+/** (Public) Mọi entry công khai có ngày rơi vào năm này, cũ nhất trước. */
+export async function publicByYear(year: number): Promise<EntrySummary[]> {
+  'use cache'
+  cacheTag('entries')
+  const rows = await db
+    .select({
+      id: entries.id,
+      collection: entries.collection,
+      slug: entries.slug,
+      title: entries.title,
+      tags: entries.tags,
+      private: entries.private,
+      draft: entries.draft,
+      date: entries.date,
+      data: entries.data,
+      updatedAt: entries.updatedAt,
+    })
+    .from(entries)
+    .where(and(yearWhere(), sql`${entries.date} >= ${`${year}-01-01`} and ${entries.date} < ${`${year + 1}-01-01`}`))
+    .orderBy(sql`${entries.date} asc`, entries.title)
+  const out: EntrySummary[] = []
+  for (const r of rows) {
+    const c = r.collection as CollectionName
+    const parsed = COLLECTIONS[c]?.schema.safeParse(r.data)
+    if (parsed?.success)
+      out.push({
+        ...r,
+        collection: c,
+        data: parsed.data as EntryData<CollectionName>,
+      })
+  }
+  return out
 }

@@ -2,21 +2,32 @@ import Link from 'next/link'
 import type { Route } from 'next'
 import { BriefcaseIcon, LeafIcon, UserIcon } from 'lucide-react'
 import { KnowledgeGraph } from '@/components/KnowledgeGraph'
+import { ProgressBar } from '@/components/ProgressBar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import type { EntrySummary } from '@/lib/entries/types'
+import { booksNow, currentGoals, goalProgress } from '@/lib/overview'
 import { publicCounts, publicGraph } from '@/lib/public'
+import { getRoadmap, sumProgress } from '@/lib/roadmap'
 import { COLLECTION_NAMES, COLLECTIONS, type CollectionName } from '@/lib/schemas/collections'
 import { navFor, SECTION_LABEL, SECTIONS, type Section } from '@/lib/sections'
-import { isCollectionPublic } from '@/lib/visibility'
+import { getVisible, isCollectionPublic } from '@/lib/visibility'
 
 // Trang chủ: hero (tiêu đề + đồ thị 3D của sổ tay), mục mới cập nhật dạng card, ba khu vực.
 // Chỉ dùng truy vấn public (có cache): không có gì private đi qua đây.
-// GĐ7 bổ sung khối "Công việc & Học thuật" và "Cuộc sống" đầy đủ.
+// Khối "Đang diễn ra": việc đang làm (dự án, paper, thí nghiệm, blog, roadmap) và cuộc sống
+// (mục tiêu năm, sách, chuyến đi). Dòng nào không có dữ liệu thật thì không hiện.
 
 const SECTION_META: Record<Section, { icon: typeof BriefcaseIcon; desc: string }> = {
-  work: { icon: BriefcaseIcon, desc: 'Dự án, papers, thí nghiệm, khái niệm và những gì đang học.' },
-  life: { icon: LeafIcon, desc: 'Mục tiêu, sách, phim, những chuyến đi và câu muốn nhớ.' },
+  work: {
+    icon: BriefcaseIcon,
+    desc: 'Dự án, papers, thí nghiệm, khái niệm và những gì đang học.',
+  },
+  life: {
+    icon: LeafIcon,
+    desc: 'Mục tiêu, sách, phim, những chuyến đi và câu muốn nhớ.',
+  },
   about: { icon: UserIcon, desc: 'Hồ sơ, các mốc thời gian và thành tích.' },
 }
 
@@ -27,9 +38,138 @@ const STATS: { c: CollectionName; label: string }[] = [
   { c: 'experiments', label: 'thí nghiệm' },
 ]
 
+type NowRow = { label: string; content: React.ReactNode }
+
+/** Danh sách link tới entry, cách nhau bằng dòng mới (không nối bằng dấu chấm giữa). */
+function EntryLinks({ items }: { items: Pick<EntrySummary, 'collection' | 'slug' | 'title'>[] }) {
+  return (
+    <ul className="grid gap-1">
+      {items.map((e) => (
+        <li key={e.slug}>
+          <Link href={`/${e.collection}/${e.slug}` as Route} className="text-foreground">
+            {e.title}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** Một cột của khối "Đang diễn ra": bảng nhãn → nội dung. */
+function NowCard({ id, title, href, more, rows }: { id: string; title: string; href: string; more: string; rows: NowRow[] }) {
+  return (
+    <Card className="reveal gap-5" role="region" aria-labelledby={id}>
+      <CardHeader className="flex flex-wrap items-baseline justify-between gap-2">
+        <CardTitle id={id} className="text-xl font-semibold">
+          {title}
+        </CardTitle>
+        <Link href={href as Route} className="text-sm text-foreground">
+          {more}
+        </Link>
+      </CardHeader>
+      <CardContent>
+        <dl className="meta">
+          {rows.map((r) => (
+            <div key={r.label}>
+              <dt>{r.label}</dt>
+              <dd>{r.content}</dd>
+            </div>
+          ))}
+        </dl>
+      </CardContent>
+    </Card>
+  )
+}
+
 export default async function HomePage() {
-  const [graph, counts] = await Promise.all([publicGraph(), publicCounts()])
+  const pub = isCollectionPublic
+  const [graph, counts, projects, papers, experiments, blog, goals, books, travel, roadmap] = await Promise.all([
+    publicGraph(),
+    publicCounts(),
+    pub('projects') ? getVisible('projects', 'public') : [],
+    pub('papers') ? getVisible('papers', 'public') : [],
+    pub('experiments') ? getVisible('experiments', 'public') : [],
+    pub('blog') ? getVisible('blog', 'public') : [],
+    pub('goals') ? getVisible('goals', 'public') : [],
+    pub('books') ? getVisible('books', 'public') : [],
+    pub('travel') ? getVisible('travel', 'public') : [],
+    getRoadmap(),
+  ])
   const nav = navFor('public')
+  const roadmapPublic = nav.work.some((i) => i.href === '/roadmap')
+  const lifePublic = nav.life.some((i) => i.href === '/life')
+
+  // Cột Công việc & Học thuật.
+  const work: NowRow[] = []
+  const doing = projects.filter((p) => p.data.status === 'doing').slice(0, 3)
+  if (doing.length)
+    work.push({
+      label: 'Dự án đang làm',
+      content: <EntryLinks items={doing} />,
+    })
+  const reading = papers.filter((p) => p.data.status === 'reading').slice(0, 3)
+  if (reading.length)
+    work.push({
+      label: 'Paper đang đọc',
+      content: <EntryLinks items={reading} />,
+    })
+  if (experiments[0])
+    work.push({
+      label: 'Thí nghiệm gần nhất',
+      content: <EntryLinks items={[experiments[0]]} />,
+    })
+  const post = blog.find((b) => b.data.kind === 'post')
+  if (post)
+    work.push({
+      label: 'Bài blog mới',
+      content: <EntryLinks items={[post]} />,
+    })
+  const rp = sumProgress(roadmap)
+  if (roadmapPublic && rp.total > 0) {
+    work.push({
+      label: 'Roadmap',
+      content: (
+        <Link href={'/roadmap' as Route} className="no-underline" aria-label={`Roadmap: ${rp.percent}% hoàn thành, ${rp.done} trên ${rp.total} mục`}>
+          <ProgressBar value={rp.percent} label="Tiến độ roadmap" />
+        </Link>
+      ),
+    })
+  }
+
+  // Cột Cuộc sống.
+  const life: NowRow[] = []
+  const g = currentGoals(goals)
+  if (g.goals.length) {
+    life.push({
+      label: `Mục tiêu ${g.year}`,
+      content: (
+        <ul className="grid gap-2">
+          {g.goals.slice(0, 3).map((x) => {
+            const p = goalProgress(x)
+            return (
+              <li key={x.slug} className="grid gap-1">
+                <Link href={`/goals/${x.slug}` as Route} className="text-foreground">
+                  {x.title}
+                </Link>
+                {p !== null && <ProgressBar value={p} label={`Tiến độ ${x.title}`} />}
+              </li>
+            )
+          })}
+        </ul>
+      ),
+    })
+  }
+  const b = booksNow(books, 3)
+  if (b.items.length)
+    life.push({
+      label: `Sách ${b.label.toLowerCase()}`,
+      content: <EntryLinks items={b.items} />,
+    })
+  if (travel[0])
+    life.push({
+      label: 'Chuyến đi gần nhất',
+      content: <EntryLinks items={[travel[0]]} />,
+    })
   const papersPublic = isCollectionPublic('papers')
   const aboutPublic = nav.about.some((i) => i.href === '/about')
   const recent = graph.slice(0, 6)
@@ -89,42 +229,74 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {recent.length > 0 && (
-        <section aria-labelledby="recent" className="container-page py-(--section-gap-s)">
+      {(work.length > 0 || life.length > 0) && (
+        <section aria-labelledby="now" className="container-page py-(--section-gap-s)">
           <div className="mb-8 grid gap-2">
-            <h2 id="recent">Mới cập nhật</h2>
-            <p className="text-muted-foreground">Những ghi chép vừa được thêm hoặc sửa.</p>
+            <h2 id="now">Đang diễn ra</h2>
+            <p className="text-muted-foreground">Những gì đang làm, đang đọc và đang hướng tới.</p>
           </div>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {recent.map((e) => (
-              <li key={`${e.collection}/${e.slug}`} className="reveal">
-                <Card className="group relative h-full gap-3 transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg hover:shadow-umbra/10 hover:ring-brand/40 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring">
-                  <CardHeader className="gap-3">
-                    <Badge variant="secondary">{COLLECTIONS[e.collection].label}</Badge>
-                    <CardTitle className="text-lg leading-snug font-semibold">
-                      {/* after: phủ cả card để bấm ở đâu cũng mở bài. */}
-                      <Link
-                        href={`/${e.collection}/${e.slug}` as Route}
-                        data-slot="card-link"
-                        className="outline-none after:absolute after:inset-0 after:rounded-xl after:content-['']"
-                      >
-                        {e.title}
-                      </Link>
-                    </CardTitle>
-                  </CardHeader>
-                  {e.tags.length > 0 && (
-                    <CardContent className="mt-auto flex flex-wrap gap-1.5">
-                      {e.tags.slice(0, 4).map((t) => (
-                        <Badge key={t} variant="outline" className="font-normal text-muted-foreground">
-                          #{t}
-                        </Badge>
-                      ))}
-                    </CardContent>
-                  )}
-                </Card>
-              </li>
-            ))}
-          </ul>
+          <div className="grid gap-4 lg:grid-cols-2">
+            {work.length > 0 && (
+              <NowCard
+                id="now-work"
+                title={SECTION_LABEL.work}
+                href={roadmapPublic ? '/roadmap' : '/projects'}
+                more={roadmapPublic ? 'Xem roadmap' : 'Mọi dự án'}
+                rows={work}
+              />
+            )}
+            {life.length > 0 && (
+              <NowCard
+                id="now-life"
+                title={SECTION_LABEL.life}
+                href={lifePublic ? '/life' : '/goals'}
+                more={lifePublic ? 'Xem tổng quan' : 'Mọi mục tiêu'}
+                rows={life}
+              />
+            )}
+          </div>
+        </section>
+      )}
+
+      {recent.length > 0 && (
+        <section aria-labelledby="recent" className={`py-(--section-gap-s) ${work.length || life.length ? 'border-t border-border' : ''}`}>
+          {/* Có khối "Đang diễn ra" phía trên thì kẻ một đường chia, để hai phần không dính vào nhau. */}
+          <div className="container-page">
+            <div className="mb-8 grid gap-2">
+              <h2 id="recent">Mới cập nhật</h2>
+              <p className="text-muted-foreground">Những ghi chép vừa được thêm hoặc sửa.</p>
+            </div>
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {recent.map((e) => (
+                <li key={`${e.collection}/${e.slug}`} className="reveal">
+                  <Card className="group relative h-full gap-3 transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg hover:shadow-umbra/10 hover:ring-brand/40 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring">
+                    <CardHeader className="gap-3">
+                      <Badge variant="secondary">{COLLECTIONS[e.collection].label}</Badge>
+                      <CardTitle className="text-lg leading-snug font-semibold">
+                        {/* after: phủ cả card để bấm ở đâu cũng mở bài. */}
+                        <Link
+                          href={`/${e.collection}/${e.slug}` as Route}
+                          data-slot="card-link"
+                          className="outline-none after:absolute after:inset-0 after:rounded-xl after:content-['']"
+                        >
+                          {e.title}
+                        </Link>
+                      </CardTitle>
+                    </CardHeader>
+                    {e.tags.length > 0 && (
+                      <CardContent className="mt-auto flex flex-wrap gap-1.5">
+                        {e.tags.slice(0, 4).map((t) => (
+                          <Badge key={t} variant="outline" className="font-normal text-muted-foreground">
+                            #{t}
+                          </Badge>
+                        ))}
+                      </CardContent>
+                    )}
+                  </Card>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       )}
 
