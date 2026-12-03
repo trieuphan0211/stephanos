@@ -1,22 +1,22 @@
 import Link from 'next/link'
 import type { Route } from 'next'
-import { Laurel } from '@/components/Laurel'
+import { Mark } from '@/components/Mark'
 import { publicSections } from '@/lib/sections'
 
-/** Cuối trang: khối colophon, ý nghĩa cái tên và vài liên kết thật. */
+/** Cuối trang: một câu về cái tên và vài liên kết thật, trên mặt nổi một bậc sáng. */
 export function SiteFooter() {
   const about = publicSections().includes('about')
   return (
-    <footer className="border-t border-rule-2 bg-paper-2 pt-2xl pb-3xl">
-      <div className="container-page grid grid-cols-1 items-start gap-xl lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-x-(--gap-columns)">
-        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-md">
-          <Laurel size={40} className="text-accent" />
-          <p className="max-w-[54ch] text-ink-2">
-            <strong className="text-ink">Stephanos</strong> (στέφανος): vòng nguyệt quế trong tiếng Hy Lạp. Sổ tay của Phan
-            Ngọc Triệu.
+    <footer className="bg-paper-2 pt-2xl pb-3xl">
+      <div className="container-page grid grid-cols-1 items-end gap-xl lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:gap-x-(--gap-columns)">
+        <div className="grid justify-items-start gap-md">
+          <Mark size={36} className="text-ink" />
+          <p className="face-display max-w-[24ch] text-2xl leading-[1.15] text-ink">
+            Stephanos, tiếng Hy Lạp là vòng nguyệt quế.
           </p>
+          <p className="text-muted">Sổ tay của Phan Ngọc Triệu.</p>
         </div>
-        <ul className="face-label flex flex-wrap gap-lg lg:justify-end">
+        <ul className="flex flex-wrap gap-lg lg:justify-end">
           <li>
             <Link href={'/tags' as Route} className="text-ink focus-visible:outline-offset-4">
               Tags

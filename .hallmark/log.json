@@ -1,5 +1,33 @@
 [
  {
+  "shape": "Stage",
+  "theme": "midnight",
+  "axes": "dark/grotesk-sans/cool",
+  "hero": "Stage",
+  "nav": "edge-aligned sticky, wordmark, shortcuts and contents disclosure",
+  "footer": "statement",
+  "imagery": "product: 3D graph of public entries and tags",
+  "photos": [],
+  "entry": "app/page.tsx",
+  "fingerprint": "stage-graph/recent-rows/section-rows/statement",
+  "sections": [
+   "hero: headline beside the turning 3D graph",
+   "recently updated rows",
+   "three sections on paper-2",
+   "statement footer"
+  ],
+  "signature": "the notebook drawn as a slowly turning 3D graph of its own entries and tags",
+  "waived": [
+   "37",
+   "44c",
+   "79",
+   "49b"
+  ],
+  "prompt": "Stephanos modern academic AI notebook, turquoise accent on midnight blue, animated 3D graph",
+  "date": "2026-12-03",
+  "mode": "build"
+ },
+ {
   "shape": "Index",
   "theme": "editorial",
   "axes": "light/display-condensed/chromatic-green",

@@ -44,7 +44,7 @@ export default async function TagPage({ params }: PageProps<'/tags/[tag]'>) {
           if (items.length === 0) return null
           return (
             <section key={c} aria-labelledby={`tag-${c}`} className="grid gap-lg">
-              <h2 id={`tag-${c}`} className="max-w-none border-t-4 border-ink pt-md text-2xl">
+              <h2 id={`tag-${c}`} className="max-w-none border-t border-rule-2 pt-md text-2xl">
                 {COLLECTIONS[c].label}
               </h2>
               <EntryList items={items} facets={[]} headingLevel={3} />

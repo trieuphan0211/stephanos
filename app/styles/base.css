@@ -1,57 +1,49 @@
-/* Quy tắc nền (từ scaffold hallmark, theme Editorial), chạy sau preflight của Tailwind.
-   Không chứa màu/font trực tiếp: chỉ dùng token. */
+/* Quy tắc nền (theme Midnight), chạy sau preflight của Tailwind. Chỉ dùng token. */
 /* Ngoài @layer: không utility nào được ghi đè (chống cuộn ngang). */
 html, body { overflow-x: clip; }
 
 @layer base {
-  html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--color-muted) var(--color-paper); scroll-padding-top: var(--spacing-3xl); }
+  html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--color-rule-2) var(--color-paper); scroll-padding-top: var(--spacing-3xl); }
   body {
     background: var(--color-paper);
     color: var(--color-ink-2);
     font-family: var(--font-body);
-    font-size: var(--text-body);
+    font-size: var(--text-md);
     font-weight: var(--body-weight);
-    font-optical-sizing: auto;
-    font-variant-numeric: oldstyle-nums;
     font-synthesis: none;
-    line-height: 1.55;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     caret-color: var(--color-accent);
   }
-  ::selection { background: color-mix(in oklab, var(--color-accent) 22%, transparent); }
+  ::selection { background: color-mix(in oklab, var(--color-accent) 30%, transparent); color: var(--color-ink); }
   :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-  a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--color-rule-2); text-underline-offset: 0.2em; transition: text-decoration-color var(--dur-short) var(--ease-out); }
+  a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--color-rule-2); text-underline-offset: 0.22em; transition: text-decoration-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
   a:hover { text-decoration-color: var(--color-accent); }
 
-  /* Tiêu đề: Bricolage 800, hẹp (wdth 75), sentence case, một màu. */
-  h1, h2, h3 {
+  /* h1, h2: Mona Sans dáng rộng 125%, nét 300, như tiêu đề phim. Một màu, một nét. */
+  h1, h2 {
     color: var(--color-ink);
     font-family: var(--font-display);
     font-weight: var(--display-weight);
-    font-variation-settings: "wdth" 75, "opsz" 96;
-    font-variant-numeric: lining-nums tabular-nums;
+    font-stretch: var(--display-stretch);
     letter-spacing: var(--tracking-display);
-    line-height: 1;
+    line-height: 1.04;
     overflow-wrap: break-word;
     min-width: 0;
     text-wrap: balance;
   }
-  h1 { max-width: 20ch; font-size: var(--text-display); line-height: 0.95; }
+  h1 { max-width: 20ch; font-size: var(--text-display); }
   h2 { max-width: 30ch; font-size: var(--text-section); }
-  h3 { max-width: 40ch; font-size: var(--text-title); line-height: 1.1; }
-  h4 { color: var(--color-ink); font-family: var(--font-display); font-weight: 600; font-size: var(--text-lg); }
+  /* h3: tiêu đề mục, nét 500 ở độ rộng thường. */
+  h3 { color: var(--color-ink); font-family: var(--font-display); font-weight: 500; font-size: var(--text-title); line-height: 1.2; max-width: 40ch; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+  h4 { color: var(--color-ink); font-family: var(--font-display); font-weight: 500; font-size: var(--text-lg); }
 
-  /* Nhãn, chú thích, điều hướng, nút, đầu bảng: Bricolage 500, cỡ nhỏ, không viết hoa, không giãn chữ. */
-  small, figcaption, th, nav, label, legend, button, time {
-    font-family: var(--font-display);
-    font-weight: 500;
-    font-variation-settings: "opsz" 12;
-    font-variant-numeric: lining-nums;
-  }
+  /* Nhãn, đầu bảng, meta: nét 500, nhỏ một bậc, sentence case, không giãn chữ. */
+  small, figcaption, th, label, legend, button { font-weight: 500; }
 
   p { text-wrap: pretty; }
-  strong { font-weight: 600; }
-  code, kbd, pre, samp { font-family: var(--font-mono); font-size: 0.9em; font-variant-numeric: normal; }
+  strong { font-weight: 600; color: var(--color-ink); }
+  code, kbd, pre, samp { font-family: var(--font-mono); font-size: 0.9em; }
   [hidden] { display: none !important; }
 }
 

@@ -59,7 +59,7 @@ export function EntryList({ items, facets, headingLevel = 2 }: { items: ListItem
   return (
     <div className="grid gap-xl">
       {items.length > 1 && (
-        <form role="search" className="flex flex-wrap items-end gap-x-lg gap-y-md border-t border-rule-2 bg-paper-2 p-lg" onSubmit={(e) => e.preventDefault()}>
+        <form role="search" className="flex flex-wrap items-end gap-x-lg gap-y-md bg-paper-2 p-lg" onSubmit={(e) => e.preventDefault()}>
           <div className="grid min-w-0 flex-[1_1_16rem] gap-2xs">
             <label className="text-sm text-ink-2" htmlFor={`${uid}-q`}>Tìm trong danh sách</label>
             <input className="face-label min-h-12 w-full border border-muted bg-paper px-sm text-md text-ink hover:border-ink-2 focus-visible:-outline-offset-1 disabled:cursor-not-allowed disabled:opacity-55" id={`${uid}-q`} name="q" type="search" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -107,7 +107,7 @@ export function EntryList({ items, facets, headingLevel = 2 }: { items: ListItem
         <ul className="border-t border-rule-2">
           {shown.map((i) => (
             <li key={i.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-(--gap-columns) gap-y-xs border-b border-rule py-lg lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_minmax(0,1fr)]">
-              <Heading className="col-start-1 max-w-none text-title">
+              <Heading className="face-item col-start-1 max-w-none text-title">
                 <Link href={i.href as Route} className="no-underline-link text-ink">
                   {i.title}
                 </Link>

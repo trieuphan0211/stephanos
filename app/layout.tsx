@@ -1,22 +1,22 @@
 import type { Metadata, Viewport } from 'next'
-import { Bricolage_Grotesque, Source_Serif_4 } from 'next/font/google'
+import { Mona_Sans, Newsreader } from 'next/font/google'
 import { SiteFooter } from '@/components/SiteFooter'
 import { SiteHeader } from '@/components/SiteHeader'
 import './styles/globals.css'
 
-// Font theme Editorial: Bricolage Grotesque (tiêu đề, nhãn; trục wdth để bóp hẹp) và
-// Source Serif 4 (văn bản). Cả hai có bộ chữ tiếng Việt; next/font tự host, không gọi Google lúc chạy.
-const display = Bricolage_Grotesque({
+// Font theme Midnight: Mona Sans (tiêu đề rộng wdth 125 nét 300, giao diện ở độ rộng thường) và
+// Newsreader (văn bản bài viết, chất học thuật). Cả hai có bộ chữ tiếng Việt; next/font tự host.
+const mona = Mona_Sans({
   subsets: ['latin', 'latin-ext', 'vietnamese'],
-  axes: ['opsz', 'wdth'],
-  variable: '--font-bricolage',
+  axes: ['wdth'],
+  variable: '--font-mona',
   display: 'swap',
 })
-const body = Source_Serif_4({
+const newsreader = Newsreader({
   subsets: ['latin', 'latin-ext', 'vietnamese'],
   axes: ['opsz'],
   style: ['normal', 'italic'],
-  variable: '--font-source-serif',
+  variable: '--font-newsreader',
   display: 'swap',
 })
 
@@ -27,15 +27,13 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f7f5ef' },
-    { media: '(prefers-color-scheme: dark)', color: '#0f1714' },
-  ],
+  // Nền xanh đêm của theme (giá trị hex tương ứng --color-paper; thẻ meta không đọc được biến CSS).
+  themeColor: '#070d24',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi" className={`${display.variable} ${body.variable} overflow-x-clip`}>
+    <html lang="vi" className={`${mona.variable} ${newsreader.variable} overflow-x-clip`}>
       <body className="overflow-x-clip">
         <a href="#main" className="skip">
           Bỏ qua menu

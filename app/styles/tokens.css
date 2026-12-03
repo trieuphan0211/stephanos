@@ -1,8 +1,9 @@
-/* Tokens của Stephanos: theme Editorial (hallmark), màu nhấn đổi sang NGỌC BÍCH (hue 165).
-   Khai báo trong @theme của Tailwind v4 → sinh utility: bg-paper, text-ink, border-rule, font-display,
-   text-section, p-md, gap-xl... Palette, font, cỡ chữ, bo góc mặc định của Tailwind bị TẮT (initial):
-   mọi màu/font của site chỉ đi qua các biến ở đây.
-   Font thật do next/font nạp (app/layout.tsx) và gán vào --font-bricolage / --font-source-serif. */
+/* Tokens của Stephanos: theme Midnight (hallmark, genre atmospheric).
+   Nền xanh đêm, mực trắng lạnh, màu nhấn xanh ngọc (theo yêu cầu, thay azure của Midnight). Tiêu đề Mona Sans dáng rộng (wdth 125) nét 300;
+   văn bản bài viết dùng Newsreader (serif) cho chất học thuật.
+   Khai báo trong @theme của Tailwind v4 → utility bg-paper, text-ink, border-rule, font-display...
+   Palette, font, cỡ chữ, bo góc mặc định của Tailwind bị TẮT: mọi màu/font chỉ đi qua đây.
+   Font thật do next/font nạp (app/layout.tsx): --font-mona, --font-newsreader. */
 @theme {
   --color-*: initial;
   --font-*: initial;
@@ -12,29 +13,29 @@
   --breakpoint-*: initial;
   --container-*: initial;
 
-  /* Giấy trắng ấm, mực đen hơi lạnh (theme Editorial). */
-  --color-paper: oklch(97% 0.007 86); --color-paper-2: oklch(94% 0.010 86); --color-paper-3: oklch(91% 0.012 84);
-  --color-ink: oklch(16% 0.012 280); --color-ink-2: oklch(29% 0.011 280); --color-muted: oklch(48% 0.010 75);
-  --color-rule: oklch(85% 0.009 85); --color-rule-2: oklch(64% 0.010 80);
-  /* Ngọc bích: chroma 0.10 là mức cao nhất còn nằm trong sRGB ở L 48%, hue 165 (tương phản 5.7:1 trên giấy). */
-  --color-accent: oklch(48% 0.100 165); --color-accent-ink: oklch(98% 0.005 88); --color-focus: oklch(52% 0.105 165);
-  --color-error: oklch(52% 0.19 27); --color-success: oklch(48% 0.100 165);
+  /* Mặc định: tối (Midnight). Bản sáng nằm ở [data-mode="light"] bên dưới. */
+  --color-paper: oklch(14% 0.048 264); --color-paper-2: oklch(18.5% 0.052 264); --color-paper-3: oklch(23% 0.055 264);
+  --color-ink: oklch(95% 0.016 250); --color-ink-2: oklch(88% 0.05 245); --color-muted: oklch(73% 0.04 256);
+  --color-rule: oklch(29% 0.058 264); --color-rule-2: oklch(40% 0.06 262);
+  --color-accent: oklch(80% 0.13 178); --color-accent-2: oklch(60% 0.11 178); --color-accent-ink: oklch(16% 0.05 264); --color-focus: oklch(85% 0.13 178);
+  --color-error: oklch(72% 0.15 25); --color-success: oklch(80% 0.13 178);
 
-  --font-display: var(--font-bricolage), "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --font-body: var(--font-source-serif), "Source Serif 4", ui-serif, Georgia, serif;
-  /* Vai trò duy nhất: code (khối code, inline code). */
+  --font-display: var(--font-mona), "Mona Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-mona), "Mona Sans", ui-sans-serif, system-ui, sans-serif;
+  /* Văn bản dài (Markdown, standfirst): serif học thuật. */
+  --font-prose: var(--font-newsreader), "Newsreader", ui-serif, Georgia, serif;
+  /* Vai trò duy nhất: code. */
   --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
 
-  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-body: 1.125rem; --text-lg: 1.25rem;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-prose: 1.1875rem; --text-lg: 1.25rem;
   --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
   --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
   --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem);
-  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem);
-  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem);
+  --text-section: clamp(2rem, 2.5vw + 1rem, 3.25rem);
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.5rem);
   --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
-  --text-hero: clamp(4rem, 10vw, 7rem);
 
-  /* Thang khoảng cách hallmark (dùng p-md, gap-xl...; không dùng số trần như p-4). */
+  /* Thang khoảng cách hallmark (p-md, gap-xl...). */
   --spacing-3xs: 2px; --spacing-2xs: 4px; --spacing-xs: 8px; --spacing-sm: 12px; --spacing-md: 16px; --spacing-lg: 24px;
   --spacing-xl: 40px; --spacing-2xl: 64px; --spacing-3xl: 96px; --spacing-4xl: 144px;
 
@@ -43,42 +44,31 @@
 
   --container-page: 1440px;
   --container-prose: 68ch;
-  --container-narrow: 46rem;
+
+  --shadow-card: 0 24px 48px -24px oklch(6% 0.04 264 / 0.7);
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 /* Biến không sinh utility (đọc qua var() hoặc cú pháp (--x) của Tailwind). */
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
   --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --rule-hair: 1px; --rule-heavy: 4px;
-  --tracking-display: -0.012em; --display-weight: 800; --body-weight: 400;
+  --rule-hair: 1px;
+  --tracking-display: -0.015em; --display-weight: 300; --display-stretch: 125%; --body-weight: 400;
 }
 
-/* Chế độ tối: dẫn xuất lại từng token (không đảo màu), hue giữ nguyên.
-   [data-mode] do nút chuyển chế độ đặt (GĐ8, next-themes); không đặt thì theo hệ điều hành. */
-[data-mode="dark"] {
-  color-scheme: dark;
-  --color-paper: oklch(16% 0.010 165); --color-paper-2: oklch(19% 0.011 165); --color-paper-3: oklch(22% 0.012 165);
-  --color-ink: oklch(93% 0.008 86); --color-ink-2: oklch(84% 0.009 86); --color-muted: oklch(68% 0.010 80);
-  --color-rule: oklch(32% 0.010 165); --color-rule-2: oklch(50% 0.012 165);
-  --color-accent: oklch(72% 0.110 165); --color-accent-ink: oklch(16% 0.012 165); --color-focus: oklch(75% 0.120 165);
-  --color-error: oklch(70% 0.15 27); --color-success: oklch(72% 0.110 165);
-  --body-weight: 350;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-mode]) {
-    color-scheme: dark;
-    --color-paper: oklch(16% 0.010 165); --color-paper-2: oklch(19% 0.011 165); --color-paper-3: oklch(22% 0.012 165);
-    --color-ink: oklch(93% 0.008 86); --color-ink-2: oklch(84% 0.009 86); --color-muted: oklch(68% 0.010 80);
-    --color-rule: oklch(32% 0.010 165); --color-rule-2: oklch(50% 0.012 165);
-    --color-accent: oklch(72% 0.110 165); --color-accent-ink: oklch(16% 0.012 165); --color-focus: oklch(75% 0.120 165);
-    --color-error: oklch(70% 0.15 27); --color-success: oklch(72% 0.110 165);
-    --body-weight: 350;
-  }
+/* Bản sáng: dẫn xuất lại từng token (không đảo màu), hue giữ nguyên. Bật bằng [data-mode="light"] (GĐ8). */
+[data-mode="light"] {
+  color-scheme: light;
+  --color-paper: oklch(97.5% 0.008 250); --color-paper-2: oklch(94.5% 0.014 255); --color-paper-3: oklch(91.5% 0.018 258);
+  --color-ink: oklch(19% 0.045 264); --color-ink-2: oklch(30% 0.05 262); --color-muted: oklch(45% 0.035 258);
+  --color-rule: oklch(87% 0.02 258); --color-rule-2: oklch(72% 0.03 258);
+  --color-accent: oklch(48% 0.08 178); --color-accent-2: oklch(58% 0.1 178); --color-accent-ink: oklch(98% 0.008 250); --color-focus: oklch(52% 0.095 178);
+  --color-error: oklch(50% 0.18 27); --color-success: oklch(48% 0.08 178);
+  --shadow-card: 0 18px 40px -24px oklch(30% 0.05 264 / 0.35);
 }
 @media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; } }
 @media (max-width: 40rem) { :root { --gutter: 16px; --section-gap-s: 56px; --section-gap: 72px; --section-gap-l: 96px; --gap-columns: 16px; } }

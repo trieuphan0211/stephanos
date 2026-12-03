@@ -37,11 +37,11 @@ export function ContentsMenu({ children }: { children: React.ReactNode }) {
         <CloseOnNavigate onNavigate={close} />
       </Suspense>
       <summary
-        className="face-label inline-flex min-h-11 cursor-pointer list-none items-center border border-ink px-md whitespace-nowrap text-ink select-none transition-colors duration-(--dur-short) ease-out hover:bg-paper-2 active:bg-paper-3 group-open:bg-ink group-open:text-paper [&::-webkit-details-marker]:hidden"
+        className="face-label inline-flex min-h-11 cursor-pointer list-none items-center border border-rule-2 px-md whitespace-nowrap text-ink select-none transition-colors duration-(--dur-short) ease-out hover:bg-paper-2 active:bg-paper-3 group-open:bg-paper-3 [&::-webkit-details-marker]:hidden"
       >
         Mục lục
       </summary>
-      <div className="absolute inset-x-0 top-full max-h-[calc(100dvh-72px)] overflow-y-auto border-b border-rule-2 bg-paper pt-xl pb-2xl lg:max-h-none lg:overflow-visible">
+      <div className="absolute inset-x-0 top-full max-h-[calc(100dvh-64px)] overflow-y-auto border-b border-rule bg-paper-2 pt-xl pb-2xl shadow-card lg:max-h-none lg:overflow-visible">
         <div className="container-page">{children}</div>
       </div>
     </details>

@@ -94,3 +94,18 @@ export async function publicCounts(): Promise<Partial<Record<CollectionName, num
     .groupBy(entries.collection)
   return Object.fromEntries(rows.map((r) => [r.c, r.n]))
 }
+
+export type GraphEntry = { collection: CollectionName; slug: string; title: string; tags: string[] }
+
+/** Entry công khai kèm tag, cho đồ thị 3D ở trang chủ (chỉ public, có cache). */
+export async function publicGraph(limit = 90): Promise<GraphEntry[]> {
+  'use cache'
+  cacheTag('entries')
+  const rows = await db
+    .select({ collection: entries.collection, slug: entries.slug, title: entries.title, tags: entries.tags })
+    .from(entries)
+    .where(publicEntryWhere())
+    .orderBy(sql`${entries.updatedAt} desc`, entries.title)
+    .limit(limit)
+  return rows.map((r) => ({ ...r, collection: r.collection as CollectionName }))
+}

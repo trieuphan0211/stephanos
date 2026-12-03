@@ -11,7 +11,7 @@ export function TagList({ tags, counts, size = 'sm' }: { tags: string[]; counts?
     <ul aria-label="Tags" className={`face-label flex flex-wrap ${lg ? 'gap-x-xl gap-y-sm' : 'gap-x-lg gap-y-xs'}`}>
       {tags.map((t) => (
         <li key={t} className="inline-flex items-baseline gap-2xs">
-          <Link href={tagHref(t)} className={lg ? 'face-condensed no-underline-link text-2xl text-ink' : 'text-sm text-ink'}>
+          <Link href={tagHref(t)} className={lg ? 'face-display no-underline-link text-2xl text-ink' : 'text-sm text-ink'}>
             #{t}
           </Link>
           {counts?.[t] !== undefined && <span className={`tabular text-muted ${lg ? 'text-sm' : 'text-xs'}`}>{counts[t]}</span>}
