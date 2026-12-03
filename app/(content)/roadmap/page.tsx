@@ -38,10 +38,10 @@ function StatusBadge({ status }: { status: RoadmapNode['status'] }) {
 
 function Linked({ items }: { items: LinkedEntry[] }) {
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+    <ul className="flex flex-wrap gap-x-4 text-sm">
       {items.map((e) => (
         <li key={`${e.collection}/${e.slug}`}>
-          <Link href={`/${e.collection}/${e.slug}` as Route} className="text-foreground-2">
+          <Link href={`/${e.collection}/${e.slug}` as Route} className="inline-block py-1 text-foreground-2">
             {e.title}
           </Link>
           <span className="text-muted-foreground">

@@ -43,10 +43,10 @@ type NowRow = { label: string; content: React.ReactNode }
 /** Danh sách link tới entry, cách nhau bằng dòng mới (không nối bằng dấu chấm giữa). */
 function EntryLinks({ items }: { items: Pick<EntrySummary, 'collection' | 'slug' | 'title'>[] }) {
   return (
-    <ul className="grid gap-1">
+    <ul className="grid">
       {items.map((e) => (
         <li key={e.slug}>
-          <Link href={`/${e.collection}/${e.slug}` as Route} className="text-foreground">
+          <Link href={`/${e.collection}/${e.slug}` as Route} className="inline-block py-1 text-foreground">
             {e.title}
           </Link>
         </li>
@@ -63,7 +63,7 @@ function NowCard({ id, title, href, more, rows }: { id: string; title: string; h
         <CardTitle id={id} className="text-xl font-semibold">
           {title}
         </CardTitle>
-        <Link href={href as Route} className="text-sm text-foreground">
+        <Link href={href as Route} className="inline-block py-1 text-sm text-foreground">
           {more}
         </Link>
       </CardHeader>
@@ -129,7 +129,7 @@ export default async function HomePage() {
     work.push({
       label: 'Roadmap',
       content: (
-        <Link href={'/roadmap' as Route} className="no-underline" aria-label={`Roadmap: ${rp.percent}% hoàn thành, ${rp.done} trên ${rp.total} mục`}>
+        <Link href={'/roadmap' as Route} className="inline-flex py-1 no-underline" aria-label={`Roadmap: ${rp.percent}% hoàn thành, ${rp.done} trên ${rp.total} mục`}>
           <ProgressBar value={rp.percent} label="Tiến độ roadmap" />
         </Link>
       ),
@@ -148,7 +148,7 @@ export default async function HomePage() {
             const p = goalProgress(x)
             return (
               <li key={x.slug} className="grid gap-1">
-                <Link href={`/goals/${x.slug}` as Route} className="text-foreground">
+                <Link href={`/goals/${x.slug}` as Route} className="inline-block py-1 text-foreground">
                   {x.title}
                 </Link>
                 {p !== null && <ProgressBar value={p} label={`Tiến độ ${x.title}`} />}

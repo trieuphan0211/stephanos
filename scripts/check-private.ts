@@ -2,7 +2,9 @@
 // (yêu cầu đã `npm run build`). Script tự chạy `next start` trên cổng riêng, rồi với tư cách KHÁCH:
 //  1. Gọi trực tiếp URL của mọi entry private/nháp và collection luôn private → phải 404.
 //  2. Crawl mọi trang công khai (HTML + payload RSC) → không được chứa tiêu đề hay đường dẫn private.
-// GĐ7: thêm /roadmap, /life (lưới thói quen chỉ owner), /year/[năm]. GĐ8 bổ sung: sitemap, RSS, tìm kiếm.
+// GĐ7: thêm /roadmap, /life (lưới thói quen chỉ owner), /year/[năm].
+//  3. GĐ8: sitemap.xml, rss.xml, robots.txt, /api/search (tìm bằng chính tiêu đề entry ẩn), ảnh OG của entry,
+//     và /api/files/<id> của file private khi chưa đăng nhập → phải 404.
 import { spawn } from 'node:child_process'
 import { setTimeout as sleep } from 'node:timers/promises'
 
@@ -11,7 +13,8 @@ try {
 } catch {}
 
 const { db, closeDb } = await import('../db')
-const { entries } = await import('../db/schema')
+const { entries, files } = await import('../db/schema')
+const { eq } = await import('drizzle-orm')
 const { COLLECTION_NAMES } = await import('../lib/schemas/collections')
 const { isCollectionPublic, isEntryPublic } = await import('../lib/visibility-core')
 const { publicSections } = await import('../lib/sections')
@@ -22,6 +25,7 @@ const BASE = `http://localhost:${PORT}`
 const rows = await db
   .select({ c: entries.collection, slug: entries.slug, title: entries.title, private: entries.private, draft: entries.draft, tags: entries.tags, date: entries.date })
   .from(entries)
+const privateFiles = await db.select({ id: files.id }).from(files).where(eq(files.bucket, 'private'))
 await closeDb()
 
 type Row = (typeof rows)[number] & { collection: (typeof COLLECTION_NAMES)[number] }
@@ -56,6 +60,7 @@ const years = [...new Set(visible.filter((r) => r.date && r.collection !== 'pape
 
 const publicPages = [
   '/',
+  '/search?q=attention',
   ...(publicSections().includes('work') ? ['/roadmap'] : []),
   ...(publicSections().includes('life') ? ['/life'] : []),
   ...years.map((y) => `/year/${y}`),
@@ -67,6 +72,10 @@ const publicPages = [
   ...[...publicTags].map((t) => `/tags/${encodeURIComponent(t)}`),
 ]
 const mustBe404 = [
+  '/khong-ton-tai',
+  ...privateFiles.map((f) => `/api/files/${f.id}`),
+  // Ảnh OG của entry ẩn: proxy chặn theo entry, hậu tố băm nào cũng 404.
+  ...hidden.slice(0, 20).map((r) => `/${r.collection}/${r.slug}/opengraph-image-x`),
   '/year/1900',
   '/year/abc',
   ...(publicSections().includes('life') ? [] : ['/life']),
@@ -143,9 +152,43 @@ for (const path of publicPages) {
   }
 }
 
+// Sitemap, RSS, robots: chứa chuỗi cấm là lỗi. Sitemap còn phải liệt kê mọi entry công khai.
+for (const path of ['/sitemap.xml', '/rss.xml', '/robots.txt']) {
+  const res = await fetch(BASE + path)
+  if (res.status !== 200) problems.push(`${path}: mong đợi 200, nhận ${res.status}`)
+  const body = await res.text()
+  for (const [needle, label] of forbidden) if (body.includes(needle)) problems.push(`${path} chứa "${needle}" của ${label}`)
+  if (path === '/sitemap.xml') {
+    for (const r of visible) if (!body.includes(`/${r.collection}/${r.slug}<`)) problems.push(`sitemap thiếu /${r.collection}/${r.slug}`)
+  }
+}
+
+// Tìm kiếm: gõ đúng tiêu đề của entry ẩn → kết quả không được có entry đó (hay bất cứ chuỗi cấm nào).
+let searched = 0
+for (const r of hidden) {
+  const res = await fetch(`${BASE}/api/search?q=${encodeURIComponent(r.title)}`)
+  const body = await res.text()
+  searched++
+  if (body.includes(`"/${r.collection}/${r.slug}"`)) problems.push(`/api/search trả về entry ẩn ${r.collection}/${r.slug}`)
+  for (const [needle, label] of forbidden) if (body.includes(needle)) problems.push(`/api/search?q=${r.title} chứa "${needle}" của ${label}`)
+}
+
+// Ảnh OG của entry công khai phải là PNG.
+for (const r of visible.slice(0, 3)) {
+  // Next gắn hậu tố băm vào đường dẫn ảnh: đọc đúng URL từ thẻ og:image của trang.
+  const html = await (await fetch(`${BASE}/${r.collection}/${r.slug}`)).text()
+  const og = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1]
+  if (!og) {
+    problems.push(`/${r.collection}/${r.slug}: thiếu og:image`)
+    continue
+  }
+  const res = await fetch(BASE + new URL(og.replace(/&amp;/g, '&')).pathname + new URL(og.replace(/&amp;/g, '&')).search)
+  if (res.status !== 200 || !(res.headers.get('content-type') ?? '').startsWith('image/png')) problems.push(`OG ${og}: ${res.status}`)
+}
+
 await stop()
 if (await portBusy()) console.warn(`⚠ Server trên cổng ${PORT} chưa tắt hẳn; tắt thủ công trước lần chạy sau.`)
-console.log(`Đã kiểm tra ${mustBe404.length} URL phải ẩn, ${publicPages.length} trang công khai (HTML + RSC), ${forbidden.size} chuỗi cấm.`)
+console.log(`Đã kiểm tra ${mustBe404.length} URL phải ẩn, ${publicPages.length} trang công khai (HTML + RSC), sitemap/RSS/robots, ${searched} lần tìm kiếm, ${forbidden.size} chuỗi cấm.`)
 if (warnings.size) console.warn(`\n⚠ ${warnings.size} cảnh báo:\n` + [...warnings].map((w) => `  - ${w}`).join('\n'))
 if (problems.length) {
   console.error(`\n✗ ${problems.length} vấn đề:\n` + problems.map((p) => `  - ${p}`).join('\n'))

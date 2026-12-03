@@ -1,6 +1,7 @@
 import { DesktopNav } from '@/components/nav/DesktopNav'
 import { MobileNav } from '@/components/nav/MobileNav'
 import type { NavGroup } from '@/components/nav/types'
+import { SearchBox } from '@/components/SearchBox'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Wordmark } from '@/components/Wordmark'
 import { COLLECTION_INTRO } from '@/lib/collection-intro'
@@ -36,6 +37,7 @@ export function SiteHeader() {
         <Wordmark />
         <div className="flex items-center gap-1">
           <DesktopNav groups={groups} />
+          <SearchBox />
           <ThemeToggle />
           <MobileNav groups={groups} />
         </div>

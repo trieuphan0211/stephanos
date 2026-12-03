@@ -290,3 +290,14 @@ export async function publicByYear(year: number): Promise<EntrySummary[]> {
   }
   return out
 }
+
+/** (Public) Mọi entry công khai kèm thời điểm sửa, cho sitemap. */
+export async function publicSitemapEntries(): Promise<{ collection: CollectionName; slug: string; updatedAt: Date }[]> {
+  'use cache'
+  cacheTag('entries')
+  const rows = await db
+    .select({ collection: entries.collection, slug: entries.slug, updatedAt: entries.updatedAt })
+    .from(entries)
+    .where(publicEntryWhere())
+  return rows.map((r) => ({ ...r, collection: r.collection as CollectionName }))
+}

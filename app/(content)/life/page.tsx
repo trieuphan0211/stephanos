@@ -47,7 +47,7 @@ async function OwnerHabits() {
           </CardTitle>
           <CardDescription>Chỉ bạn thấy phần này. Đánh dấu trong trang quản trị.</CardDescription>
         </div>
-        <Link href={'/admin/habit-log' as Route} className="text-sm text-foreground">
+        <Link href={'/admin/habit-log' as Route} className="inline-block py-1 text-sm text-foreground">
           Mở log thói quen
         </Link>
       </CardHeader>
@@ -69,7 +69,7 @@ function Block({ id, title, href, more, children }: { id: string; title: string;
         <CardTitle id={id} className="text-xl font-semibold">
           {title}
         </CardTitle>
-        <Link href={href as Route} className="text-sm text-foreground">
+        <Link href={href as Route} className="inline-block py-1 text-sm text-foreground">
           {more}
         </Link>
       </CardHeader>
@@ -121,7 +121,7 @@ export default async function LifePage() {
                 return (
                   <li key={x.slug} className="grid gap-2">
                     <div className="flex items-baseline justify-between gap-3">
-                      <Link href={`/goals/${x.slug}` as Route} className="text-foreground">
+                      <Link href={`/goals/${x.slug}` as Route} className="inline-block py-1 text-foreground">
                         {x.title}
                       </Link>
                       <span className="shrink-0 text-sm text-muted-foreground">{labelOf(x.data.status)}</span>
@@ -139,7 +139,7 @@ export default async function LifePage() {
             <ul className={rows}>
               {b.items.map((x) => (
                 <li key={x.slug} className="grid gap-0.5">
-                  <Link href={`/books/${x.slug}` as Route} className="text-foreground">
+                  <Link href={`/books/${x.slug}` as Route} className="inline-block py-1 text-foreground">
                     {x.title}
                   </Link>
                   <span className="text-sm text-muted-foreground">{x.data.author}</span>
@@ -154,7 +154,7 @@ export default async function LifePage() {
             <ul className={rows}>
               {watching.map((x) => (
                 <li key={x.slug} className="flex items-baseline justify-between gap-3">
-                  <Link href={`/media/${x.slug}` as Route} className="text-foreground">
+                  <Link href={`/media/${x.slug}` as Route} className="inline-block py-1 text-foreground">
                     {x.title}
                   </Link>
                   <span className="text-sm text-muted-foreground">{labelOf(x.data.kind)}</span>
@@ -193,7 +193,7 @@ export default async function LifePage() {
               const n = c ? counts[c] : undefined
               return (
                 <li key={i.href}>
-                  <Link href={i.href as Route} className="no-underline">
+                  <Link href={i.href as Route} className="inline-flex no-underline">
                     <Badge variant="outline" className="h-8 px-3 text-sm font-normal text-foreground">
                       {i.label}
                       {n ? <span className="text-muted-foreground tabular-nums">{n}</span> : null}

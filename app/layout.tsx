@@ -26,6 +26,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
   title: { default: 'Stephanos', template: '%s · Stephanos' },
   description: 'Stephanos, sổ tay của Phan Ngọc Triệu: công việc, học thuật và cuộc sống.',
+  alternates: { types: { 'application/rss+xml': [{ url: '/rss.xml', title: 'Stephanos: blog' }] } },
+  openGraph: { siteName: 'Stephanos', locale: 'vi_VN', type: 'website' },
+  twitter: { card: 'summary_large_image' },
 }
 
 export const viewport: Viewport = {

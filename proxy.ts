@@ -11,6 +11,9 @@ import { isCollectionPublic } from '@/lib/visibility-core'
 // 2. Trả 404 THẬT cho nội dung không công khai. Với Cache Components, trang gửi khung (200) trước
 //    rồi mới chạy notFound(), nên phải chặn ở đây. Trang vẫn tự kiểm tra (lớp thứ hai).
 
+// Các route cấp đầu không phải collection. Thêm route mới ở app/ thì phải thêm tên vào đây.
+const KNOWN_ROOTS = new Set(['tags', 'year', 'about', 'life', 'roadmap', 'search', 'login'])
+
 const notFound = (request: NextRequest) =>
   NextResponse.rewrite(new URL('/_not-found', request.url), {
     status: 404,
@@ -40,15 +43,20 @@ export async function proxy(request: NextRequest) {
   }
 
   const segs = path.split('/').filter(Boolean).map(decode)
-  const [first, second] = segs
+  const [first, second, third] = segs
 
   if (first && isCollectionName(first)) {
-    if (!isCollectionPublic(first) || segs.length > 2) return notFound(request)
+    // Đoạn thứ 3 chỉ được là ảnh chia sẻ của entry (opengraph-image, Next có thể thêm hậu tố).
+    const ogImage = segs.length === 3 && third!.startsWith('opengraph-image')
+    if (!isCollectionPublic(first) || (segs.length > 2 && !ogImage)) return notFound(request)
     if (second !== undefined && !(await publicIndex()).entries.has(`${first}/${second}`)) return notFound(request)
   } else if (first === 'tags' && second !== undefined) {
     if (segs.length > 2 || !(await publicIndex()).tags.has(second)) return notFound(request)
   } else if (first === 'year') {
     if (segs.length !== 2 || !(await publicIndex()).years.has(second!)) return notFound(request)
+  } else if (first && !KNOWN_ROOTS.has(first) && !first.startsWith('_') && !first.includes('.') && !first.startsWith('opengraph-image')) {
+    // Đường dẫn cấp đầu không thuộc route nào → 404 thật ngay (không để trang gửi khung 200 trước).
+    return notFound(request)
   } else if ((first === 'life' && !publicSections().includes('life')) || (first === 'roadmap' && !publicSections().includes('work'))) {
     return notFound(request)
   }

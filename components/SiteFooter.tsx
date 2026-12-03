@@ -20,13 +20,13 @@ export function SiteFooter() {
           {groups.map((g) => (
             <div key={g.key} className="grid content-start gap-3">
               <p className="text-sm font-medium text-foreground">{g.label}</p>
-              <ul className="grid gap-2">
+              <ul className="grid gap-1">
                 {g.links.map((l) => (
                   <li key={l.href}>
                     <Link
                       href={l.href as Route}
                       data-slot="footer-link"
-                      className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                      className="inline-block py-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
                     >
                       {l.label}
                     </Link>
@@ -40,7 +40,7 @@ export function SiteFooter() {
       <div className="border-t border-border">
         <div className="container-page flex flex-wrap items-center justify-between gap-2 py-5 text-xs text-muted-foreground">
           <span>Phan Ngọc Triệu</span>
-          <Link href={'/tags' as Route} data-slot="footer-link" className="transition-colors hover:text-foreground">
+          <Link href={'/tags' as Route} data-slot="footer-link" className="inline-block py-1 transition-colors hover:text-foreground">
             Tất cả tag
           </Link>
         </div>
