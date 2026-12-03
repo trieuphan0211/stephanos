@@ -14,3 +14,8 @@ const client = globalForDb.pg ?? postgres(url, { prepare: false, max: 5 })
 if (process.env.NODE_ENV !== 'production') globalForDb.pg = client
 
 export const db = drizzle(client, { schema })
+
+/** Đóng kết nối (chỉ dùng trong script chạy ngoài Next). */
+export async function closeDb() {
+  await client.end()
+}

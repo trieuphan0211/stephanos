@@ -1,0 +1,8 @@
+{
+  "_ghiChu": "MẪU: dữ liệu seed. Ngày → danh sách slug habit đã làm.",
+  "log": {
+    "2026-12-01": ["doc-paper"],
+    "2026-12-02": ["doc-paper", "tap-the-duc"],
+    "2026-12-03": ["doc-paper"]
+  }
+}

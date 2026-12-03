@@ -10,8 +10,8 @@ export const SECTION_LABEL: Record<Section, string> = {
   about: 'Về tôi',
 }
 
-/** Collection luôn private: không bao giờ hiện với khách. */
-export const ALWAYS_PRIVATE = ['masters', 'habits', 'journal', 'reviews', 'people'] as const
+// Collection nào luôn private được khai báo trong lib/schemas/collections.ts (alwaysPrivate).
+// Cờ `private` trong NAV phải khớp với registry đó: lib/visibility.ts có kiểm tra lúc khởi động.
 
 export type NavItem = {
   /** Đường dẫn của trang, vd "/projects". */
