@@ -17,6 +17,7 @@ export function toListItem(e: EntrySummary, href = `/${e.collection}/${e.slug}`)
     facets: Object.fromEntries(display.facets.map((f) => [f, String(data[f] ?? '')])),
     lists: Object.fromEntries((display.listFacets ?? []).map((f) => [f, Array.isArray(data[f]) ? (data[f] as unknown[]).map(String) : []])),
     summary: display.summary(e),
+    badge: display.badge?.(e),
   }
 }
 
@@ -34,5 +35,15 @@ export function facetDefs(c: CollectionName, items: ListItem[]): FacetDef[] {
 }
 
 /** Collection hiển thị dạng lưới card (có mô tả, tác giả, ảnh bìa...); còn lại dạng hàng. */
-const CARD_VIEW: ReadonlySet<CollectionName> = new Set(['projects', 'papers', 'concepts', 'learning', 'blog', 'books', 'media', 'travel', 'achievements'])
+const CARD_VIEW: ReadonlySet<CollectionName> = new Set([
+  'projects',
+  'papers',
+  'concepts',
+  'learning',
+  'blog',
+  'books',
+  'media',
+  'travel',
+  'achievements',
+])
 export const viewFor = (c: CollectionName): 'cards' | 'rows' => (CARD_VIEW.has(c) ? 'cards' : 'rows')

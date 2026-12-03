@@ -31,6 +31,8 @@ export type ListItem = {
   lists?: Record<string, string[]>
   /** Các mẩu tóm tắt (hiển thị tách nhau, không nối bằng dấu chấm giữa). Mẩu đầu là dòng mô tả. */
   summary: string[]
+  /** Nhãn trạng thái ngắn (vd "Đang làm"), nếu collection có. */
+  badge?: string
   /** Chỉ dùng trong admin. */
   flags?: ListFlag[]
 }
@@ -131,7 +133,10 @@ export function EntryList({
               </Select>
             </div>
           ))}
-          <p className="flex h-10 items-center text-sm whitespace-nowrap text-muted-foreground tabular-nums empty:sr-only sm:ml-auto" aria-live="polite">
+          <p
+            className="flex h-10 items-center text-sm whitespace-nowrap text-muted-foreground tabular-nums empty:sr-only sm:ml-auto"
+            aria-live="polite"
+          >
             {filtered ? `${shown.length} trên ${items.length} mục` : countInHead ? '' : `${items.length} mục`}
           </p>
         </form>
@@ -197,7 +202,7 @@ function EntryCard({ item: i, Heading }: { item: ListItem; Heading: 'h2' | 'h3' 
     <Card className="group relative h-full gap-4 transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg hover:shadow-umbra/10 hover:ring-brand/40 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring">
       <CardHeader className="gap-2">
         <div className="flex items-center justify-between gap-3">
-          {rest.length > 0 ? <Badge variant="secondary" className="max-w-full min-w-0 truncate">{rest[rest.length - 1]}</Badge> : <span />}
+          {i.badge ? <Badge variant="secondary">{i.badge}</Badge> : <span />}
           {i.date && (
             <time className="shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums" dateTime={i.date}>
               {i.date}
@@ -211,12 +216,12 @@ function EntryCard({ item: i, Heading }: { item: ListItem; Heading: 'h2' | 'h3' 
         </CardTitle>
         <Flags flags={i.flags} />
       </CardHeader>
-      {(lead || rest.length > 1) && (
+      {(lead || rest.length > 0) && (
         <CardContent className="grid gap-2 text-sm">
           {lead && <p className="line-clamp-2 text-foreground-2">{lead}</p>}
-          {rest.length > 1 && (
+          {rest.length > 0 && (
             <ul className="flex flex-wrap gap-x-3 gap-y-1 text-muted-foreground">
-              {rest.slice(0, -1).map((s, n) => (
+              {rest.map((s, n) => (
                 <li key={n}>{s}</li>
               ))}
             </ul>
@@ -244,6 +249,7 @@ function EntryRow({ item: i, Heading }: { item: ListItem; Heading: 'h2' | 'h3' }
       </Heading>
       <div className="col-span-full flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-sm lg:col-span-1 lg:col-start-2 lg:row-start-1">
         <Flags flags={i.flags} />
+        {i.badge && <Badge variant="secondary">{i.badge}</Badge>}
         {i.summary.length > 0 && (
           <ul className="flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground">
             {i.summary.map((s, n) => (
@@ -255,7 +261,10 @@ function EntryRow({ item: i, Heading }: { item: ListItem; Heading: 'h2' | 'h3' }
         )}
       </div>
       {i.date && (
-        <time className="col-start-2 row-start-1 justify-self-end text-xs whitespace-nowrap text-muted-foreground tabular-nums lg:col-start-3" dateTime={i.date}>
+        <time
+          className="col-start-2 row-start-1 justify-self-end text-xs whitespace-nowrap text-muted-foreground tabular-nums lg:col-start-3"
+          dateTime={i.date}
+        >
           {i.date}
         </time>
       )}

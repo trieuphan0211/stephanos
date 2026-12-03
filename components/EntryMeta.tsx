@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { Route } from 'next'
 import { CopyButton } from '@/components/CopyButton'
-import { fieldLabel, labelOf, linkLabel, REFERENCES } from '@/lib/display'
+import { DISPLAY, fieldLabel, labelOf, linkLabel, REFERENCES } from '@/lib/display'
 import { ProgressBar } from '@/components/ProgressBar'
 import type { CollectionName } from '@/lib/schemas/collections'
 
@@ -45,7 +45,8 @@ export function EntryFacts({
   const rows: { key: string; label: string; value: React.ReactNode }[] = []
 
   for (const [key, raw] of Object.entries(data)) {
-    if (raw === undefined || raw === null || raw === '' || SEPARATE.has(key)) continue
+    // Ngày đã hiện cạnh tiêu đề (dateKey) thì không lặp lại trong bảng.
+    if (raw === undefined || raw === null || raw === '' || SEPARATE.has(key) || key === DISPLAY[collection].dateKey) continue
     if (Array.isArray(raw) && raw.length === 0) continue
     let value: React.ReactNode
 

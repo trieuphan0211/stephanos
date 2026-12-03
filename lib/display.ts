@@ -144,7 +144,11 @@ export function dateLabel(c: CollectionName, date: string | null | undefined, da
 }
 
 /** Nhãn ngắn cho link ngoài: bỏ giao thức và "www.". */
-export const linkLabel = (url: string) => url.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '')
+export const linkLabel = (url: string) =>
+  url
+    .replace(/^https?:\/\//, '')
+    .replace(/^www\./, '')
+    .replace(/\/$/, '')
 
 export const labelOf = (v: string) => VALUE_LABEL[v] ?? v
 export const fieldLabel = (f: string) => FIELD_LABEL[f] ?? f
@@ -161,8 +165,12 @@ type Display = {
   facets: string[]
   /** Trường dạng mảng chuỗi dùng làm bộ lọc (một mục có nhiều giá trị). */
   listFacets?: string[]
-  /** Các mẩu tóm tắt dưới tiêu đề (hiển thị tách bằng khoảng trắng/đường kẻ, không nối bằng dấu chấm giữa). */
+  /** Các mẩu tóm tắt dưới tiêu đề; mẩu đầu là dòng mô tả chính. Không chứa trạng thái (đã có `badge`). */
   summary: (e: EntrySummary) => string[]
+  /** Nhãn trạng thái ngắn trên card (vd "Đang làm"). Bỏ trống: card không có nhãn. */
+  badge?: (e: EntrySummary) => string | undefined
+  /** Trường trong data đã hiện thành ngày cạnh tiêu đề: bảng "Thông tin" không lặp lại. */
+  dateKey?: string
 }
 
 const join = (...xs: (string | number | undefined | null | false)[]): string[] =>
@@ -175,47 +183,47 @@ const authorsShort = (a: string[]) => (a.length > 3 ? `${a.slice(0, 3).join(', '
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- data đã được Zod parse đúng kiểu theo collection */
 const d = (e: EntrySummary) => e.data as any
+const status = (e: EntrySummary) => labelOf(d(e).status)
 
 export const DISPLAY: Record<CollectionName, Display> = {
-  // Mục cuối của summary là badge trên card (trạng thái), mục đầu là dòng mô tả (công nghệ).
-  projects: { facets: ['status'], summary: (e) => join(d(e).tech.join(', '), labelOf(d(e).status)) },
+  projects: { facets: ['status'], summary: (e) => join(d(e).tech.join(', ')), badge: status, dateKey: 'startDate' },
   papers: {
     facets: ['status'],
     listFacets: ['topics'],
-    summary: (e) => join(authorsShort(d(e).authors), d(e).venue ?? d(e).year, labelOf(d(e).status)),
+    summary: (e) => join(authorsShort(d(e).authors), d(e).venue ?? d(e).year),
+    badge: status,
+    dateKey: 'year',
   },
   experiments: {
     facets: ['result'],
-    summary: (e) => join(d(e).model, d(e).dataset, labelOf(d(e).result)),
+    summary: (e) => join(d(e).model, d(e).dataset),
+    badge: (e) => labelOf(d(e).result),
+    dateKey: 'date',
   },
   concepts: { facets: ['field'], summary: (e) => join(labelOf(d(e).field), d(e).aliases.join(', ')) },
-  learning: { facets: ['type'], summary: (e) => join(labelOf(d(e).type), d(e).source, `${d(e).progress}%`) },
-  blog: { facets: ['kind'], summary: (e) => join(labelOf(d(e).kind), d(e).description) },
+  learning: { facets: ['type'], summary: (e) => join(labelOf(d(e).type), d(e).source) },
+  blog: { facets: ['kind'], summary: (e) => join(d(e).description), badge: (e) => labelOf(d(e).kind), dateKey: 'pubDate' },
   masters: {
     facets: ['status'],
-    summary: (e) => join(d(e).university, d(e).program, `Hạn ${d(e).deadline}`, labelOf(d(e).status)),
+    summary: (e) => join(d(e).university, d(e).program, `Hạn ${d(e).deadline}`),
+    badge: status,
+    dateKey: 'deadline',
   },
-  goals: {
-    facets: ['area', 'status'],
-    summary: (e) => {
-      const krs: { progress: number }[] = d(e).keyResults
-      const avg = krs.length ? Math.round(krs.reduce((s, k) => s + k.progress, 0) / krs.length) : undefined
-      return join(d(e).period, labelOf(d(e).area), avg !== undefined && `${avg}%`)
-    },
-  },
-  habits: { facets: ['frequency'], summary: (e) => join(labelOf(d(e).frequency)) },
-  books: { facets: ['status'], summary: (e) => join(d(e).author, d(e).genre, labelOf(d(e).status)) },
-  media: { facets: ['kind', 'status'], summary: (e) => join(labelOf(d(e).kind), labelOf(d(e).status)) },
+  goals: { facets: ['area', 'status'], summary: (e) => join(labelOf(d(e).area)), badge: status, dateKey: 'period' },
+  habits: { facets: ['frequency'], summary: (e) => join(labelOf(d(e).frequency)), dateKey: 'startDate' },
+  books: { facets: ['status'], summary: (e) => join(d(e).author, d(e).genre), badge: status, dateKey: 'finishedDate' },
+  media: { facets: ['kind', 'status'], summary: (e) => join(labelOf(d(e).kind)), badge: status, dateKey: 'date' },
   travel: {
     facets: [],
     summary: (e) => join(`${d(e).place}, ${d(e).country}`, `${d(e).startDate} đến ${d(e).endDate}`),
+    dateKey: 'startDate',
   },
-  bookmarks: { facets: [], summary: (e) => join(d(e).category, d(e).description) },
+  bookmarks: { facets: [], summary: (e) => join(d(e).description, d(e).category) },
   quotes: { facets: [], summary: (e) => join(d(e).author, d(e).source) },
-  journal: { facets: ['kind'], summary: (e) => join(labelOf(d(e).kind), d(e).mood) },
+  journal: { facets: ['kind'], summary: (e) => join(labelOf(d(e).kind), d(e).mood), dateKey: 'date' },
   reviews: { facets: ['kind'], summary: (e) => join(d(e).period, labelOf(d(e).kind)) },
   people: { facets: [], summary: (e) => join(d(e).relationship) },
-  timeline: { facets: ['category'], summary: (e) => join(labelOf(d(e).category), d(e).description) },
-  achievements: { facets: [], summary: (e) => join(d(e).issuer) },
+  timeline: { facets: ['category'], summary: (e) => join(labelOf(d(e).category), d(e).description), dateKey: 'date' },
+  achievements: { facets: [], summary: (e) => join(d(e).issuer), dateKey: 'date' },
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
