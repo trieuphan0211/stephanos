@@ -5,6 +5,7 @@
 // GĐ7: thêm /roadmap, /life (lưới thói quen chỉ owner), /year/[năm].
 //  3. GĐ8: sitemap.xml, rss.xml, robots.txt, /api/search (tìm bằng chính tiêu đề entry ẩn), ảnh OG của entry,
 //     và /api/files/<id> của file private khi chưa đăng nhập → phải 404.
+//  4. Sổ tay riêng /me: khách luôn bị chuyển sang /login, không nhận nội dung.
 import { spawn } from 'node:child_process'
 import { setTimeout as sleep } from 'node:timers/promises'
 
@@ -23,7 +24,15 @@ const PORT = Number(process.env.CHECK_PORT ?? 3199)
 const BASE = `http://localhost:${PORT}`
 
 const rows = await db
-  .select({ c: entries.collection, slug: entries.slug, title: entries.title, private: entries.private, draft: entries.draft, tags: entries.tags, date: entries.date })
+  .select({
+    c: entries.collection,
+    slug: entries.slug,
+    title: entries.title,
+    private: entries.private,
+    draft: entries.draft,
+    tags: entries.tags,
+    date: entries.date,
+  })
   .from(entries)
 const privateFiles = await db.select({ id: files.id }).from(files).where(eq(files.bucket, 'private'))
 await closeDb()
@@ -152,6 +161,17 @@ for (const path of publicPages) {
   }
 }
 
+// Sổ tay riêng (/me): khách (không cookie) phải bị chuyển sang /login, không nhận nội dung nào.
+const meUrls = ['/me', '/me/journal', '/me/masters', ...hidden.slice(0, 10).map((r) => `/me/${r.collection}/${r.slug}`)]
+for (const path of meUrls) {
+  const res = await fetch(BASE + path, { redirect: 'manual' })
+  const loc = res.headers.get('location') ?? ''
+  if (!(res.status >= 300 && res.status < 400 && loc.includes('/login')))
+    problems.push(`${path}: khách phải bị chuyển sang /login, nhận ${res.status}`)
+  const body = await res.text()
+  for (const [needle, label] of forbidden) if (body.includes(needle)) problems.push(`${path} chứa "${needle}" của ${label}`)
+}
+
 // Sitemap, RSS, robots: chứa chuỗi cấm là lỗi. Sitemap còn phải liệt kê mọi entry công khai.
 for (const path of ['/sitemap.xml', '/rss.xml', '/robots.txt']) {
   const res = await fetch(BASE + path)
@@ -188,7 +208,9 @@ for (const r of visible.slice(0, 3)) {
 
 await stop()
 if (await portBusy()) console.warn(`⚠ Server trên cổng ${PORT} chưa tắt hẳn; tắt thủ công trước lần chạy sau.`)
-console.log(`Đã kiểm tra ${mustBe404.length} URL phải ẩn, ${publicPages.length} trang công khai (HTML + RSC), sitemap/RSS/robots, ${searched} lần tìm kiếm, ${forbidden.size} chuỗi cấm.`)
+console.log(
+  `Đã kiểm tra ${mustBe404.length} URL phải ẩn, ${publicPages.length} trang công khai (HTML + RSC), sitemap/RSS/robots, ${meUrls.length} URL sổ tay riêng, ${searched} lần tìm kiếm, ${forbidden.size} chuỗi cấm.`,
+)
 if (warnings.size) console.warn(`\n⚠ ${warnings.size} cảnh báo:\n` + [...warnings].map((w) => `  - ${w}`).join('\n'))
 if (problems.length) {
   console.error(`\n✗ ${problems.length} vấn đề:\n` + problems.map((p) => `  - ${p}`).join('\n'))

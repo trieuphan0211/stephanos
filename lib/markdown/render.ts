@@ -30,11 +30,12 @@ const processor = unified()
 /**
  * Markdown → HTML (đã lọc).
  * @param wikiAllowed slug concept được phép tạo link (trang public: chỉ concept công khai). Bỏ trống = link tất cả.
+ * @param linkBase tiền tố đường dẫn của wiki-link: '' cho trang public, '/me' cho sổ tay riêng.
  */
-export async function renderMarkdown(markdown: string, opts: { wikiAllowed?: Iterable<string> } = {}): Promise<string> {
+export async function renderMarkdown(markdown: string, opts: { wikiAllowed?: Iterable<string>; linkBase?: string } = {}): Promise<string> {
   const file = await processor.process({
     value: markdown,
-    data: { wikiAllowed: opts.wikiAllowed ? new Set(opts.wikiAllowed) : undefined },
+    data: { wikiAllowed: opts.wikiAllowed ? new Set(opts.wikiAllowed) : undefined, linkBase: opts.linkBase ?? '' },
   })
   return String(file)
 }

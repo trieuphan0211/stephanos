@@ -6,7 +6,7 @@ import { publicSections } from '@/lib/sections'
 import { isCollectionPublic } from '@/lib/visibility-core'
 
 // Proxy làm 2 việc, đều chạy TRƯỚC khi trang bắt đầu stream:
-// 1. /admin: kiểm tra LẠC QUAN (có cookie phiên không) để chuyển hướng sớm.
+// 1. /admin và /me (sổ tay riêng): kiểm tra LẠC QUAN (có cookie phiên không) để chuyển hướng sớm.
 //    Kiểm tra THẬT nằm ở requireOwner() trong từng trang/Server Action.
 // 2. Trả 404 THẬT cho nội dung không công khai. Với Cache Components, trang gửi khung (200) trước
 //    rồi mới chạy notFound(), nên phải chặn ở đây. Trang vẫn tự kiểm tra (lớp thứ hai).
@@ -31,7 +31,8 @@ const decode = (s: string) => {
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname
 
-  if (path === '/admin' || path.startsWith('/admin/')) {
+  const ownerArea = ['/admin', '/me'].find((p) => path === p || path.startsWith(`${p}/`))
+  if (ownerArea) {
     if (!getSessionCookie(request)) {
       const url = new URL('/login', request.url)
       url.searchParams.set('next', path)

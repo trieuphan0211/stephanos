@@ -14,23 +14,36 @@ export type AdminNavGroup = { label: string; items: { href: string; label: strin
  * Điều hướng admin: mục đang mở có aria-current, nền nhạt và vạch ngọc bên trái.
  * usePathname() phải nằm trong Suspense (Cache Components); lúc chờ thì hiện menu chưa đánh dấu.
  */
-export function AdminNav({ groups, onPick }: { groups: AdminNavGroup[]; onPick?: boolean }) {
+type NavProps = { groups: AdminNavGroup[]; closeOnPick?: boolean; root: string; label: string }
+
+/** Dùng chung cho /admin và /me: `root` là trang gốc (chỉ sáng khi đúng nó), `label` là tên vùng điều hướng. */
+export function AdminNav({
+  groups,
+  onPick,
+  root = '/admin',
+  label = 'Quản trị',
+}: {
+  groups: AdminNavGroup[]
+  onPick?: boolean
+  root?: string
+  label?: string
+}) {
+  const props = { groups, closeOnPick: onPick, root, label }
   return (
-    <Suspense fallback={<NavList groups={groups} pathname={null} closeOnPick={onPick} />}>
-      <CurrentNav groups={groups} closeOnPick={onPick} />
+    <Suspense fallback={<NavList {...props} pathname={null} />}>
+      <CurrentNav {...props} />
     </Suspense>
   )
 }
 
-function CurrentNav({ groups, closeOnPick }: { groups: AdminNavGroup[]; closeOnPick?: boolean }) {
-  return <NavList groups={groups} pathname={usePathname()} closeOnPick={closeOnPick} />
+function CurrentNav(props: NavProps) {
+  return <NavList {...props} pathname={usePathname()} />
 }
 
-function NavList({ groups, pathname, closeOnPick }: { groups: AdminNavGroup[]; pathname: string | null; closeOnPick?: boolean }) {
-  const isCurrent = (href: string) =>
-    pathname !== null && (href === '/admin' ? pathname === '/admin' : pathname === href || pathname.startsWith(`${href}/`))
+function NavList({ groups, pathname, closeOnPick, root, label }: NavProps & { pathname: string | null }) {
+  const isCurrent = (href: string) => pathname !== null && (href === root ? pathname === root : pathname === href || pathname.startsWith(`${href}/`))
   return (
-    <nav aria-label="Quản trị" className="grid gap-5">
+    <nav aria-label={label} className="grid gap-5">
       {groups.map((g) => (
         <div key={g.label} className="grid gap-1">
           <p className="px-3 text-xs font-medium text-muted-foreground">{g.label}</p>
@@ -57,21 +70,31 @@ function NavList({ groups, pathname, closeOnPick }: { groups: AdminNavGroup[]; p
 }
 
 /** Màn hình nhỏ: menu quản trị trong Sheet trượt từ trái. */
-export function AdminMobileNav({ groups, footer }: { groups: AdminNavGroup[]; footer?: React.ReactNode }) {
+export function AdminMobileNav({
+  groups,
+  footer,
+  root = '/admin',
+  label = 'Quản trị',
+}: {
+  groups: AdminNavGroup[]
+  footer?: React.ReactNode
+  root?: string
+  label?: string
+}) {
   return (
     <Sheet>
       <SheetTrigger asChild>
         <Button variant="outline" className="h-10 lg:hidden">
           <PanelLeftIcon aria-hidden="true" />
-          Menu quản trị
+          Menu {label.toLowerCase()}
         </Button>
       </SheetTrigger>
       <SheetContent side="left" className="w-72 gap-0 overflow-y-auto">
         <SheetHeader>
-          <SheetTitle>Quản trị</SheetTitle>
+          <SheetTitle>{label}</SheetTitle>
         </SheetHeader>
         <div className="grid gap-6 px-2 pb-6">
-          <AdminNav groups={groups} onPick />
+          <AdminNav groups={groups} onPick root={root} label={label} />
           {footer}
         </div>
       </SheetContent>

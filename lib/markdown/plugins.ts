@@ -12,6 +12,7 @@ export function remarkWikiLinks() {
   const RE = /\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g
   return (tree: MdastRoot, file: VFile) => {
     const allowed = file.data.wikiAllowed as Set<string> | undefined
+    const base = (file.data.linkBase as string | undefined) ?? ''
     visit(tree, 'text', (node: Text, index, parent) => {
       if (!parent || index === undefined || !node.value.includes('[[')) return
       const parts: PhrasingContent[] = []
@@ -25,7 +26,7 @@ export function remarkWikiLinks() {
         } else {
           parts.push({
             type: 'link',
-            url: `/concepts/${slug}`,
+            url: `${base}/concepts/${slug}`,
             data: { hProperties: { className: ['wikilink'] } },
             children: [{ type: 'text', value: label }],
           })

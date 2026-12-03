@@ -1,5 +1,7 @@
+import { Suspense } from 'react'
 import { DesktopNav } from '@/components/nav/DesktopNav'
 import { MobileNav } from '@/components/nav/MobileNav'
+import { OwnerLink } from '@/components/OwnerLink'
 import type { NavGroup } from '@/components/nav/types'
 import { SearchBox } from '@/components/SearchBox'
 import { ThemeToggle } from '@/components/ThemeToggle'
@@ -38,6 +40,9 @@ export function SiteHeader() {
         <div className="flex items-center gap-1">
           <DesktopNav groups={groups} />
           <SearchBox />
+          <Suspense fallback={null}>
+            <OwnerLink />
+          </Suspense>
           <ThemeToggle />
           <MobileNav groups={groups} />
         </div>

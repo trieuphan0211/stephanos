@@ -32,11 +32,14 @@ export function EntryFacts({
   collection,
   data,
   publicRefs,
+  base = '',
 }: {
   collection: CollectionName
   data: Record<string, unknown>
   /** Slug công khai theo collection đích; tham chiếu tới slug KHÔNG công khai bị bỏ hẳn. */
   publicRefs: Partial<Record<CollectionName, string[]>>
+  /** Tiền tố đường dẫn: '' trang public, '/me' sổ tay riêng. */
+  base?: string
 }) {
   const refs = REFERENCES[collection] ?? {}
   const rows: { key: string; label: string; value: React.ReactNode }[] = []
@@ -54,7 +57,7 @@ export function EntryFacts({
       value = slugs.map((s, i) => (
         <span key={s}>
           {i > 0 && ', '}
-          <Link href={`/${target}/${s}` as Route}>{s}</Link>
+          <Link href={`${base}/${target}/${s}` as Route}>{s}</Link>
         </span>
       ))
     } else if (key === 'arxiv') {
@@ -65,12 +68,18 @@ export function EntryFacts({
       value = (
         <ExternalLink href={raw}>
           {/* <wbr> sau mỗi "/" để xuống dòng ở ranh giới đường dẫn, không cắt giữa tên repo. */}
-          {linkLabel(raw).split('/').map((part, i) => (
-            <span key={i}>
-              {i > 0 && <>/<wbr /></>}
-              {part}
-            </span>
-          ))}
+          {linkLabel(raw)
+            .split('/')
+            .map((part, i) => (
+              <span key={i}>
+                {i > 0 && (
+                  <>
+                    /<wbr />
+                  </>
+                )}
+                {part}
+              </span>
+            ))}
         </ExternalLink>
       )
     } else if (ENUM_FIELDS.has(key) && typeof raw === 'string') {
@@ -135,7 +144,9 @@ export function EntryExtras({ data }: { data: Record<string, unknown> }) {
     <div className="grid min-w-0 max-w-prose grid-cols-1 gap-12">
       {keyResults.length > 0 && (
         <section aria-labelledby="kr" className="min-w-0">
-          <h2 id="kr" className="mb-4 text-2xl">{fieldLabel('keyResults')}</h2>
+          <h2 id="kr" className="mb-4 text-2xl">
+            {fieldLabel('keyResults')}
+          </h2>
           <ul className="kr">
             {keyResults.map((kr) => (
               <li key={kr.text}>
@@ -148,16 +159,22 @@ export function EntryExtras({ data }: { data: Record<string, unknown> }) {
       )}
       {quotes.length > 0 && (
         <section aria-labelledby="quotes" className="min-w-0">
-          <h2 id="quotes" className="mb-4 text-2xl">{fieldLabel('quotes')}</h2>
+          <h2 id="quotes" className="mb-4 text-2xl">
+            {fieldLabel('quotes')}
+          </h2>
           {quotes.map((q) => (
-            <blockquote key={q} className="mb-4 border-l-2 border-brand pl-5 font-serif text-lead leading-[1.45] text-foreground italic">{q}</blockquote>
+            <blockquote key={q} className="mb-4 border-l-2 border-brand pl-5 font-serif text-lead leading-[1.45] text-foreground italic">
+              {q}
+            </blockquote>
           ))}
         </section>
       )}
       {bibtex && (
         <section aria-labelledby="bibtex" className="min-w-0">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 id="bibtex" className="text-2xl">BibTeX</h2>
+            <h2 id="bibtex" className="text-2xl">
+              BibTeX
+            </h2>
             <CopyButton text={bibtex} label="Copy BibTeX" />
           </div>
           <pre>

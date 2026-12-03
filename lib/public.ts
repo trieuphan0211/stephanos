@@ -169,35 +169,27 @@ export async function publicTitles(c: CollectionName, slugs: string[]): Promise<
 export async function publicBacklinks(slug: string): Promise<EntryLink[]> {
   'use cache'
   cacheTag('entries')
+  const rows = await db
+    .select({ collection: entries.collection, slug: entries.slug, title: entries.title })
+    .from(entries)
+    .where(and(publicEntryWhere(), backlinkWhere(slug)))
+    .orderBy(entries.collection, entries.title)
+  return rows.map((r) => ({ ...r, collection: r.collection as CollectionName }))
+}
+
+/** Điều kiện "entry này nhắc tới concept `slug`" (không kèm lọc quyền xem: người gọi tự thêm). */
+export function backlinkWhere(slug: string) {
   // [[slug]] hoặc [[slug|nhãn]]: LIKE lọc nhanh, regex xác nhận đúng ranh giới slug.
   const likeEsc = slug.replace(/[\\%_]/g, (ch) => '\\' + ch)
   const reEsc = slug.replace(/[.*+?^$(){}|[\]\\]/g, (ch) => '\\' + ch)
   const wikiLike = '%[[' + likeEsc + '%'
   const wikiRe = '\\[\\[' + reEsc + '(\\||\\]\\])'
-  const rows = await db
-    .select({
-      collection: entries.collection,
-      slug: entries.slug,
-      title: entries.title,
-    })
-    .from(entries)
-    .where(
-      and(
-        publicEntryWhere(),
-        sql`not (${entries.collection} = 'concepts' and ${entries.slug} = ${slug})`,
-        sql`(
-          jsonb_exists(coalesce(${entries.data}->'related', '[]'::jsonb), ${slug})
-          or jsonb_exists(coalesce(${entries.data}->'topics', '[]'::jsonb), ${slug})
-          or ${slug} = any(${entries.tags})
-          or (${entries.body} like ${wikiLike} and ${entries.body} ~ ${wikiRe})
-        )`,
-      ),
-    )
-    .orderBy(entries.collection, entries.title)
-  return rows.map((r) => ({
-    ...r,
-    collection: r.collection as CollectionName,
-  }))
+  return sql`not (${entries.collection} = 'concepts' and ${entries.slug} = ${slug}) and (
+    jsonb_exists(coalesce(${entries.data}->'related', '[]'::jsonb), ${slug})
+    or jsonb_exists(coalesce(${entries.data}->'topics', '[]'::jsonb), ${slug})
+    or ${slug} = any(${entries.tags})
+    or (${entries.body} like ${wikiLike} and ${entries.body} ~ ${wikiRe})
+  )`
 }
 
 export type LinkedEntry = EntryLink & { progress?: number }
