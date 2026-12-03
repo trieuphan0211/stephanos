@@ -9,7 +9,7 @@ export function Wordmark() {
       aria-label="Stephanos, về trang chủ"
       className="inline-flex items-center gap-sm text-ink no-underline focus-visible:outline-offset-4"
     >
-      <Mark size={28} className="shrink-0" />
+      <Mark size={30} className="shrink-0 text-ink" />
       <span className="face-display text-xl leading-none">Stephanos</span>
     </Link>
   )

@@ -10,7 +10,7 @@ export function SiteFooter() {
     <footer className="bg-paper-2 pt-2xl pb-3xl">
       <div className="container-page grid grid-cols-1 items-end gap-xl lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:gap-x-(--gap-columns)">
         <div className="grid justify-items-start gap-md">
-          <Mark size={36} className="text-ink" />
+          <Mark size={56} className="text-ink" />
           <p className="face-display max-w-[24ch] text-2xl leading-[1.15] text-ink">
             Stephanos, tiếng Hy Lạp là vòng nguyệt quế.
           </p>

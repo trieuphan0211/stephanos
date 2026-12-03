@@ -1,5 +1,5 @@
 /* Tokens của Stephanos: theme Midnight (hallmark, genre atmospheric).
-   Nền xanh đêm, mực trắng lạnh, màu nhấn xanh ngọc (theo yêu cầu, thay azure của Midnight). Tiêu đề Mona Sans dáng rộng (wdth 125) nét 300;
+   Nền xanh đêm, mực trắng lạnh, màu nhấn xanh lá ngọc (jade, theo yêu cầu, thay azure của Midnight). Tiêu đề Mona Sans dáng rộng (wdth 125) nét 300;
    văn bản bài viết dùng Newsreader (serif) cho chất học thuật.
    Khai báo trong @theme của Tailwind v4 → utility bg-paper, text-ink, border-rule, font-display...
    Palette, font, cỡ chữ, bo góc mặc định của Tailwind bị TẮT: mọi màu/font chỉ đi qua đây.
@@ -17,8 +17,8 @@
   --color-paper: oklch(14% 0.048 264); --color-paper-2: oklch(18.5% 0.052 264); --color-paper-3: oklch(23% 0.055 264);
   --color-ink: oklch(95% 0.016 250); --color-ink-2: oklch(88% 0.05 245); --color-muted: oklch(73% 0.04 256);
   --color-rule: oklch(29% 0.058 264); --color-rule-2: oklch(40% 0.06 262);
-  --color-accent: oklch(80% 0.13 178); --color-accent-2: oklch(60% 0.11 178); --color-accent-ink: oklch(16% 0.05 264); --color-focus: oklch(85% 0.13 178);
-  --color-error: oklch(72% 0.15 25); --color-success: oklch(80% 0.13 178);
+  --color-accent: oklch(78% 0.14 160); --color-accent-2: oklch(60% 0.12 160); --color-accent-ink: oklch(16% 0.05 264); --color-focus: oklch(84% 0.14 160);
+  --color-error: oklch(72% 0.15 25); --color-success: oklch(78% 0.14 160);
 
   --font-display: var(--font-mona), "Mona Sans", ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-mona), "Mona Sans", ui-sans-serif, system-ui, sans-serif;
@@ -66,8 +66,8 @@
   --color-paper: oklch(97.5% 0.008 250); --color-paper-2: oklch(94.5% 0.014 255); --color-paper-3: oklch(91.5% 0.018 258);
   --color-ink: oklch(19% 0.045 264); --color-ink-2: oklch(30% 0.05 262); --color-muted: oklch(45% 0.035 258);
   --color-rule: oklch(87% 0.02 258); --color-rule-2: oklch(72% 0.03 258);
-  --color-accent: oklch(48% 0.08 178); --color-accent-2: oklch(58% 0.1 178); --color-accent-ink: oklch(98% 0.008 250); --color-focus: oklch(52% 0.095 178);
-  --color-error: oklch(50% 0.18 27); --color-success: oklch(48% 0.08 178);
+  --color-accent: oklch(48% 0.1 160); --color-accent-2: oklch(58% 0.11 160); --color-accent-ink: oklch(98% 0.008 250); --color-focus: oklch(52% 0.11 160);
+  --color-error: oklch(50% 0.18 27); --color-success: oklch(48% 0.1 160);
   --shadow-card: 0 18px 40px -24px oklch(30% 0.05 264 / 0.35);
 }
 @media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; } }
