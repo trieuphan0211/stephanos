@@ -27,13 +27,15 @@ export type ListItem = {
   year: string | null
   tags: string[]
   facets: Record<string, string>
+  /** Trường dạng mảng dùng làm bộ lọc (vd topics của papers): khớp khi mảng chứa giá trị đã chọn. */
+  lists?: Record<string, string[]>
   /** Các mẩu tóm tắt (hiển thị tách nhau, không nối bằng dấu chấm giữa). Mẩu đầu là dòng mô tả. */
   summary: string[]
   /** Chỉ dùng trong admin. */
   flags?: ListFlag[]
 }
 
-export type FacetDef = { name: string; label: string; options: { value: string; label: string }[] }
+export type FacetDef = { name: string; label: string; options: { value: string; label: string }[]; multi?: boolean }
 export type ListView = 'cards' | 'rows'
 
 const FLAG_LABEL: Record<ListFlag, { text: string; tone: 'private' | 'draft' | 'neutral' }> = {
@@ -76,7 +78,8 @@ export function EntryList({
   const shown = items.filter((i) => {
     for (const [k, v] of Object.entries(sel)) {
       if (!v || v === ALL) continue
-      if (k === '__year' ? i.year !== v : k === '__tag' ? !i.tags.includes(v) : i.facets[k] !== v) return false
+      const multi = allFacets.find((f) => f.name === k)?.multi
+      if (k === '__year' ? i.year !== v : k === '__tag' ? !i.tags.includes(v) : multi ? !i.lists?.[k]?.includes(v) : i.facets[k] !== v) return false
     }
     return !needle || `${i.title} ${i.summary.join(' ')}`.toLowerCase().includes(needle)
   })

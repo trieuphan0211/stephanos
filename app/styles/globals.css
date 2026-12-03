@@ -82,6 +82,24 @@
 
   pre { overflow-x: auto; padding: var(--space-md) var(--space-lg); border: var(--rule-hair) solid var(--border); border-radius: var(--radius-xl); background: var(--card); font-size: var(--text-sm); line-height: 1.6; }
 
+  /* Khối code có nút "Sao chép" (ProseEnhancer thêm khi có JS). Nút nằm ngoài vùng cuộn của pre. */
+  .code-block { position: relative; }
+  .code-block > pre { padding-inline-end: calc(var(--space-lg) + 5.5rem); }
+  .code-copy {
+    position: absolute; top: var(--space-xs); right: var(--space-xs);
+    padding: var(--space-2xs) var(--space-xs); border: var(--rule-hair) solid var(--border); border-radius: var(--radius-md);
+    background: var(--card); color: var(--muted-foreground); font-family: var(--font-sans); font-size: var(--text-xs); line-height: 1.4;
+    transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+  }
+  .code-copy:hover { color: var(--foreground); border-color: var(--border-strong); }
+  .code-copy:active { transform: translateY(1px); }
+  .code-copy:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; transition: none; }
+
+  /* Sơ đồ Mermaid: trước khi vẽ là mã nguồn; vẽ xong thì căn giữa SVG, giữ khung của pre. */
+  pre.mermaid { font-family: var(--font-mono); white-space: pre; }
+  pre.mermaid[data-rendered] { display: grid; justify-items: center; white-space: normal; background: var(--card); }
+  pre.mermaid[data-rendered] svg { max-width: 100%; height: auto; }
+
   /* Danh sách key results. */
   .kr { display: grid; }
   .kr > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(10rem, 14rem); gap: var(--space-md); align-items: center; padding-block: var(--space-sm); border-bottom: var(--rule-hair) solid var(--border); color: var(--foreground); }

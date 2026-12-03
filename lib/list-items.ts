@@ -15,18 +15,22 @@ export function toListItem(e: EntrySummary, href = `/${e.collection}/${e.slug}`)
     year: e.date?.slice(0, 4) ?? null,
     tags: e.tags,
     facets: Object.fromEntries(display.facets.map((f) => [f, String(data[f] ?? '')])),
+    lists: Object.fromEntries((display.listFacets ?? []).map((f) => [f, Array.isArray(data[f]) ? (data[f] as unknown[]).map(String) : []])),
     summary: display.summary(e),
   }
 }
 
 /** Bộ lọc theo các trường enum của collection, chỉ gồm giá trị thực sự xuất hiện. */
 export function facetDefs(c: CollectionName, items: ListItem[]): FacetDef[] {
-  return DISPLAY[c].facets
-    .map((name) => {
-      const values = [...new Set(items.map((i) => i.facets[name]).filter(Boolean))] as string[]
-      return { name, label: fieldLabel(name), options: values.map((v) => ({ value: v, label: labelOf(v) })) }
-    })
-    .filter((f) => f.options.length > 1)
+  const single = DISPLAY[c].facets.map((name) => {
+    const values = [...new Set(items.map((i) => i.facets[name]).filter(Boolean))] as string[]
+    return { name, label: fieldLabel(name), options: values.map((v) => ({ value: v, label: labelOf(v) })) }
+  })
+  const multi = (DISPLAY[c].listFacets ?? []).map((name) => {
+    const values = [...new Set(items.flatMap((i) => i.lists?.[name] ?? []))].sort()
+    return { name, label: fieldLabel(name), multi: true, options: values.map((v) => ({ value: v, label: v })) }
+  })
+  return [...single, ...multi].filter((f) => f.options.length > 1)
 }
 
 /** Collection hiển thị dạng lưới card (có mô tả, tác giả, ảnh bìa...); còn lại dạng hàng. */

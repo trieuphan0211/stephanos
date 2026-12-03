@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { EntryList } from '@/components/EntryList'
+import { ExperimentCompare } from '@/components/experiments/ExperimentCompare'
 import { PageHead } from '@/components/PageHead'
 import { COLLECTION_INTRO } from '@/lib/collection-intro'
 import { facetDefs, toListItem, viewFor } from '@/lib/list-items'
@@ -38,7 +39,8 @@ export async function generateMetadata({ params }: PageProps<'/[collection]'>): 
 export default async function CollectionPage({ params }: PageProps<'/[collection]'>) {
   const c = publicCollection((await params).collection)
   if (!c) notFound()
-  const items = (await getVisible(c, 'public')).map((e) => toListItem(e))
+  const visible = await getVisible(c, 'public')
+  const items = visible.map((e) => toListItem(e))
   return (
     <div className="container-page pt-10 pb-(--section-gap-s) lg:pt-14">
       <PageHead
@@ -47,6 +49,7 @@ export default async function CollectionPage({ params }: PageProps<'/[collection
         standfirst={COLLECTION_INTRO[c]}
         count={items.length > 0 ? { value: items.length, unit: 'mục' } : undefined}
       />
+      {c === 'experiments' && <ExperimentCompare entries={visible} />}
       {items.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border p-8 text-muted-foreground">Chưa có mục nào ở đây.</p>
       ) : (

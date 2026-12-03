@@ -1,0 +1,48 @@
+import Link from 'next/link'
+import type { Route } from 'next'
+import type { EntryLink } from '@/lib/public'
+import { COLLECTIONS } from '@/lib/schemas/collections'
+
+// Liên kết của một concept (kiểu Zettelkasten):
+//  - "Khái niệm liên quan": các concept ghi trong `related` của chính nó.
+//  - "Được nhắc tới ở": backlinks, tức các entry khác trỏ về concept này (tính bằng SQL, chỉ entry công khai).
+
+function LinkList({ items, showKind }: { items: EntryLink[]; showKind: boolean }) {
+  return (
+    <ul className="grid border-t border-border">
+      {items.map((i) => (
+        <li key={`${i.collection}/${i.slug}`} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-border py-3">
+          <Link href={`/${i.collection}/${i.slug}` as Route} className="font-medium text-foreground">
+            {i.title}
+          </Link>
+          {showKind && <span className="text-sm text-muted-foreground">{COLLECTIONS[i.collection].label}</span>}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+export function ConceptLinks({ related, backlinks }: { related: EntryLink[]; backlinks: EntryLink[] }) {
+  return (
+    <div className="grid min-w-0 max-w-prose grid-cols-1 gap-12">
+      {related.length > 0 && (
+        <section aria-labelledby="related" className="min-w-0">
+          <h2 id="related" className="mb-4 text-2xl">
+            Khái niệm liên quan
+          </h2>
+          <LinkList items={related} showKind={false} />
+        </section>
+      )}
+      <section aria-labelledby="backlinks" className="min-w-0">
+        <h2 id="backlinks" className="mb-4 text-2xl">
+          Được nhắc tới ở
+        </h2>
+        {backlinks.length > 0 ? (
+          <LinkList items={backlinks} showKind />
+        ) : (
+          <p className="text-muted-foreground">Chưa có ghi chú nào khác trỏ về khái niệm này.</p>
+        )}
+      </section>
+    </div>
+  )
+}

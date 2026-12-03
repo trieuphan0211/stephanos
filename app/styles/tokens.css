@@ -71,7 +71,7 @@
   --brand: oklch(78% 0.14 160);
   --brand-foreground: oklch(16% 0.05 264);
   --brand-soft: oklch(78% 0.14 160 / 0.12);
-  --chart-1: oklch(78% 0.14 160);
+  --chart-1: oklch(68% 0.14 160); /* L ≤ 0.70: dải sáng của biểu đồ trên nền tối (dataviz validator) */
   --chart-2: oklch(75% 0.12 235);
   --chart-3: oklch(82% 0.13 85);
   --chart-4: oklch(72% 0.14 300);

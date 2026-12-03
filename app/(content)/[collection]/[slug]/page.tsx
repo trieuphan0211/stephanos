@@ -1,16 +1,20 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { ConceptLinks } from '@/components/ConceptLinks'
 import { EntryExtras, EntryFacts, entryDescription } from '@/components/EntryMeta'
 import { Markdown } from '@/components/Markdown'
 import { PageHead } from '@/components/PageHead'
 import { TagList } from '@/components/TagList'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { dateLabel, DISPLAY, REFERENCES, summaryText } from '@/lib/display'
-import { publicSlugs, renderPublicMarkdown } from '@/lib/public'
+import { publicBacklinks, publicSlugs, publicTitles, renderPublicMarkdown } from '@/lib/public'
 import { COLLECTION_NAMES, COLLECTIONS, isCollectionName, type CollectionName } from '@/lib/schemas/collections'
 import { getVisibleEntry, isCollectionPublic } from '@/lib/visibility'
 
 // Trang chi tiết dùng chung. Chỉ đọc qua nhánh 'public' → entry private/nháp trả 404.
+
+// Entry private/nháp/không tồn tại phải trả 404 THẬT (check:private dựa vào đó); <Suspense> sẽ biến nó thành 200.
+export const instant = false
 
 async function load(params: PageProps<'/[collection]/[slug]'>['params']) {
   const { collection, slug } = await params
@@ -48,6 +52,11 @@ export default async function EntryPage({ params }: PageProps<'/[collection]/[sl
   const publicRefs = Object.fromEntries(await Promise.all(targets.map(async (t) => [t, await publicSlugs(t)] as const)))
   const html = await renderPublicMarkdown(e.body)
   const when = dateLabel(e.collection, e.date, data)
+  // Concept: khái niệm liên quan (theo tiêu đề) và backlinks, chỉ từ entry công khai.
+  const concept =
+    e.collection === 'concepts'
+      ? await Promise.all([publicTitles('concepts', (data.related as string[] | undefined) ?? []), publicBacklinks(e.slug)])
+      : null
 
   return (
     <div className="container-page pt-10 pb-(--section-gap-s) lg:pt-14">
@@ -62,6 +71,7 @@ export default async function EntryPage({ params }: PageProps<'/[collection]/[sl
           <div className="grid min-w-0 grid-cols-1 gap-12">
             <Markdown html={html} />
             <EntryExtras data={data} />
+            {concept && <ConceptLinks related={concept[0]} backlinks={concept[1]} />}
           </div>
           <aside aria-labelledby="facts" className="min-w-0 lg:sticky lg:top-24">
             <Card className="gap-4">

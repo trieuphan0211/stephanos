@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { Route } from 'next'
+import { CopyButton } from '@/components/CopyButton'
 import { fieldLabel, labelOf, linkLabel, REFERENCES } from '@/lib/display'
 import { ProgressBar } from '@/components/ProgressBar'
 import type { CollectionName } from '@/lib/schemas/collections'
@@ -12,7 +13,8 @@ import type { CollectionName } from '@/lib/schemas/collections'
 const LINK_FIELDS = new Set(['repo', 'demo', 'code', 'url', 'wandb', 'credentialUrl', 'pdf', 'notebook', 'file'])
 const ENUM_FIELDS = new Set(['status', 'result', 'field', 'type', 'kind', 'area', 'frequency', 'category'])
 /** Trường hiển thị riêng (không nằm trong bảng). */
-const SEPARATE = new Set(['bibtex', 'quotes', 'keyResults', 'hyperparams', 'metrics', 'description', 'photos'])
+// `related` (concept) có mục riêng kèm tiêu đề và backlinks (ConceptLinks).
+const SEPARATE = new Set(['related', 'bibtex', 'quotes', 'keyResults', 'hyperparams', 'metrics', 'description', 'photos'])
 
 const isLinkable = (v: string) => /^https?:\/\//.test(v) || (v.startsWith('/') && !v.startsWith('//'))
 
@@ -154,7 +156,10 @@ export function EntryExtras({ data }: { data: Record<string, unknown> }) {
       )}
       {bibtex && (
         <section aria-labelledby="bibtex" className="min-w-0">
-          <h2 id="bibtex" className="mb-4 text-2xl">BibTeX</h2>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 id="bibtex" className="text-2xl">BibTeX</h2>
+            <CopyButton text={bibtex} label="Copy BibTeX" />
+          </div>
           <pre>
             <code>{bibtex}</code>
           </pre>

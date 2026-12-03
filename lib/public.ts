@@ -1,6 +1,6 @@
 import 'server-only'
 import { cacheTag } from 'next/cache'
-import { and, eq, sql } from 'drizzle-orm'
+import { and, eq, inArray, sql } from 'drizzle-orm'
 import { db } from '@/db'
 import { entries } from '@/db/schema'
 import type { EntrySummary } from '@/lib/entries/types'
@@ -107,5 +107,51 @@ export async function publicGraph(limit = 90): Promise<GraphEntry[]> {
     .where(publicEntryWhere())
     .orderBy(sql`${entries.updatedAt} desc`, entries.title)
     .limit(limit)
+  return rows.map((r) => ({ ...r, collection: r.collection as CollectionName }))
+}
+
+export type EntryLink = { collection: CollectionName; slug: string; title: string }
+
+/** Tiêu đề công khai của các slug trong một collection (giữ đúng thứ tự, bỏ slug không công khai). */
+export async function publicTitles(c: CollectionName, slugs: string[]): Promise<EntryLink[]> {
+  'use cache'
+  cacheTag('entries', `entries:${c}`)
+  if (slugs.length === 0) return []
+  const rows = await db
+    .select({ slug: entries.slug, title: entries.title })
+    .from(entries)
+    .where(and(eq(entries.collection, c), publicEntryWhere(), inArray(entries.slug, slugs)))
+  const bySlug = new Map(rows.map((r) => [r.slug, r.title]))
+  return slugs.flatMap((slug) => (bySlug.has(slug) ? [{ collection: c, slug, title: bySlug.get(slug)! }] : []))
+}
+
+/**
+ * Backlinks của một concept: entry CÔNG KHAI (mọi collection) nhắc tới concept này qua
+ * `related` (concept khác), `topics` (papers), `tags`, hoặc wiki-link [[slug]] / [[slug|nhãn]] trong thân bài.
+ */
+export async function publicBacklinks(slug: string): Promise<EntryLink[]> {
+  'use cache'
+  cacheTag('entries')
+  // [[slug]] hoặc [[slug|nhãn]]: LIKE lọc nhanh, regex xác nhận đúng ranh giới slug.
+  const likeEsc = slug.replace(/[\\%_]/g, (ch) => '\\' + ch)
+  const reEsc = slug.replace(/[.*+?^$(){}|[\]\\]/g, (ch) => '\\' + ch)
+  const wikiLike = '%[[' + likeEsc + '%'
+  const wikiRe = '\\[\\[' + reEsc + '(\\||\\]\\])'
+  const rows = await db
+    .select({ collection: entries.collection, slug: entries.slug, title: entries.title })
+    .from(entries)
+    .where(
+      and(
+        publicEntryWhere(),
+        sql`not (${entries.collection} = 'concepts' and ${entries.slug} = ${slug})`,
+        sql`(
+          jsonb_exists(coalesce(${entries.data}->'related', '[]'::jsonb), ${slug})
+          or jsonb_exists(coalesce(${entries.data}->'topics', '[]'::jsonb), ${slug})
+          or ${slug} = any(${entries.tags})
+          or (${entries.body} like ${wikiLike} and ${entries.body} ~ ${wikiRe})
+        )`,
+      ),
+    )
+    .orderBy(entries.collection, entries.title)
   return rows.map((r) => ({ ...r, collection: r.collection as CollectionName }))
 }

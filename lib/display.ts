@@ -159,6 +159,8 @@ export const REFERENCES: Partial<Record<CollectionName, Record<string, Collectio
 type Display = {
   /** Trường enum trong data dùng làm bộ lọc. */
   facets: string[]
+  /** Trường dạng mảng chuỗi dùng làm bộ lọc (một mục có nhiều giá trị). */
+  listFacets?: string[]
   /** Các mẩu tóm tắt dưới tiêu đề (hiển thị tách bằng khoảng trắng/đường kẻ, không nối bằng dấu chấm giữa). */
   summary: (e: EntrySummary) => string[]
 }
@@ -178,6 +180,7 @@ export const DISPLAY: Record<CollectionName, Display> = {
   projects: { facets: ['status'], summary: (e) => join(labelOf(d(e).status), d(e).tech.join(', ')) },
   papers: {
     facets: ['status'],
+    listFacets: ['topics'],
     summary: (e) => join(authorsShort(d(e).authors), d(e).venue ?? d(e).year, labelOf(d(e).status)),
   },
   experiments: {
