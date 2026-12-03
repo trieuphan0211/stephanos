@@ -1,9 +1,10 @@
 ---
-title: Thinking, Fast and Slow
+title: "Thinking, Fast and Slow"
+slug: thinking-fast-and-slow
 tags: [psychology]
-author: Daniel Kahneman
-status: reading
+author: "Daniel Kahneman"
+status: to-read
 genre: Tâm lý học
 ---
 
-<!-- MẪU: thay bằng cảm nhận thật -->
+Hai hệ thống tư duy (nhanh, trực giác và chậm, lý trí) và các thiên kiến nhận thức trong quyết định.

@@ -1,15 +1,46 @@
 {
-  "_ghiChu": "MẪU: dữ liệu seed ban đầu. Sau khi seed, sửa hồ sơ trong /admin. Thay các mục trống bằng nội dung thật.",
+  "_ghiChu": "Lấy từ CV (Middle_Web_Developer_Phan_Ngoc_Trieu.pdf). Mức kỹ năng do Claude ước lượng từ kinh nghiệm trong CV (CV chỉ ghi AWS là Fundamental): sửa lại trong /admin nếu chưa đúng. Không đưa số điện thoại, email và file CV lên trang công khai.",
   "name": "Phan Ngọc Triệu",
   "englishName": "Stephen",
-  "headline": "Developer chuẩn bị học thạc sĩ AI",
-  "bio": "",
+  "headline": "Software Engineer (Frontend và Backend), đang chuẩn bị học thạc sĩ AI",
+  "bio": "Kỹ sư phần mềm ở TP. Hồ Chí Minh, làm web hiệu năng cao và tích hợp hệ thống tại Mobile-ID từ 2023: chữ ký số, luồng ký tài liệu, xác thực và CI/CD. Mạnh về giao diện React/Next.js và hiểu sâu phần backend Spring Boot phía sau. Đang mở rộng sang Cloud (AWS) và chuẩn bị học thạc sĩ AI.",
   "researchInterests": [],
-  "skills": [],
-  "experience": [],
-  "education": [],
+  "skills": [
+    { "name": "React", "level": "advanced" },
+    { "name": "Next.js", "level": "advanced" },
+    { "name": "Vite", "level": "intermediate" },
+    { "name": "Spring Boot", "level": "intermediate" },
+    { "name": "Selenium", "level": "intermediate" },
+    { "name": "Docker", "level": "intermediate" },
+    { "name": "Nginx", "level": "intermediate" },
+    { "name": "Jenkins", "level": "intermediate" },
+    { "name": "Git", "level": "advanced" },
+    { "name": "AWS (EC2, S3, VPC, IAM, CloudWatch, RDS)", "level": "basic" }
+  ],
+  "experience": [
+    {
+      "role": "Frontend và Backend Developer",
+      "org": "Mobile-ID Company",
+      "start": "2023-06",
+      "description": "Trình thiết kế luồng ký kéo-thả (nhanh hơn 50% so với nhập tay); Web Workers xử lý mã hóa và file nặng, ký PDF trên 50MB không treo giao diện; tích hợp USB Token, Remote Signing, ISS và WebSockets với độ trễ đồng bộ dưới 500ms; lazy loading và phân trang giảm 30% thời gian tải; validation cùng backend giảm hơn 80% lỗi nhập liệu."
+    }
+  ],
+  "education": [
+    { "degree": "Cử nhân Công nghệ Thông tin", "school": "Đại học Văn Lang", "start": "2020-09", "end": "2024-09" }
+  ],
   "publications": [],
-  "goals": { "short": [], "long": [] },
-  "socials": [],
-  "now": { "learning": [], "reading": [], "building": ["Stephanos"], "updated": "2026-12-03" }
+  "goals": {
+    "short": ["Chuẩn bị hồ sơ thạc sĩ AI"],
+    "long": []
+  },
+  "socials": [
+    { "label": "GitHub", "url": "https://github.com/trieuphan0211" },
+    { "label": "LinkedIn", "url": "https://www.linkedin.com/in/tri%E1%BB%87u-phan-ng%E1%BB%8Dc-1810862a5" }
+  ],
+  "now": {
+    "learning": [],
+    "reading": [],
+    "building": ["Stephanos", "Trusted Delivery"],
+    "updated": "2026-12-03"
+  }
 }

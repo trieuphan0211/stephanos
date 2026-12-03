@@ -197,9 +197,9 @@ function EntryCard({ item: i, Heading }: { item: ListItem; Heading: 'h2' | 'h3' 
     <Card className="group relative h-full gap-4 transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg hover:shadow-umbra/10 hover:ring-brand/40 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring">
       <CardHeader className="gap-2">
         <div className="flex items-center justify-between gap-3">
-          {rest.length > 0 ? <Badge variant="secondary">{rest[rest.length - 1]}</Badge> : <span />}
+          {rest.length > 0 ? <Badge variant="secondary" className="max-w-full min-w-0 truncate">{rest[rest.length - 1]}</Badge> : <span />}
           {i.date && (
-            <time className="text-xs text-muted-foreground tabular-nums" dateTime={i.date}>
+            <time className="shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums" dateTime={i.date}>
               {i.date}
             </time>
           )}

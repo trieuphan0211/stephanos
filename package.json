@@ -13,6 +13,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx --conditions=react-server scripts/seed.ts",
     "db:studio": "drizzle-kit studio",
+    "db:import": "tsx --conditions=react-server scripts/import-entries.ts",
     "verify": "tsx --conditions=react-server scripts/verify.ts",
     "storage:setup": "tsx --conditions=react-server scripts/storage-setup.ts",
     "check:private": "tsx --conditions=react-server scripts/check-private.ts"

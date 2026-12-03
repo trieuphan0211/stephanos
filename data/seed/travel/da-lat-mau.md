@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Đà Lạt (MẪU)
 tags: [vietnam]
 place: Đà Lạt

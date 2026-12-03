@@ -1,4 +1,5 @@
 ---
+draft: true
 title: "Fine-tune DistilBERT trên SST-2, lr 5e-5 (MẪU)"
 slug: 2026-12-02-distilbert-sst2-lr-5em5
 tags: [fine-tuning, nlp]

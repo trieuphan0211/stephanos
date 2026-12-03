@@ -177,7 +177,8 @@ const authorsShort = (a: string[]) => (a.length > 3 ? `${a.slice(0, 3).join(', '
 const d = (e: EntrySummary) => e.data as any
 
 export const DISPLAY: Record<CollectionName, Display> = {
-  projects: { facets: ['status'], summary: (e) => join(labelOf(d(e).status), d(e).tech.join(', ')) },
+  // Mục cuối của summary là badge trên card (trạng thái), mục đầu là dòng mô tả (công nghệ).
+  projects: { facets: ['status'], summary: (e) => join(d(e).tech.join(', '), labelOf(d(e).status)) },
   papers: {
     facets: ['status'],
     listFacets: ['topics'],

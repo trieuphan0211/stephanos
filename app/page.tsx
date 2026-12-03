@@ -22,7 +22,7 @@ const SECTION_META: Record<Section, { icon: typeof BriefcaseIcon; desc: string }
 
 /** Ba con số thật ở hero (chỉ hiện collection đang công khai và có ít nhất 1 mục). */
 const STATS: { c: CollectionName; label: string }[] = [
-  { c: 'papers', label: 'papers đã đọc' },
+  { c: 'papers', label: 'papers' }, // đếm mọi paper công khai, kể cả chưa đọc
   { c: 'concepts', label: 'khái niệm' },
   { c: 'experiments', label: 'thí nghiệm' },
 ]

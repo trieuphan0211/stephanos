@@ -1,4 +1,5 @@
 ---
+draft: true
 title: "TIL: ghi chú riêng (MẪU)"
 tags: [til]
 private: true
