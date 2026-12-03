@@ -1,7 +1,7 @@
-import type { Metadata, Route } from 'next'
-import Link from 'next/link'
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { EntryList } from '@/components/EntryList'
+import { PageHead } from '@/components/PageHead'
 import { toListItem } from '@/lib/list-items'
 import { publicByTag, publicTags } from '@/lib/public'
 import { COLLECTION_NAMES, COLLECTIONS } from '@/lib/schemas/collections'
@@ -29,21 +29,29 @@ export default async function TagPage({ params }: PageProps<'/tags/[tag]'>) {
   const entries = await publicByTag(tag)
   if (entries.length === 0) notFound()
   return (
-    <>
-      <p>
-        <Link href={'/tags' as Route}>← Tags</Link>
-      </p>
-      <h1>#{tag}</h1>
-      {COLLECTION_NAMES.map((c) => {
-        const items = entries.filter((e) => e.collection === c).map((e) => toListItem(e))
-        if (items.length === 0) return null
-        return (
-          <section key={c} aria-labelledby={`tag-${c}`}>
-            <h2 id={`tag-${c}`}>{COLLECTIONS[c].label}</h2>
-            <EntryList items={items} facets={[]} />
-          </section>
-        )
-      })}
-    </>
+    <div className="container-page pt-2xl pb-(--section-gap-s)">
+      <PageHead
+        crumbs={[
+          { label: 'Stephanos', href: '/' },
+          { label: 'Tags', href: '/tags' },
+        ]}
+        title={`#${tag}`}
+        aside={`${entries.length} mục`}
+      />
+      <div className="grid gap-(--section-gap-s)">
+        {COLLECTION_NAMES.map((c) => {
+          const items = entries.filter((e) => e.collection === c).map((e) => toListItem(e))
+          if (items.length === 0) return null
+          return (
+            <section key={c} aria-labelledby={`tag-${c}`} className="grid gap-lg">
+              <h2 id={`tag-${c}`} className="max-w-none border-t-4 border-ink pt-md text-2xl">
+                {COLLECTIONS[c].label}
+              </h2>
+              <EntryList items={items} facets={[]} headingLevel={3} />
+            </section>
+          )
+        })}
+      </div>
+    </div>
   )
 }

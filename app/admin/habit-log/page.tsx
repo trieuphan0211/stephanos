@@ -24,11 +24,11 @@ export default async function HabitLog() {
 
   return (
     <>
-      <h1>Log thói quen 🔒</h1>
+      <h1 className="mb-lg">Log thói quen</h1>
       {habits.length === 0 ? (
         <p>Chưa có thói quen nào. Tạo trong mục Thói quen.</p>
       ) : (
-        <div style={{ overflowX: 'auto' }}>
+        <div className="overflow-x-auto">
           <table>
             <caption className="visually-hidden">{DAYS} ngày gần nhất</caption>
             <thead>
@@ -46,7 +46,7 @@ export default async function HabitLog() {
                 <tr key={d}>
                   <th scope="row">{d}</th>
                   {habits.map((h) => (
-                    <td key={h.slug} style={{ textAlign: 'center' }}>
+                    <td key={h.slug} className="text-center">
                       <HabitToggle date={d} habit={h.slug} done={done.has(`${d}|${h.slug}`)} label={`${h.data.name} ngày ${d}`} />
                     </td>
                   ))}

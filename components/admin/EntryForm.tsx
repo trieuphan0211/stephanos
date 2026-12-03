@@ -2,8 +2,8 @@
 
 import { useActionState, useState, useTransition } from 'react'
 import { previewAction, saveEntryAction, type FormState } from '@/app/admin/actions'
+import { Badge } from '@/components/Badge'
 import type { FieldSpec } from '@/lib/admin/fields'
-import styles from './admin.module.css'
 
 export type EntryFormProps = {
   collection: string
@@ -22,12 +22,12 @@ export function EntryForm(p: EntryFormProps) {
   const [previewing, startPreview] = useTransition()
 
   return (
-    <form action={action} className={styles.form}>
+    <form action={action} className="admin-form">
       <input type="hidden" name="collection" value={p.collection} />
       {p.id && <input type="hidden" name="id" value={p.id} />}
 
       {state?.error && (
-        <div role="alert" className={styles.error}>
+        <div role="alert" className="admin-error">
           <strong>{state.error}</strong>
           {state.issues && (
             <ul>
@@ -39,7 +39,7 @@ export function EntryForm(p: EntryFormProps) {
         </div>
       )}
 
-      <fieldset className={styles.fieldset}>
+      <fieldset className="admin-fieldset">
         <legend>Chung</legend>
         <label>
           Tiêu đề *
@@ -54,27 +54,27 @@ export function EntryForm(p: EntryFormProps) {
           <input name="tags" defaultValue={p.common.tags} />
         </label>
         {p.alwaysPrivate ? (
-          <p className={styles.note}>🔒 Collection này luôn private: khách không bao giờ thấy.</p>
+          <p className="flex items-center gap-xs text-ink"><Badge tone="private">riêng tư</Badge> Collection này luôn private: khách không bao giờ thấy.</p>
         ) : (
-          <label className={styles.check}>
-            <input type="checkbox" name="private" defaultChecked={p.common.private} /> Private 🔒
+          <label className="check">
+            <input type="checkbox" name="private" defaultChecked={p.common.private} /> Riêng tư (khách không thấy)
           </label>
         )}
-        <label className={styles.check}>
+        <label className="check">
           <input type="checkbox" name="draft" defaultChecked={p.common.draft} /> Bản nháp
         </label>
       </fieldset>
 
-      <fieldset className={styles.fieldset}>
+      <fieldset className="admin-fieldset">
         <legend>Thông tin</legend>
         {p.specs.map((s) => (
           <Field key={s.name} spec={s} value={p.values[s.name] ?? ''} />
         ))}
       </fieldset>
 
-      <fieldset className={styles.fieldset}>
+      <fieldset className="admin-fieldset">
         <legend>Thân bài (Markdown)</legend>
-        <div className={styles.toolbar}>
+        <div className="admin-toolbar">
           <button
             type="button"
             onClick={() =>
@@ -84,7 +84,7 @@ export function EntryForm(p: EntryFormProps) {
           >
             {preview === null ? (previewing ? 'Đang render…' : 'Xem trước') : 'Sửa tiếp'}
           </button>
-          <small>KaTeX: $…$, $$…$$ · Liên kết concept: [[slug]]</small>
+          <small>Công thức KaTeX: $…$ hoặc $…$. Liên kết concept: [[slug]]</small>
         </div>
         {/* Giữ textarea trong DOM khi xem trước để form vẫn gửi đi thân bài */}
         <textarea
@@ -92,17 +92,17 @@ export function EntryForm(p: EntryFormProps) {
           value={body}
           onChange={(e) => setBody(e.target.value)}
           rows={22}
-          className={styles.body}
+          className="code"
           hidden={preview !== null}
           spellCheck={false}
         />
         {preview !== null && (
           // HTML do pipeline server render (đã bỏ raw HTML và URL nguy hiểm).
-          <div className={styles.preview} dangerouslySetInnerHTML={{ __html: preview }} />
+          <div className="admin-preview prose" dangerouslySetInnerHTML={{ __html: preview }} />
         )}
       </fieldset>
 
-      <div className={styles.actions}>
+      <div className="flex flex-wrap gap-sm">
         <button type="submit" disabled={saving}>
           {saving ? 'Đang lưu…' : 'Lưu'}
         </button>
@@ -124,7 +124,7 @@ function Field({ spec, value }: { spec: FieldSpec; value: string }) {
   switch (spec.kind) {
     case 'checkbox':
       return (
-        <label className={styles.check}>
+        <label className="check">
           <input type="checkbox" name={name} defaultChecked={value === 'on'} /> {spec.name}
         </label>
       )
@@ -152,7 +152,7 @@ function Field({ spec, value }: { spec: FieldSpec; value: string }) {
             rows={spec.kind === 'textarea' ? 3 : 4}
             required={spec.required && spec.kind === 'textarea'}
             spellCheck={spec.kind === 'textarea'}
-            className={spec.kind === 'yaml' ? styles.mono : undefined}
+            className={spec.kind === 'yaml' ? 'code' : undefined}
           />
         </label>
       )

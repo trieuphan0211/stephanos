@@ -1,0 +1,28 @@
+[
+ {
+  "shape": "Index",
+  "theme": "editorial",
+  "axes": "light/display-condensed/chromatic-green",
+  "hero": "Index",
+  "nav": "edge-aligned, wordmark and contents disclosure",
+  "footer": "colophon block",
+  "imagery": "none",
+  "photos": [],
+  "entry": "app/page.tsx",
+  "fingerprint": "index-hero/contents-rows/section-rows/colophon",
+  "sections": [
+   "hero: recent entries as contents rows",
+   "three sections as rows on paper-2",
+   "footer colophon"
+  ],
+  "signature": "laurel wreath beside the condensed wordmark over the notebook contents",
+  "waived": [
+   "44c",
+   "49b",
+   "79"
+  ],
+  "prompt": "Stephanos personal research notebook, jade accent, laurel motif, light and dark, Tailwind v4",
+  "date": "2026-12-03",
+  "mode": "build"
+ }
+]

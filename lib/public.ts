@@ -69,3 +69,28 @@ export async function renderPublicMarkdown(body: string): Promise<string> {
   cacheTag('entries', 'entries:concepts')
   return renderMarkdown(body, { wikiAllowed: await publicSlugs('concepts') })
 }
+
+/** Entry công khai mới cập nhật nhất (mọi collection), cho trang chủ. */
+export async function publicRecent(limit = 6): Promise<{ collection: CollectionName; slug: string; title: string; date: string | null }[]> {
+  'use cache'
+  cacheTag('entries')
+  const rows = await db
+    .select({ collection: entries.collection, slug: entries.slug, title: entries.title, date: entries.date })
+    .from(entries)
+    .where(publicEntryWhere())
+    .orderBy(sql`${entries.updatedAt} desc`, entries.title)
+    .limit(limit)
+  return rows.map((r) => ({ ...r, collection: r.collection as CollectionName }))
+}
+
+/** Số entry công khai theo collection (chỉ các collection có ít nhất 1 mục). */
+export async function publicCounts(): Promise<Partial<Record<CollectionName, number>>> {
+  'use cache'
+  cacheTag('entries')
+  const rows = await db
+    .select({ c: entries.collection, n: sql<number>`count(*)::int` })
+    .from(entries)
+    .where(publicEntryWhere())
+    .groupBy(entries.collection)
+  return Object.fromEntries(rows.map((r) => [r.c, r.n]))
+}

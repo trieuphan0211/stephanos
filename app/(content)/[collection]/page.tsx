@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { EntryList } from '@/components/EntryList'
+import { PageHead } from '@/components/PageHead'
 import { facetDefs, toListItem } from '@/lib/list-items'
 import { COLLECTION_NAMES, COLLECTIONS, isCollectionName, type CollectionName } from '@/lib/schemas/collections'
 import { SECTION_LABEL } from '@/lib/sections'
@@ -34,10 +35,16 @@ export default async function CollectionPage({ params }: PageProps<'/[collection
   if (!c) notFound()
   const items = (await getVisible(c, 'public')).map((e) => toListItem(e))
   return (
-    <>
-      <p className="muted">{SECTION_LABEL[COLLECTIONS[c].section]}</p>
-      <h1>{COLLECTIONS[c].label}</h1>
-      {items.length === 0 ? <p>Chưa có mục nào.</p> : <EntryList items={items} facets={facetDefs(c, items)} />}
-    </>
+    <div className="container-page pt-2xl pb-(--section-gap-s)">
+      <PageHead
+        crumbs={[{ label: 'Stephanos', href: '/' }, { label: SECTION_LABEL[COLLECTIONS[c].section] }]}
+        title={COLLECTIONS[c].label}
+      />
+      {items.length === 0 ? (
+        <p className="standfirst">Chưa có mục nào ở đây.</p>
+      ) : (
+        <EntryList items={items} facets={facetDefs(c, items)} />
+      )}
+    </div>
   )
 }

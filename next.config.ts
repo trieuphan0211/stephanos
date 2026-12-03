@@ -15,6 +15,12 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   typedRoutes: true,
+  // Tailwind CSS v4 qua loader của Turbopack (theo tài liệu Next 16).
+  turbopack: {
+    rules: {
+      '*.css': { loaders: ['@tailwindcss/turbopack'] },
+    },
+  },
   images: {
     remotePatterns: supabaseHost
       ? [{ protocol: 'https', hostname: supabaseHost, pathname: '/storage/v1/object/public/uploads-public/**' }]

@@ -12,8 +12,8 @@ export default async function AdminRoadmap() {
   const tree = await getRoadmap()
   return (
     <>
-      <h1>Roadmap</h1>
-      <p>
+      <h1 className="mb-md">Roadmap</h1>
+      <p className="mb-lg">
         Cây kỹ năng dạng YAML. Mỗi node: <code>id</code>, <code>title</code>, <code>status</code> (todo | learning |
         done), <code>children</code>. Mục học tập gắn với node qua trường <code>roadmapNode</code> = id.
       </p>

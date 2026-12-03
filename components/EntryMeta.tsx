@@ -1,10 +1,13 @@
 import Link from 'next/link'
 import type { Route } from 'next'
 import { fieldLabel, labelOf, REFERENCES } from '@/lib/display'
+import { ProgressBar } from '@/components/ProgressBar'
 import type { CollectionName } from '@/lib/schemas/collections'
 
-// Bảng thông tin của một entry, sinh từ data. Hiển thị chung cho mọi collection
+// Thông tin của một entry, sinh từ data. Hiển thị chung cho mọi collection
 // (GĐ6 sẽ có trang chuyên biệt cho papers / experiments / concepts).
+//  - EntryFacts: bảng thông số (dl) + bảng hyperparams/metrics, đặt ở cột phụ.
+//  - EntryExtras: key results, trích dẫn, BibTeX, đặt trong cột bài viết.
 
 const LINK_FIELDS = new Set(['repo', 'demo', 'code', 'url', 'wandb', 'credentialUrl', 'pdf', 'notebook', 'file'])
 const ENUM_FIELDS = new Set(['status', 'result', 'field', 'type', 'kind', 'area', 'frequency', 'category'])
@@ -23,7 +26,7 @@ function ExternalLink({ href, children }: { href: string; children: React.ReactN
   )
 }
 
-export function EntryMeta({
+export function EntryFacts({
   collection,
   data,
   publicRefs,
@@ -61,9 +64,9 @@ export function EntryMeta({
     } else if (ENUM_FIELDS.has(key) && typeof raw === 'string') {
       value = labelOf(raw)
     } else if (key === 'rating' && typeof raw === 'number') {
-      value = <span aria-label={`${raw} trên 5`}>{'★'.repeat(raw) + '☆'.repeat(5 - raw)}</span>
+      value = `${raw} trên 5`
     } else if (key === 'progress' && typeof raw === 'number') {
-      value = `${raw}%`
+      value = <ProgressBar value={raw} label={fieldLabel(key)} />
     } else if (Array.isArray(raw)) {
       value = raw.map(String).join(', ')
     } else if (typeof raw === 'object') {
@@ -77,12 +80,9 @@ export function EntryMeta({
   const records = (['hyperparams', 'metrics'] as const).filter(
     (k) => data[k] && typeof data[k] === 'object' && Object.keys(data[k] as object).length > 0,
   )
-  const keyResults = Array.isArray(data.keyResults) ? (data.keyResults as { text: string; progress: number }[]) : []
-  const quotes = Array.isArray(data.quotes) ? (data.quotes as string[]) : []
-
+  if (rows.length === 0 && records.length === 0) return null
   return (
-    <>
-      {typeof data.description === 'string' && data.description && <p className="lead">{data.description}</p>}
+    <div className="grid gap-xl">
       {rows.length > 0 && (
         <dl className="meta">
           {rows.map((r) => (
@@ -106,35 +106,50 @@ export function EntryMeta({
           </tbody>
         </table>
       ))}
+    </div>
+  )
+}
+
+/** Câu mô tả ngắn của entry (nếu có), dùng làm standfirst dưới tiêu đề. */
+export const entryDescription = (data: Record<string, unknown>) =>
+  typeof data.description === 'string' && data.description ? data.description : undefined
+
+export function EntryExtras({ data }: { data: Record<string, unknown> }) {
+  const keyResults = Array.isArray(data.keyResults) ? (data.keyResults as { text: string; progress: number }[]) : []
+  const quotes = Array.isArray(data.quotes) ? (data.quotes as string[]) : []
+  const bibtex = typeof data.bibtex === 'string' && data.bibtex ? data.bibtex : undefined
+  if (keyResults.length === 0 && quotes.length === 0 && !bibtex) return null
+  return (
+    <div className="grid min-w-0 max-w-prose grid-cols-1 gap-2xl">
       {keyResults.length > 0 && (
-        <section aria-label={fieldLabel('keyResults')}>
-          <h2>{fieldLabel('keyResults')}</h2>
-          <ul>
+        <section aria-labelledby="kr" className="min-w-0">
+          <h2 id="kr" className="mb-md text-2xl">{fieldLabel('keyResults')}</h2>
+          <ul className="kr">
             {keyResults.map((kr) => (
               <li key={kr.text}>
-                {kr.text}{' '}
-                <progress max={100} value={kr.progress} aria-label={`${kr.progress}%`} /> {kr.progress}%
+                <span>{kr.text}</span>
+                <ProgressBar value={kr.progress} label={kr.text} />
               </li>
             ))}
           </ul>
         </section>
       )}
       {quotes.length > 0 && (
-        <section aria-label={fieldLabel('quotes')}>
-          <h2>{fieldLabel('quotes')}</h2>
+        <section aria-labelledby="quotes" className="min-w-0">
+          <h2 id="quotes" className="mb-md text-2xl">{fieldLabel('quotes')}</h2>
           {quotes.map((q) => (
-            <blockquote key={q}>{q}</blockquote>
+            <blockquote key={q} className="mb-md text-lead leading-[1.45] text-ink italic">{q}</blockquote>
           ))}
         </section>
       )}
-      {typeof data.bibtex === 'string' && data.bibtex && (
-        <section aria-label="BibTeX">
-          <h2>BibTeX</h2>
+      {bibtex && (
+        <section aria-labelledby="bibtex" className="min-w-0">
+          <h2 id="bibtex" className="mb-md text-2xl">BibTeX</h2>
           <pre>
-            <code>{data.bibtex}</code>
+            <code>{bibtex}</code>
           </pre>
         </section>
       )}
-    </>
+    </div>
   )
 }

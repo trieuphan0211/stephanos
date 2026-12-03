@@ -41,18 +41,18 @@ export function UploadForm({ folders }: { folders: string[] }) {
   }
 
   return (
-    <form onSubmit={onSubmit}>
+    <form onSubmit={onSubmit} className="admin-fieldset">
       <label>
         File (ảnh hoặc PDF, tối đa 50 MB)
         <input type="file" name="file" accept="image/*,application/pdf" required />
-      </label>{' '}
+      </label>
       <label>
         Bucket
         <select name="bucket" defaultValue="public">
           <option value="public">public (ai cũng xem được)</option>
-          <option value="private">private 🔒 (chỉ owner)</option>
+          <option value="private">private (chỉ owner)</option>
         </select>
-      </label>{' '}
+      </label>
       <label>
         Thư mục
         <select name="folder" defaultValue="misc">
@@ -60,11 +60,15 @@ export function UploadForm({ folders }: { folders: string[] }) {
             <option key={f}>{f}</option>
           ))}
         </select>
-      </label>{' '}
-      <button type="submit" disabled={busy}>
-        Tải lên
-      </button>
-      <p aria-live="polite">{status}</p>
+      </label>
+      <div>
+        <button type="submit" disabled={busy}>
+          Tải lên
+        </button>
+      </div>
+      <p aria-live="polite" className="admin-status">
+        {status}
+      </p>
     </form>
   )
 }

@@ -3,9 +3,12 @@
 import Link from 'next/link'
 import type { Route } from 'next'
 import { useId, useMemo, useState } from 'react'
+import { Badge } from '@/components/Badge'
 
-// Danh sách có bộ lọc phía client. Dữ liệu được render sẵn ở server (HTML có đủ nội dung);
-// lọc chỉ ẩn/hiện, không gọi thêm API.
+// Danh sách dạng "mục lục tạp chí": mỗi mục một hàng kẻ mảnh, tiêu đề hẹp bên trái,
+// tóm tắt serif ở giữa, ngày ở mép phải. Dữ liệu render sẵn ở server; lọc chỉ ẩn/hiện.
+
+export type ListFlag = 'private' | 'draft' | 'off'
 
 export type ListItem = {
   id: string
@@ -15,17 +18,25 @@ export type ListItem = {
   year: string | null
   tags: string[]
   facets: Record<string, string>
-  summary: string
+  /** Các mẩu tóm tắt (hiển thị tách nhau, không nối bằng dấu chấm giữa). */
+  summary: string[]
   /** Chỉ dùng trong admin. */
-  flag?: string
+  flags?: ListFlag[]
 }
 
 export type FacetDef = { name: string; label: string; options: { value: string; label: string }[] }
 
-export function EntryList({ items, facets }: { items: ListItem[]; facets: FacetDef[] }) {
+const FLAG_LABEL: Record<ListFlag, { text: string; tone: 'private' | 'draft' | 'neutral' }> = {
+  private: { text: 'riêng tư', tone: 'private' },
+  draft: { text: 'nháp', tone: 'draft' },
+  off: { text: 'khu vực đang tắt', tone: 'neutral' },
+}
+
+export function EntryList({ items, facets, headingLevel = 2 }: { items: ListItem[]; facets: FacetDef[]; headingLevel?: 2 | 3 }) {
   const uid = useId()
   const [q, setQ] = useState('')
   const [sel, setSel] = useState<Record<string, string>>({})
+  const Heading = headingLevel === 2 ? 'h2' : 'h3'
 
   const years = useMemo(() => [...new Set(items.map((i) => i.year).filter(Boolean))].sort().reverse() as string[], [items])
   const tags = useMemo(() => [...new Set(items.flatMap((i) => i.tags))].sort(), [items])
@@ -41,20 +52,25 @@ export function EntryList({ items, facets }: { items: ListItem[]; facets: FacetD
       if (!v) continue
       if (k === '__year' ? i.year !== v : k === '__tag' ? !i.tags.includes(v) : i.facets[k] !== v) return false
     }
-    return !needle || `${i.title} ${i.summary}`.toLowerCase().includes(needle)
+    return !needle || `${i.title} ${i.summary.join(' ')}`.toLowerCase().includes(needle)
   })
+  const filtered = shown.length !== items.length
 
   return (
-    <>
+    <div className="grid gap-xl">
       {items.length > 1 && (
-        <form role="search" className="filters" onSubmit={(e) => e.preventDefault()}>
-          <label htmlFor={`${uid}-q`}>Tìm</label>
-          <input id={`${uid}-q`} type="search" value={q} onChange={(e) => setQ(e.target.value)} />
+        <form role="search" className="flex flex-wrap items-end gap-x-lg gap-y-md border-t border-rule-2 bg-paper-2 p-lg" onSubmit={(e) => e.preventDefault()}>
+          <div className="grid min-w-0 flex-[1_1_16rem] gap-2xs">
+            <label className="text-sm text-ink-2" htmlFor={`${uid}-q`}>Tìm trong danh sách</label>
+            <input className="face-label min-h-12 w-full border border-muted bg-paper px-sm text-md text-ink hover:border-ink-2 focus-visible:-outline-offset-1 disabled:cursor-not-allowed disabled:opacity-55" id={`${uid}-q`} name="q" type="search" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} />
+          </div>
           {allFacets.map((f) => (
-            <span key={f.name}>
-              <label htmlFor={`${uid}-${f.name}`}>{f.label}</label>
+            <div key={f.name} className="grid min-w-0 gap-2xs">
+              <label className="text-sm text-ink-2" htmlFor={`${uid}-${f.name}`}>{f.label}</label>
               <select
+                className="face-label min-h-12 w-full border border-muted bg-paper px-sm text-md text-ink hover:border-ink-2 focus-visible:-outline-offset-1 disabled:cursor-not-allowed disabled:opacity-55"
                 id={`${uid}-${f.name}`}
+                name={f.name}
                 value={sel[f.name] ?? ''}
                 onChange={(e) => setSel((s) => ({ ...s, [f.name]: e.target.value }))}
               >
@@ -65,26 +81,66 @@ export function EntryList({ items, facets }: { items: ListItem[]; facets: FacetD
                   </option>
                 ))}
               </select>
-            </span>
+            </div>
           ))}
+          <p className="face-label tabular basis-full self-center text-sm whitespace-nowrap text-muted lg:ml-auto lg:basis-auto" aria-live="polite">
+            {filtered ? `${shown.length} trên ${items.length} mục` : `${items.length} mục`}
+          </p>
         </form>
       )}
-      <p className="muted" aria-live="polite">
-        {shown.length === items.length ? `${items.length} mục` : `${shown.length} / ${items.length} mục`}
-      </p>
-      <ul className="entry-list">
-        {shown.map((i) => (
-          <li key={i.id}>
-            <Link href={i.href as Route}>{i.title}</Link>
-            {i.flag && <span className="muted"> {i.flag}</span>}
-            {(i.summary || i.date) && (
-              <div className="muted">
-                {[i.date, i.summary].filter(Boolean).join(' · ')}
+
+      {shown.length === 0 ? (
+        <p className="text-ink-2">
+          Không có mục nào khớp bộ lọc.{' '}
+          <button
+            type="button"
+            className="cursor-pointer text-ink underline decoration-rule-2 underline-offset-[0.2em] hover:decoration-accent"
+            onClick={() => {
+              setQ('')
+              setSel({})
+            }}
+          >
+            Bỏ lọc
+          </button>
+        </p>
+      ) : (
+        <ul className="border-t border-rule-2">
+          {shown.map((i) => (
+            <li key={i.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-(--gap-columns) gap-y-xs border-b border-rule py-lg lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_minmax(0,1fr)]">
+              <Heading className="col-start-1 max-w-none text-title">
+                <Link href={i.href as Route} className="no-underline-link text-ink">
+                  {i.title}
+                </Link>
+              </Heading>
+              <div className="col-span-full flex min-w-0 flex-wrap gap-x-md gap-y-xs lg:col-span-1 lg:col-start-2 lg:row-start-1">
+                {i.flags && i.flags.length > 0 && (
+                  <span className="inline-flex flex-wrap gap-2xs">
+                    {i.flags.map((f) => (
+                      <Badge key={f} tone={FLAG_LABEL[f].tone}>
+                        {FLAG_LABEL[f].text}
+                      </Badge>
+                    ))}
+                  </span>
+                )}
+                {i.summary.length > 0 && (
+                  <ul className="flex flex-wrap text-ink-2">
+                    {i.summary.map((s, n) => (
+                      <li key={n} className="[&+&]:ml-sm [&+&]:border-l [&+&]:border-rule-2 [&+&]:pl-sm">
+                        {s}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
-            )}
-          </li>
-        ))}
-      </ul>
-    </>
+              {i.date && (
+                <time className="col-start-2 row-start-1 justify-self-end text-sm whitespace-nowrap text-muted tabular lg:col-start-3" dateTime={i.date}>
+                  {i.date}
+                </time>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }

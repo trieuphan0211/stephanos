@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
-import { tagHref } from '@/components/TagList'
+import { PageHead } from '@/components/PageHead'
+import { TagList } from '@/components/TagList'
 import { publicTags } from '@/lib/public'
 
 export const metadata: Metadata = { title: 'Tags', description: 'Mọi tag trong sổ tay Stephanos.' }
@@ -8,21 +8,13 @@ export const metadata: Metadata = { title: 'Tags', description: 'Mọi tag trong
 export default async function TagsPage() {
   const tags = await publicTags()
   return (
-    <>
-      <h1>Tags</h1>
+    <div className="container-page pt-2xl pb-(--section-gap-s)">
+      <PageHead crumbs={[{ label: 'Stephanos', href: '/' }]} title="Tags" />
       {tags.length === 0 ? (
-        <p>Chưa có tag nào.</p>
+        <p className="standfirst">Chưa có tag nào.</p>
       ) : (
-        <ul className="tag-list">
-          {tags.map((t) => (
-            <li key={t.tag}>
-              <Link href={tagHref(t.tag)}>
-                #{t.tag} <span className="muted">({t.count})</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <TagList size="lg" tags={tags.map((t) => t.tag)} counts={Object.fromEntries(tags.map((t) => [t.tag, t.count]))} />
       )}
-    </>
+    </div>
   )
 }

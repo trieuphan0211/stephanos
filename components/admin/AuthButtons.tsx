@@ -11,7 +11,9 @@ export function SignInButton({ next = '/admin' }: { next?: string }) {
   return (
     <button
       type="button"
+      className="btn"
       disabled={busy}
+      aria-busy={busy || undefined}
       onClick={async () => {
         setBusy(true)
         await authClient.signIn.social({ provider: 'github', callbackURL, errorCallbackURL: '/login' })

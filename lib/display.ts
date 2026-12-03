@@ -144,12 +144,15 @@ export const REFERENCES: Partial<Record<CollectionName, Record<string, Collectio
 type Display = {
   /** Trường enum trong data dùng làm bộ lọc. */
   facets: string[]
-  /** Dòng tóm tắt dưới tiêu đề trong danh sách. */
-  summary: (e: EntrySummary) => string
+  /** Các mẩu tóm tắt dưới tiêu đề (hiển thị tách bằng khoảng trắng/đường kẻ, không nối bằng dấu chấm giữa). */
+  summary: (e: EntrySummary) => string[]
 }
 
-const join = (...xs: (string | number | undefined | null | false)[]) =>
-  xs.filter((x) => x !== undefined && x !== null && x !== false && x !== '').join(' · ')
+const join = (...xs: (string | number | undefined | null | false)[]): string[] =>
+  xs.filter((x) => x !== undefined && x !== null && x !== false && x !== '').map(String)
+
+/** Tóm tắt dạng một câu (meta description, tìm kiếm). */
+export const summaryText = (parts: string[]) => parts.join(', ')
 
 const authorsShort = (a: string[]) => (a.length > 3 ? `${a.slice(0, 3).join(', ')} et al.` : a.join(', '))
 
@@ -181,18 +184,18 @@ export const DISPLAY: Record<CollectionName, Display> = {
       return join(d(e).period, labelOf(d(e).area), avg !== undefined && `${avg}%`)
     },
   },
-  habits: { facets: ['frequency'], summary: (e) => labelOf(d(e).frequency) },
+  habits: { facets: ['frequency'], summary: (e) => join(labelOf(d(e).frequency)) },
   books: { facets: ['status'], summary: (e) => join(d(e).author, d(e).genre, labelOf(d(e).status)) },
   media: { facets: ['kind', 'status'], summary: (e) => join(labelOf(d(e).kind), labelOf(d(e).status)) },
   travel: {
     facets: [],
-    summary: (e) => join(`${d(e).place}, ${d(e).country}`, `${d(e).startDate} → ${d(e).endDate}`),
+    summary: (e) => join(`${d(e).place}, ${d(e).country}`, `${d(e).startDate} đến ${d(e).endDate}`),
   },
   bookmarks: { facets: [], summary: (e) => join(d(e).category, d(e).description) },
-  quotes: { facets: [], summary: (e) => join(d(e).author && `— ${d(e).author}`, d(e).source) },
+  quotes: { facets: [], summary: (e) => join(d(e).author, d(e).source) },
   journal: { facets: ['kind'], summary: (e) => join(labelOf(d(e).kind), d(e).mood) },
   reviews: { facets: ['kind'], summary: (e) => join(d(e).period, labelOf(d(e).kind)) },
-  people: { facets: [], summary: (e) => d(e).relationship },
+  people: { facets: [], summary: (e) => join(d(e).relationship) },
   timeline: { facets: ['category'], summary: (e) => join(labelOf(d(e).category), d(e).description) },
   achievements: { facets: [], summary: (e) => join(d(e).issuer) },
 }

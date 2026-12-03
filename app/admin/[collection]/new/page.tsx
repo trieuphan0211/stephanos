@@ -21,7 +21,7 @@ export default async function NewEntry({ params }: PageProps<'/admin/[collection
   })
   return (
     <>
-      <h1>Tạo mới: {COLLECTIONS[collection].label}</h1>
+      <h1 className="mb-lg">Tạo mới trong {COLLECTIONS[collection].label}</h1>
       <EntryForm
         {...formProps(collection, {
           tags: common.success ? common.data.tags : [],

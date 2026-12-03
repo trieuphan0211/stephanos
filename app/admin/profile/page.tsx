@@ -12,8 +12,8 @@ export default async function AdminProfile() {
   const profile = await getProfile()
   return (
     <>
-      <h1>Hồ sơ</h1>
-      <p>
+      <h1 className="mb-md">Hồ sơ</h1>
+      <p className="mb-lg">
         Sửa dạng YAML. Trường hợp lệ: xem <code>lib/schemas/profile.ts</code>. Không lưu số điện thoại, địa chỉ,
         giấy tờ tùy thân hay tài khoản ngân hàng.
       </p>

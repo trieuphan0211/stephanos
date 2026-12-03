@@ -24,3 +24,6 @@ npm-debug.log*
 # dự án dùng npm: chặn lockfile của trình quản lý khác
 yarn.lock
 pnpm-lock.yaml
+
+# hallmark: ảnh chụp render (sinh lại được)
+.hallmark/shots/

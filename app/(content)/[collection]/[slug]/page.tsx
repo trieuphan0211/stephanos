@@ -1,10 +1,10 @@
-import type { Metadata, Route } from 'next'
-import Link from 'next/link'
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { EntryMeta } from '@/components/EntryMeta'
+import { EntryExtras, EntryFacts, entryDescription } from '@/components/EntryMeta'
 import { Markdown } from '@/components/Markdown'
+import { PageHead } from '@/components/PageHead'
 import { TagList } from '@/components/TagList'
-import { DISPLAY, REFERENCES } from '@/lib/display'
+import { DISPLAY, REFERENCES, summaryText } from '@/lib/display'
 import { publicSlugs, renderPublicMarkdown } from '@/lib/public'
 import { COLLECTION_NAMES, COLLECTIONS, isCollectionName, type CollectionName } from '@/lib/schemas/collections'
 import { getVisibleEntry, isCollectionPublic } from '@/lib/visibility'
@@ -29,7 +29,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<'/[collection]/[slug]'>): Promise<Metadata> {
   const e = await load(params)
   if (!e) return { title: 'Không tìm thấy' }
-  const description = DISPLAY[e.collection].summary(e) || `${COLLECTIONS[e.collection].label} trong sổ tay Stephanos.`
+  const description = summaryText(DISPLAY[e.collection].summary(e)) || `${COLLECTIONS[e.collection].label} trong sổ tay Stephanos.`
   return {
     title: e.title,
     description,
@@ -42,24 +42,31 @@ export default async function EntryPage({ params }: PageProps<'/[collection]/[sl
   const e = await load(params)
   if (!e) notFound()
 
+  const data = e.data as Record<string, unknown>
   const targets = [...new Set(Object.values(REFERENCES[e.collection] ?? {}))] as CollectionName[]
   const publicRefs = Object.fromEntries(await Promise.all(targets.map(async (t) => [t, await publicSlugs(t)] as const)))
   const html = await renderPublicMarkdown(e.body)
 
   return (
-    <article>
-      <p>
-        <Link href={`/${e.collection}` as Route}>← {COLLECTIONS[e.collection].label}</Link>
-      </p>
-      <h1>{e.title}</h1>
-      {e.date && (
-        <p className="muted">
-          <time dateTime={e.date}>{e.date}</time>
-        </p>
-      )}
-      <EntryMeta collection={e.collection} data={e.data as Record<string, unknown>} publicRefs={publicRefs} />
-      <Markdown html={html} />
-      <TagList tags={e.tags} />
-    </article>
+    <div className="container-page pt-2xl pb-(--section-gap-s)">
+      <article>
+        <PageHead
+          crumbs={[{ label: 'Stephanos', href: '/' }, { label: COLLECTIONS[e.collection].label, href: `/${e.collection}` }]}
+          title={e.title}
+          aside={e.date && <time dateTime={e.date}>{e.date}</time>}
+          standfirst={entryDescription(data)}
+        />
+        <div className="grid grid-cols-1 items-start gap-2xl lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:gap-x-(--gap-columns)">
+          <div className="grid min-w-0 grid-cols-1 gap-2xl">
+            <Markdown html={html} />
+            <EntryExtras data={data} />
+          </div>
+          <aside className="grid min-w-0 grid-cols-1 gap-xl lg:sticky lg:top-lg" aria-label="Thông tin">
+            <EntryFacts collection={e.collection} data={data} publicRefs={publicRefs} />
+            <TagList tags={e.tags} />
+          </aside>
+        </div>
+      </article>
+    </div>
   )
 }

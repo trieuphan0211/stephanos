@@ -5,7 +5,7 @@ import { deleteEntryAction } from '@/app/admin/actions'
 import { EntryForm } from '@/components/admin/EntryForm'
 import { formProps } from '@/lib/admin/form-props'
 import { requireOwner } from '@/lib/auth/server'
-import { isCollectionName } from '@/lib/schemas/collections'
+import { COLLECTIONS, isCollectionName } from '@/lib/schemas/collections'
 import { getEntryById, isEntryPublic } from '@/lib/visibility'
 
 export const metadata: Metadata = { title: 'Sửa' }
@@ -22,17 +22,22 @@ export default async function EditEntry({ params, searchParams }: PageProps<'/ad
 
   return (
     <>
-      <p>
-        <Link href={`/admin/${collection}` as Route}>← Danh sách</Link>
+      <ul className="mb-sm flex flex-wrap gap-x-lg gap-y-xs text-sm">
+        <li>
+          <Link href={`/admin/${collection}` as Route}>Danh sách {COLLECTIONS[collection].label}</Link>
+        </li>
         {isEntryPublic(entry) && (
-          <>
-            {' · '}
+          <li>
             <Link href={`/${collection}/${entry.slug}` as Route}>Xem trang công khai</Link>
-          </>
+          </li>
         )}
-      </p>
-      <h1>{entry.title}</h1>
-      {saved && <p role="status">✓ Đã lưu.</p>}
+      </ul>
+      <h1 className="mb-lg">{entry.title}</h1>
+      {saved && (
+        <p role="status" className="admin-status mb-lg">
+          Đã lưu.
+        </p>
+      )}
       <EntryForm
         {...formProps(collection, {
           id: entry.id,
@@ -45,13 +50,17 @@ export default async function EditEntry({ params, searchParams }: PageProps<'/ad
           body: entry.body,
         })}
       />
-      <form action={deleteEntryAction} style={{ marginTop: 'var(--space-5)' }}>
+      <form action={deleteEntryAction} className="mt-2xl max-w-[52rem] border-t border-rule-2 pt-lg">
         <input type="hidden" name="collection" value={collection} />
         <input type="hidden" name="id" value={entry.id} />
         <details>
-          <summary>Xóa mục này</summary>
-          <p>Xóa cả file .md trong storage. Không hoàn tác được.</p>
-          <button type="submit">Xóa vĩnh viễn</button>
+          <summary className="cursor-pointer text-ink">Xóa mục này</summary>
+          <div className="mt-md grid justify-items-start gap-sm">
+            <p>Xóa cả file .md trong storage. Không hoàn tác được.</p>
+            <button type="submit" className="danger">
+              Xóa vĩnh viễn
+            </button>
+          </div>
         </details>
       </form>
     </>
