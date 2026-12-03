@@ -33,6 +33,7 @@ export function EntryFacts({
   data,
   publicRefs,
   base = '',
+  skip = [],
 }: {
   collection: CollectionName
   data: Record<string, unknown>
@@ -40,13 +41,15 @@ export function EntryFacts({
   publicRefs: Partial<Record<CollectionName, string[]>>
   /** Tiền tố đường dẫn: '' trang public, '/me' sổ tay riêng. */
   base?: string
+  /** Trường đã hiện ở chỗ khác của trang (vd đầu trang paper): không lặp lại. */
+  skip?: string[]
 }) {
   const refs = REFERENCES[collection] ?? {}
   const rows: { key: string; label: string; value: React.ReactNode }[] = []
 
   for (const [key, raw] of Object.entries(data)) {
     // Ngày đã hiện cạnh tiêu đề (dateKey) thì không lặp lại trong bảng.
-    if (raw === undefined || raw === null || raw === '' || SEPARATE.has(key) || key === DISPLAY[collection].dateKey) continue
+    if (raw === undefined || raw === null || raw === '' || SEPARATE.has(key) || key === DISPLAY[collection].dateKey || skip.includes(key)) continue
     if (Array.isArray(raw) && raw.length === 0) continue
     let value: React.ReactNode
 
@@ -100,7 +103,7 @@ export function EntryFacts({
   }
 
   const records = (['hyperparams', 'metrics'] as const).filter(
-    (k) => data[k] && typeof data[k] === 'object' && Object.keys(data[k] as object).length > 0,
+    (k) => !skip.includes(k) && data[k] && typeof data[k] === 'object' && Object.keys(data[k] as object).length > 0,
   )
   if (rows.length === 0 && records.length === 0) return null
   return (
@@ -136,10 +139,11 @@ export function EntryFacts({
 export const entryDescription = (data: Record<string, unknown>) =>
   typeof data.description === 'string' && data.description ? data.description : undefined
 
-export function EntryExtras({ data }: { data: Record<string, unknown> }) {
-  const keyResults = Array.isArray(data.keyResults) ? (data.keyResults as { text: string; progress: number }[]) : []
+/** Phần phụ dưới thân bài: kết quả then chốt, trích dẫn, BibTeX. `skip`: phần đã hiện ở đầu trang. */
+export function EntryExtras({ data, skip = [] }: { data: Record<string, unknown>; skip?: string[] }) {
+  const keyResults = !skip.includes('keyResults') && Array.isArray(data.keyResults) ? (data.keyResults as { text: string; progress: number }[]) : []
   const quotes = Array.isArray(data.quotes) ? (data.quotes as string[]) : []
-  const bibtex = typeof data.bibtex === 'string' && data.bibtex ? data.bibtex : undefined
+  const bibtex = !skip.includes('bibtex') && typeof data.bibtex === 'string' && data.bibtex ? data.bibtex : undefined
   if (keyResults.length === 0 && quotes.length === 0 && !bibtex) return null
   return (
     <div className="grid min-w-0 max-w-prose grid-cols-1 gap-12">

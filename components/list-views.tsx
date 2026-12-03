@@ -135,13 +135,14 @@ export function TableView({ items }: ViewProps) {
 export function IndexView({ items }: ViewProps) {
   return (
     <Grouped items={items}>
-      {(list, H) => (
-        <ul className="columns-1 gap-10 sm:columns-2 lg:columns-3">
+      {(list) => (
+        <ul className="grid gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((i) => (
-            <li key={i.id} id={i.slug} className={cn('relative break-inside-avoid rounded-md py-2', anchor)}>
-              <H className="text-base font-semibold tracking-normal">
-                <StretchedLink href={i.href}>{i.title}</StretchedLink>
-              </H>
+            <li key={i.id} id={i.slug} className={cn('relative grid content-start gap-0.5 rounded-md', anchor)}>
+              {/* Mục chỉ mục là link, không phải tiêu đề: tiêu đề của khối là tên lĩnh vực. */}
+              <StretchedLink href={i.href} className="font-semibold">
+                {i.title}
+              </StretchedLink>
               {i.meta?.aliases && <p className="text-sm text-muted-foreground">{i.meta.aliases}</p>}
               <Flags flags={i.flags} />
             </li>
@@ -297,7 +298,7 @@ export function LinksView({ items }: ViewProps) {
       {(list, H) => (
         <ul className="grid border-t border-border">
           {list.map((i) => (
-            <li key={i.id} id={i.slug} className={cn('grid gap-1 border-b border-border py-4', anchor)}>
+            <li key={i.id} id={i.slug} className={cn('grid gap-1.5 border-b border-border py-6', anchor)}>
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <H className="text-base font-semibold tracking-normal">
                   <a href={i.url} rel="noopener noreferrer" target="_blank" className="inline-flex items-center gap-1.5 py-1 text-foreground">
@@ -314,7 +315,12 @@ export function LinksView({ items }: ViewProps) {
                   </Link>
                 )}
               </div>
-              {i.summary[0] && <p className="max-w-prose text-sm text-foreground-2">{i.summary[0]}</p>}
+              {/* Một dòng mô tả, đủ để nhớ vì sao lưu link; câu đầy đủ trong thuộc tính title. */}
+              {i.summary[0] && (
+                <p className="line-clamp-1 max-w-prose text-sm text-foreground-2" title={i.summary[0]}>
+                  {i.summary[0]}
+                </p>
+              )}
             </li>
           ))}
         </ul>
