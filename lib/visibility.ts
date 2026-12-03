@@ -131,3 +131,24 @@ export function isEntryPublic(e: Pick<EntrySummary, 'collection' | 'private' | '
   return isCollectionPublic(e.collection) && !e.private && !e.draft
 }
 
+
+/** (Owner) Một entry theo id, dùng cho trang sửa trong /admin. */
+export async function getEntryById(id: string, _owner: OwnerSession): Promise<Entry | null> {
+  const [row] = await db
+    .select({ ...summaryColumns, body: entries.body })
+    .from(entries)
+    .where(eq(entries.id, id))
+    .limit(1)
+  if (!row || !(row.collection in COLLECTIONS)) return null
+  const s = toSummary(row.collection as CollectionName, row)
+  return s && { ...s, body: row.body }
+}
+
+/** (Owner) Số entry theo collection, cho trang tổng quan admin. */
+export async function countByCollection(_owner: OwnerSession): Promise<Record<string, number>> {
+  const rows = await db
+    .select({ c: entries.collection, n: sql<number>`count(*)::int` })
+    .from(entries)
+    .groupBy(entries.collection)
+  return Object.fromEntries(rows.map((r) => [r.c, r.n]))
+}

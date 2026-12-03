@@ -1,22 +1,17 @@
 import 'server-only'
 import { localBodyStore, localFileStore } from './local'
+import { supabaseBodyStore, supabaseFileStore } from './supabase'
 import type { BodyStore, FileStore } from './types'
 
 export * from './types'
 
-/** STORAGE_DRIVER=local (mặc định) | supabase. Bản supabase thêm ở GĐ3. */
-function driver(): 'local' | 'supabase' {
+/** STORAGE_DRIVER=local (mặc định khi dev) | supabase (bắt buộc trên Vercel). */
+export function storageDriver(): 'local' | 'supabase' {
   const d = process.env.STORAGE_DRIVER ?? 'local'
   if (d !== 'local' && d !== 'supabase') throw new Error(`STORAGE_DRIVER không hợp lệ: ${d}`)
+  if (d === 'local' && process.env.VERCEL) throw new Error('Trên Vercel phải dùng STORAGE_DRIVER=supabase')
   return d
 }
 
-export function bodyStore(): BodyStore {
-  if (driver() === 'supabase') throw new Error('Supabase storage sẽ có ở GĐ3')
-  return localBodyStore
-}
-
-export function fileStore(): FileStore {
-  if (driver() === 'supabase') throw new Error('Supabase storage sẽ có ở GĐ3')
-  return localFileStore
-}
+export const bodyStore = (): BodyStore => (storageDriver() === 'supabase' ? supabaseBodyStore : localBodyStore)
+export const fileStore = (): FileStore => (storageDriver() === 'supabase' ? supabaseFileStore : localFileStore)
