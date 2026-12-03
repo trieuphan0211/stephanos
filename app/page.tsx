@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { Route } from 'next'
-import { BookOpenIcon, BriefcaseIcon, LeafIcon, UserIcon } from 'lucide-react'
+import { BriefcaseIcon, LeafIcon, UserIcon } from 'lucide-react'
 import { KnowledgeGraph } from '@/components/KnowledgeGraph'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -48,10 +48,6 @@ export default async function HomePage() {
         <div aria-hidden="true" className="dot-grid absolute inset-0 -z-10" />
         <div className="container-page grid min-h-[calc(100dvh-4rem)] grid-cols-1 content-center items-center gap-12 py-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:py-20">
           <div className="grid justify-items-start gap-6">
-            <Badge variant="outline" className="h-7 gap-1.5 rounded-full px-3 text-xs text-muted-foreground">
-              <BookOpenIcon aria-hidden="true" />
-              Sổ tay học thuật và đời sống
-            </Badge>
             <h1 className="max-w-[14ch] text-display leading-[1.02]">Sổ tay nghiên cứu AI của Triệu</h1>
             <p className="max-w-[40ch] text-lead text-muted-foreground">
               Papers, thí nghiệm, khái niệm và cuộc sống, ghi lại từng ngày trên đường tới thạc sĩ AI.

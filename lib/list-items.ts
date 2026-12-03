@@ -1,5 +1,5 @@
 import type { FacetDef, ListItem } from '@/components/EntryList'
-import { DISPLAY, fieldLabel, labelOf } from '@/lib/display'
+import { dateLabel, DISPLAY, fieldLabel, labelOf } from '@/lib/display'
 import type { EntrySummary } from '@/lib/entries/types'
 import type { CollectionName } from '@/lib/schemas/collections'
 
@@ -11,7 +11,7 @@ export function toListItem(e: EntrySummary, href = `/${e.collection}/${e.slug}`)
     id: e.id,
     href,
     title: e.title,
-    date: e.date,
+    date: dateLabel(e.collection, e.date, e.data),
     year: e.date?.slice(0, 4) ?? null,
     tags: e.tags,
     facets: Object.fromEntries(display.facets.map((f) => [f, String(data[f] ?? '')])),

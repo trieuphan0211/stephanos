@@ -131,6 +131,21 @@ export const VALUE_LABEL: Record<string, string> = {
   learning: 'Đang học',
 }
 
+/**
+ * Ngày để HIỂN THỊ. Papers chỉ có năm, goals có kỳ ("2026", "2026-Q4"): cột date lưu yyyy-01-01
+ * để gom theo /year, nhưng hiện "2017-01-01" thì sai sự thật, nên hiện năm / kỳ gốc.
+ */
+export function dateLabel(c: CollectionName, date: string | null | undefined, data: unknown): string | null {
+  if (!date) return null
+  const x = (data ?? {}) as Record<string, unknown>
+  if (c === 'papers') return String(x.year ?? date.slice(0, 4))
+  if (c === 'goals') return String(x.period ?? date.slice(0, 4))
+  return date
+}
+
+/** Nhãn ngắn cho link ngoài: bỏ giao thức và "www.". */
+export const linkLabel = (url: string) => url.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '')
+
 export const labelOf = (v: string) => VALUE_LABEL[v] ?? v
 export const fieldLabel = (f: string) => FIELD_LABEL[f] ?? f
 

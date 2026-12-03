@@ -1,6 +1,7 @@
 /* Quy tắc nền, chạy sau preflight của Tailwind. Chỉ dùng token. */
 /* Ngoài @layer: không utility nào được ghi đè (chống cuộn ngang). */
 html, body { overflow-x: clip; }
+html { scrollbar-color: var(--border-strong) var(--background); }
 
 @layer base {
   * { border-color: var(--border); outline-color: color-mix(in oklab, var(--ring) 50%, transparent); }

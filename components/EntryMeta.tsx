@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { Route } from 'next'
-import { fieldLabel, labelOf, REFERENCES } from '@/lib/display'
+import { fieldLabel, labelOf, linkLabel, REFERENCES } from '@/lib/display'
 import { ProgressBar } from '@/components/ProgressBar'
 import type { CollectionName } from '@/lib/schemas/collections'
 
@@ -60,7 +60,17 @@ export function EntryFacts({
     } else if (key === 'roadmapNode') {
       value = <Link href={`/roadmap#${String(raw)}` as Route}>{String(raw)}</Link>
     } else if (LINK_FIELDS.has(key) && typeof raw === 'string' && isLinkable(raw)) {
-      value = <ExternalLink href={raw}>{raw.replace(/^https?:\/\//, '')}</ExternalLink>
+      value = (
+        <ExternalLink href={raw}>
+          {/* <wbr> sau mỗi "/" để xuống dòng ở ranh giới đường dẫn, không cắt giữa tên repo. */}
+          {linkLabel(raw).split('/').map((part, i) => (
+            <span key={i}>
+              {i > 0 && <>/<wbr /></>}
+              {part}
+            </span>
+          ))}
+        </ExternalLink>
+      )
     } else if (ENUM_FIELDS.has(key) && typeof raw === 'string') {
       value = labelOf(raw)
     } else if (key === 'rating' && typeof raw === 'number') {

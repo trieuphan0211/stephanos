@@ -6,7 +6,7 @@
 /* Hallmark · answered F4 · the admin submit is the second filled control, on a separate signed-in screen */
 /* Hallmark · dismissed 77 · the home sections are a three-across card grid of real recent entries and three section cards; interior pages are reading and list pages, not landings */
 /* Hallmark · waive 81 · the recent-entry cards are text cards naming one real entry each, not picture slots · the notebook has no images for these entries */
-/* Hallmark · waive 44c · interior list and entry pages open with a short page head and the list right under it · reading pages, not landings */
+/* Hallmark · waive 44c · trang danh sách và trang đọc (Papers, Hồ sơ) mở bằng tiêu đề ngắn rồi tới ngay danh sách hoặc thân bài · đây là trang để đọc, không phải trang giới thiệu */
 /* Hallmark · waive 79 · the same interior page heads end near y 300 with the content starting below · a reading page leads with its text */
 /* Hallmark · waive 49b · a Quotes entry title is the quotation itself, and the Code link shows the repository path · the title and the link cannot be shortened without changing the record */
 @import 'tailwindcss';

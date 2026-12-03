@@ -20,11 +20,11 @@ export function publicNavGroups(): NavGroup[] {
   }))
 }
 
-/** Đầu trang: dính trên cùng, nền mờ, logo trái; menu, nút sáng/tối và menu mobile bên phải. */
+/** Đầu trang: dính trên cùng, nền đặc, logo trái; menu, nút sáng/tối và menu mobile bên phải. */
 export function SiteHeader() {
   const groups = publicNavGroups()
   return (
-    <header className="sticky top-0 z-(--z-sticky-nav) border-b border-border/70 bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/65">
+    <header className="sticky top-0 z-(--z-sticky-nav) border-b border-border bg-background">
       <div className="container-page flex h-16 items-center justify-between gap-6">
         <Wordmark />
         <div className="flex items-center gap-1">

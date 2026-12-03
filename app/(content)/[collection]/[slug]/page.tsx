@@ -5,7 +5,7 @@ import { Markdown } from '@/components/Markdown'
 import { PageHead } from '@/components/PageHead'
 import { TagList } from '@/components/TagList'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { DISPLAY, REFERENCES, summaryText } from '@/lib/display'
+import { dateLabel, DISPLAY, REFERENCES, summaryText } from '@/lib/display'
 import { publicSlugs, renderPublicMarkdown } from '@/lib/public'
 import { COLLECTION_NAMES, COLLECTIONS, isCollectionName, type CollectionName } from '@/lib/schemas/collections'
 import { getVisibleEntry, isCollectionPublic } from '@/lib/visibility'
@@ -47,6 +47,7 @@ export default async function EntryPage({ params }: PageProps<'/[collection]/[sl
   const targets = [...new Set(Object.values(REFERENCES[e.collection] ?? {}))] as CollectionName[]
   const publicRefs = Object.fromEntries(await Promise.all(targets.map(async (t) => [t, await publicSlugs(t)] as const)))
   const html = await renderPublicMarkdown(e.body)
+  const when = dateLabel(e.collection, e.date, data)
 
   return (
     <div className="container-page pt-10 pb-(--section-gap-s) lg:pt-14">
@@ -54,7 +55,7 @@ export default async function EntryPage({ params }: PageProps<'/[collection]/[sl
         <PageHead
           crumbs={[{ label: 'Stephanos', href: '/' }, { label: COLLECTIONS[e.collection].label, href: `/${e.collection}` }]}
           title={e.title}
-          aside={e.date && <time dateTime={e.date}>{e.date}</time>}
+          aside={when && <time dateTime={when}>{when}</time>}
           standfirst={entryDescription(data)}
         />
         <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:gap-x-12">
