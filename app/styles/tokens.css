@@ -15,7 +15,7 @@
 
   /* Mặc định: tối (Midnight). Bản sáng nằm ở [data-mode="light"] bên dưới. */
   --color-paper: oklch(14% 0.048 264); --color-paper-2: oklch(18.5% 0.052 264); --color-paper-3: oklch(23% 0.055 264);
-  --color-ink: oklch(95% 0.016 250); --color-ink-2: oklch(88% 0.05 245); --color-muted: oklch(73% 0.04 256);
+  --color-ink: oklch(95% 0.016 250); --color-ink-2: oklch(87% 0.028 250); --color-muted: oklch(72% 0.03 256);
   --color-rule: oklch(29% 0.058 264); --color-rule-2: oklch(40% 0.06 262);
   --color-accent: oklch(78% 0.14 160); --color-accent-2: oklch(60% 0.12 160); --color-accent-ink: oklch(16% 0.05 264); --color-focus: oklch(84% 0.14 160);
   --color-error: oklch(72% 0.15 25); --color-success: oklch(78% 0.14 160);

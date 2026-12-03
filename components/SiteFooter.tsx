@@ -3,28 +3,28 @@ import type { Route } from 'next'
 import { Mark } from '@/components/Mark'
 import { publicSections } from '@/lib/sections'
 
-/** Cuối trang: một câu về cái tên và vài liên kết thật, trên mặt nổi một bậc sáng. */
+/** Cuối trang: vòng nguyệt quế, một câu về cái tên và vài liên kết thật. Gọn, không lấn trang ngắn. */
 export function SiteFooter() {
   const about = publicSections().includes('about')
   return (
-    <footer className="bg-paper-2 pt-2xl pb-3xl">
-      <div className="container-page grid grid-cols-1 items-end gap-xl lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:gap-x-(--gap-columns)">
-        <div className="grid justify-items-start gap-md">
-          <Mark size={56} className="text-ink" />
-          <p className="face-display max-w-[24ch] text-2xl leading-[1.15] text-ink">
-            Stephanos, tiếng Hy Lạp là vòng nguyệt quế.
+    <footer className="border-t border-rule bg-paper-2 py-xl">
+      <div className="container-page flex flex-wrap items-center justify-between gap-x-xl gap-y-lg">
+        <div className="flex items-center gap-md">
+          <Mark size={44} className="shrink-0 text-ink" />
+          <p className="grid gap-2xs">
+            <span className="face-display text-lg leading-tight text-ink">Stephanos, tiếng Hy Lạp là vòng nguyệt quế.</span>
+            <span className="text-sm text-muted">Sổ tay của Phan Ngọc Triệu.</span>
           </p>
-          <p className="text-muted">Sổ tay của Phan Ngọc Triệu.</p>
         </div>
-        <ul className="flex flex-wrap gap-lg lg:justify-end">
+        <ul className="flex flex-wrap gap-lg">
           <li>
-            <Link href={'/tags' as Route} className="text-ink focus-visible:outline-offset-4">
+            <Link href={'/tags' as Route} className="text-ink-2 focus-visible:outline-offset-4">
               Tags
             </Link>
           </li>
           {about && (
             <li>
-              <Link href={'/about' as Route} className="text-ink focus-visible:outline-offset-4">
+              <Link href={'/about' as Route} className="text-ink-2 focus-visible:outline-offset-4">
                 Hồ sơ
               </Link>
             </li>

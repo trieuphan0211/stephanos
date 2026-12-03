@@ -1,9 +1,10 @@
 /* Hallmark · shape: Stage hero over the notebook's 3D graph, then index rows · genre: atmospheric · theme: Midnight, accent jade green oklch 78% 0.14 160 by request (dealt 3/3, seed stephanos-modern-academic-research-a878·c5957362·2026-12-03·r0) · job: read · draw: none
  * hero: Stage · nav: edge-aligned, wordmark, shortcuts and a contents disclosure · footer: statement · imagery: the product, a 3D graph of the notebook's public entries and tags · signature: the notebook drawn as a slowly turning 3D graph of its own entries and tags, under a jade laurel wreath mark
- * axes: dark/grotesk-sans/cool · posture: restrained · modes: dark (light derived for phase 8) · fonts: Mona Sans display and UI, Newsreader for reading prose · stack: tailwind v4 · contrast: pass · fold: pass · v2.0.0 */
+ * axes: dark/grotesk-sans/cool · posture: restrained · modes: dark (light derived for phase 8) · fonts: Mona Sans display and UI, Newsreader for reading prose · redesign: full (brand kept: Midnight, jade, laurel) · stack: tailwind v4 · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V5 · weakest: R, the graph moves; it turns slowly, stops off-screen, under reduced motion and on a visible pause control */
 /* Hallmark · waive 37 · Newsreader joins Mona Sans only inside .prose and the standfirst · the owner asked for an academic read; long notes and papers read better in a serif */
 /* Hallmark · answered F4 · the second filled recipe styles the admin app screen's submit, a separate signed-in page; each public page keeps one turquoise button */
+/* Hallmark · dismissed 77 · interior pages are reading and list pages, not landings; the home page holds its hero, recent entries and three sections now, and phase 7 adds the work and life blocks with real entries */
 /* Hallmark · waive 44c · interior list and entry pages open with a short page head (title bar) and the list or article right under it · reading pages, not landings; the hero rule applies to the home page */
 /* Hallmark · waive 79 · the same interior page heads end near y 300 with the content starting below · a reading page leads with its text, not a centred visual */
 /* Hallmark · waive 49b · a Quotes entry title is the quotation itself, and the Code link shows the repository path · the title and the link cannot be shortened without changing the record */

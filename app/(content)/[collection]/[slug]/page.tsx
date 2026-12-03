@@ -61,7 +61,7 @@ export default async function EntryPage({ params }: PageProps<'/[collection]/[sl
             <Markdown html={html} />
             <EntryExtras data={data} />
           </div>
-          <aside className="grid min-w-0 grid-cols-1 gap-xl lg:sticky lg:top-lg" aria-label="Thông tin">
+          <aside className="grid min-w-0 grid-cols-1 gap-lg bg-paper-2 p-lg lg:sticky lg:top-[calc(64px+var(--spacing-lg))]" aria-label="Thông tin">
             <EntryFacts collection={e.collection} data={data} publicRefs={publicRefs} />
             <TagList tags={e.tags} />
           </aside>

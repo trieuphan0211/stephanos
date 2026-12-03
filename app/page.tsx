@@ -51,16 +51,16 @@ export default async function HomePage() {
         <section aria-labelledby="recent" className="border-t border-rule py-(--section-gap-s)">
           <div className="container-page grid grid-cols-1 gap-x-(--gap-columns) gap-y-xl lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
             <h2 id="recent">Mới cập nhật</h2>
-            <ol className="min-w-0 border-t border-rule-2">
+            <ol className="-mx-md min-w-0 border-t border-rule-2">
               {recent.map((e) => (
                 <li
                   key={`${e.collection}/${e.slug}`}
-                  className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-lg gap-y-2xs border-b border-rule py-md sm:grid-cols-[8rem_minmax(0,1fr)_auto]"
+                  className="relative grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-lg gap-y-2xs border-b border-rule px-md py-md transition-colors duration-(--dur-short) ease-out has-[a:hover]:bg-paper-2 has-[a:focus-visible]:bg-paper-2 sm:grid-cols-[8rem_minmax(0,1fr)_auto]"
                 >
                   <span className="text-sm text-muted">{COLLECTIONS[e.collection].label}</span>
                   <Link
                     href={`/${e.collection}/${e.slug}` as Route}
-                    className="no-underline-link col-span-full row-start-2 text-title leading-[1.2] font-medium text-ink sm:col-span-1 sm:col-start-2 sm:row-start-1"
+                    className="col-span-full row-start-2 text-title leading-[1.2] font-medium text-ink no-underline after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus focus-visible:after:outline-solid sm:col-span-1 sm:col-start-2 sm:row-start-1"
                   >
                     {e.title}
                   </Link>

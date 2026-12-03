@@ -34,12 +34,14 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="vi" className={`${mona.variable} ${newsreader.variable} overflow-x-clip`}>
-      <body className="overflow-x-clip">
+      <body className="flex min-h-dvh flex-col overflow-x-clip">
         <a href="#main" className="skip">
           Bỏ qua menu
         </a>
         <SiteHeader />
-        <main id="main">{children}</main>
+        <main id="main" className="flex-1">
+          {children}
+        </main>
         <SiteFooter />
       </body>
     </html>

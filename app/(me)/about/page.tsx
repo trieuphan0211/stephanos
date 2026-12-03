@@ -15,9 +15,9 @@ function Row({ id, title, children }: { id: string; title: string; children: Rea
   return (
     <section
       aria-labelledby={id}
-      className="grid grid-cols-1 gap-x-(--gap-columns) gap-y-md border-t border-rule-2 py-xl lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]"
+      className="grid grid-cols-1 gap-x-(--gap-columns) gap-y-md border-t border-rule py-lg lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]"
     >
-      <h2 id={id} className="text-2xl">
+      <h2 id={id} className="text-xl">
         {title}
       </h2>
       <div className="min-w-0">{children}</div>

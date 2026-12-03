@@ -1,5 +1,35 @@
 [
  {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "site",
+  "shape": "Stage",
+  "theme": "midnight",
+  "axes": "dark/grotesk-sans/cool",
+  "hero": "Stage",
+  "nav": "edge-aligned sticky",
+  "footer": "compact statement",
+  "imagery": "product: 3D graph",
+  "photos": [],
+  "entry": "app/page.tsx",
+  "fingerprint": "stage-graph/recent-rows/section-rows/compact-statement",
+  "sections": [
+   "page heads with intro and count figure",
+   "row lists with full-row hover",
+   "tags as a three-column table",
+   "entry facts on a raised well"
+  ],
+  "signature": "jade laurel mark and the turning 3D graph",
+  "waived": [
+   "37",
+   "44c",
+   "79",
+   "49b"
+  ],
+  "prompt": "Stephanos modern academic AI notebook, jade accent on midnight blue",
+  "date": "2026-12-03"
+ },
+ {
   "shape": "Stage",
   "theme": "midnight",
   "axes": "dark/grotesk-sans/cool",

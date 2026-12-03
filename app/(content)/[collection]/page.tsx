@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { EntryList } from '@/components/EntryList'
 import { PageHead } from '@/components/PageHead'
+import { COLLECTION_INTRO } from '@/lib/collection-intro'
 import { facetDefs, toListItem } from '@/lib/list-items'
 import { COLLECTION_NAMES, COLLECTIONS, isCollectionName, type CollectionName } from '@/lib/schemas/collections'
 import { SECTION_LABEL } from '@/lib/sections'
@@ -39,11 +40,13 @@ export default async function CollectionPage({ params }: PageProps<'/[collection
       <PageHead
         crumbs={[{ label: 'Stephanos', href: '/' }, { label: SECTION_LABEL[COLLECTIONS[c].section] }]}
         title={COLLECTIONS[c].label}
+        standfirst={COLLECTION_INTRO[c]}
+        count={items.length > 0 ? { value: items.length, unit: 'mục' } : undefined}
       />
       {items.length === 0 ? (
         <p className="standfirst">Chưa có mục nào ở đây.</p>
       ) : (
-        <EntryList items={items} facets={facetDefs(c, items)} />
+        <EntryList items={items} facets={facetDefs(c, items)} countInHead />
       )}
     </div>
   )

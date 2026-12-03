@@ -5,8 +5,9 @@ import type { Route } from 'next'
 import { useId, useMemo, useState } from 'react'
 import { Badge } from '@/components/Badge'
 
-// Danh sách dạng "mục lục tạp chí": mỗi mục một hàng kẻ mảnh, tiêu đề hẹp bên trái,
-// tóm tắt serif ở giữa, ngày ở mép phải. Dữ liệu render sẵn ở server; lọc chỉ ẩn/hiện.
+// Danh sách dạng mục lục: mỗi mục một hàng kẻ mảnh, tiêu đề bên trái, tóm tắt ở giữa, ngày ở mép phải.
+// Cả hàng bấm được (link kéo giãn phủ hàng) và sáng lên một bậc khi trỏ chuột.
+// Dữ liệu render sẵn ở server; lọc chỉ ẩn/hiện.
 
 export type ListFlag = 'private' | 'draft' | 'off'
 
@@ -32,7 +33,18 @@ const FLAG_LABEL: Record<ListFlag, { text: string; tone: 'private' | 'draft' | '
   off: { text: 'khu vực đang tắt', tone: 'neutral' },
 }
 
-export function EntryList({ items, facets, headingLevel = 2 }: { items: ListItem[]; facets: FacetDef[]; headingLevel?: 2 | 3 }) {
+export function EntryList({
+  items,
+  facets,
+  headingLevel = 2,
+  countInHead = false,
+}: {
+  items: ListItem[]
+  facets: FacetDef[]
+  headingLevel?: 2 | 3
+  /** Đầu trang đã hiện tổng số mục: bộ lọc chỉ báo số khi đang lọc. */
+  countInHead?: boolean
+}) {
   const uid = useId()
   const [q, setQ] = useState('')
   const [sel, setSel] = useState<Record<string, string>>({})
@@ -59,16 +71,16 @@ export function EntryList({ items, facets, headingLevel = 2 }: { items: ListItem
   return (
     <div className="grid gap-xl">
       {items.length > 1 && (
-        <form role="search" className="flex flex-wrap items-end gap-x-lg gap-y-md bg-paper-2 p-lg" onSubmit={(e) => e.preventDefault()}>
+        <form role="search" className="flex flex-wrap items-end gap-x-md gap-y-md bg-paper-2 p-md" onSubmit={(e) => e.preventDefault()}>
           <div className="grid min-w-0 flex-[1_1_16rem] gap-2xs">
             <label className="text-sm text-ink-2" htmlFor={`${uid}-q`}>Tìm trong danh sách</label>
-            <input className="face-label min-h-12 w-full border border-muted bg-paper px-sm text-md text-ink hover:border-ink-2 focus-visible:-outline-offset-1 disabled:cursor-not-allowed disabled:opacity-55" id={`${uid}-q`} name="q" type="search" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} />
+            <input placeholder="Lọc theo tiêu đề hoặc tóm tắt" className="min-h-12 w-full border border-muted bg-paper px-sm text-md text-ink placeholder:text-muted hover:border-ink-2 focus-visible:-outline-offset-1 disabled:cursor-not-allowed disabled:opacity-55" id={`${uid}-q`} name="q" type="search" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
           {allFacets.map((f) => (
             <div key={f.name} className="grid min-w-0 gap-2xs">
               <label className="text-sm text-ink-2" htmlFor={`${uid}-${f.name}`}>{f.label}</label>
               <select
-                className="face-label min-h-12 w-full border border-muted bg-paper px-sm text-md text-ink hover:border-ink-2 focus-visible:-outline-offset-1 disabled:cursor-not-allowed disabled:opacity-55"
+                className="min-h-12 w-full border border-muted bg-paper px-sm text-md text-ink hover:border-ink-2 focus-visible:-outline-offset-1 disabled:cursor-not-allowed disabled:opacity-55"
                 id={`${uid}-${f.name}`}
                 name={f.name}
                 value={sel[f.name] ?? ''}
@@ -83,8 +95,8 @@ export function EntryList({ items, facets, headingLevel = 2 }: { items: ListItem
               </select>
             </div>
           ))}
-          <p className="face-label tabular basis-full self-center text-sm whitespace-nowrap text-muted lg:ml-auto lg:basis-auto" aria-live="polite">
-            {filtered ? `${shown.length} trên ${items.length} mục` : `${items.length} mục`}
+          <p className="tabular flex min-h-12 basis-full items-center text-sm whitespace-nowrap text-muted empty:sr-only sm:ml-auto sm:basis-auto" aria-live="polite">
+            {filtered ? `${shown.length} trên ${items.length} mục` : countInHead ? '' : `${items.length} mục`}
           </p>
         </form>
       )}
@@ -104,11 +116,15 @@ export function EntryList({ items, facets, headingLevel = 2 }: { items: ListItem
           </button>
         </p>
       ) : (
-        <ul className="border-t border-rule-2">
+        <ul className="-mx-md border-t border-rule-2">
           {shown.map((i) => (
-            <li key={i.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-(--gap-columns) gap-y-xs border-b border-rule py-lg lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_minmax(0,1fr)]">
+            <li
+              key={i.id}
+              className="relative grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-(--gap-columns) gap-y-xs border-b border-rule px-md py-lg transition-colors duration-(--dur-short) ease-out has-[a:hover]:bg-paper-2 has-[a:focus-visible]:bg-paper-2 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_minmax(0,1fr)]"
+            >
               <Heading className="face-item col-start-1 max-w-none text-title">
-                <Link href={i.href as Route} className="no-underline-link text-ink">
+                {/* after: phủ cả hàng để bấm ở đâu cũng mở bài; badge và tóm tắt nằm dưới lớp này. */}
+                <Link href={i.href as Route} className="text-ink no-underline after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus focus-visible:after:outline-solid">
                   {i.title}
                 </Link>
               </Heading>
@@ -123,9 +139,9 @@ export function EntryList({ items, facets, headingLevel = 2 }: { items: ListItem
                   </span>
                 )}
                 {i.summary.length > 0 && (
-                  <ul className="flex flex-wrap text-ink-2">
+                  <ul className="flex flex-wrap gap-x-lg gap-y-2xs text-muted">
                     {i.summary.map((s, n) => (
-                      <li key={n} className="[&+&]:ml-sm [&+&]:border-l [&+&]:border-rule-2 [&+&]:pl-sm">
+                      <li key={n} className="first:text-ink-2">
                         {s}
                       </li>
                     ))}
