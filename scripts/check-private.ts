@@ -18,6 +18,7 @@ const { entries, files } = await import('../db/schema')
 const { eq } = await import('drizzle-orm')
 const { COLLECTION_NAMES } = await import('../lib/schemas/collections')
 const { isCollectionPublic, isEntryPublic } = await import('../lib/visibility-core')
+const { hasDetail } = await import('../lib/entry-href')
 const { publicSections } = await import('../lib/sections')
 
 const PORT = Number(process.env.CHECK_PORT ?? 3199)
@@ -77,7 +78,7 @@ const publicPages = [
   '/login',
   '/tags',
   ...COLLECTION_NAMES.filter(isCollectionPublic).map((c) => `/${c}`),
-  ...visible.map((r) => `/${r.collection}/${r.slug}`),
+  ...visible.filter((r) => hasDetail(r.collection)).map((r) => `/${r.collection}/${r.slug}`),
   ...[...publicTags].map((t) => `/tags/${encodeURIComponent(t)}`),
 ]
 const mustBe404 = [
@@ -161,6 +162,15 @@ for (const path of publicPages) {
   }
 }
 
+// Collection không có trang chi tiết: URL cũ của mục công khai chuyển (308) về neo trong danh sách.
+const noDetail = visible.filter((r) => !hasDetail(r.collection))
+for (const r of noDetail) {
+  const res = await fetch(`${BASE}/${r.collection}/${r.slug}`, { redirect: 'manual' })
+  const loc = res.headers.get('location') ?? ''
+  if (res.status !== 308 || !loc.endsWith(`/${r.collection}#${r.slug}`))
+    problems.push(`/${r.collection}/${r.slug}: mong đợi 308 về #${r.slug}, nhận ${res.status} ${loc}`)
+}
+
 // Sổ tay riêng (/me): khách (không cookie) phải bị chuyển sang /login, không nhận nội dung nào.
 const meUrls = ['/me', '/me/journal', '/me/masters', ...hidden.slice(0, 10).map((r) => `/me/${r.collection}/${r.slug}`)]
 for (const path of meUrls) {
@@ -179,7 +189,8 @@ for (const path of ['/sitemap.xml', '/rss.xml', '/robots.txt']) {
   const body = await res.text()
   for (const [needle, label] of forbidden) if (body.includes(needle)) problems.push(`${path} chứa "${needle}" của ${label}`)
   if (path === '/sitemap.xml') {
-    for (const r of visible) if (!body.includes(`/${r.collection}/${r.slug}<`)) problems.push(`sitemap thiếu /${r.collection}/${r.slug}`)
+    for (const r of visible.filter((x) => hasDetail(x.collection)))
+      if (!body.includes(`/${r.collection}/${r.slug}<`)) problems.push(`sitemap thiếu /${r.collection}/${r.slug}`)
   }
 }
 
@@ -194,7 +205,7 @@ for (const r of hidden) {
 }
 
 // Ảnh OG của entry công khai phải là PNG.
-for (const r of visible.slice(0, 3)) {
+for (const r of visible.filter((x) => hasDetail(x.collection)).slice(0, 3)) {
   // Next gắn hậu tố băm vào đường dẫn ảnh: đọc đúng URL từ thẻ og:image của trang.
   const html = await (await fetch(`${BASE}/${r.collection}/${r.slug}`)).text()
   const og = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1]

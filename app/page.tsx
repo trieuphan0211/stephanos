@@ -8,11 +8,12 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import type { EntrySummary } from '@/lib/entries/types'
 import { booksNow, currentGoals, goalProgress } from '@/lib/overview'
-import { publicCounts, publicGraph } from '@/lib/public'
+import { publicCounts, publicGraph, publicNav } from '@/lib/public'
 import { getRoadmap, sumProgress } from '@/lib/roadmap'
 import { COLLECTION_NAMES, COLLECTIONS, type CollectionName } from '@/lib/schemas/collections'
-import { navFor, SECTION_LABEL, SECTIONS, type Section } from '@/lib/sections'
+import { SECTION_LABEL, SECTIONS, type Section } from '@/lib/sections'
 import { getVisible, isCollectionPublic } from '@/lib/visibility'
+import { entryHref } from '@/lib/entry-href'
 
 // Trang chủ: hero (tiêu đề + đồ thị 3D của sổ tay), mục mới cập nhật dạng card, ba khu vực.
 // Chỉ dùng truy vấn public (có cache): không có gì private đi qua đây.
@@ -46,7 +47,7 @@ function EntryLinks({ items }: { items: Pick<EntrySummary, 'collection' | 'slug'
     <ul className="grid">
       {items.map((e) => (
         <li key={e.slug}>
-          <Link href={`/${e.collection}/${e.slug}` as Route} className="inline-block py-1 text-foreground">
+          <Link href={entryHref(e.collection, e.slug) as Route} className="inline-block py-1 text-foreground">
             {e.title}
           </Link>
         </li>
@@ -95,7 +96,7 @@ export default async function HomePage() {
     pub('travel') ? getVisible('travel', 'public') : [],
     getRoadmap(),
   ])
-  const nav = navFor('public')
+  const nav = await publicNav()
   const roadmapPublic = nav.work.some((i) => i.href === '/roadmap')
   const lifePublic = nav.life.some((i) => i.href === '/life')
 
@@ -129,7 +130,11 @@ export default async function HomePage() {
     work.push({
       label: 'Roadmap',
       content: (
-        <Link href={'/roadmap' as Route} className="inline-flex py-1 no-underline" aria-label={`Roadmap: ${rp.percent}% hoàn thành, ${rp.done} trên ${rp.total} mục`}>
+        <Link
+          href={'/roadmap' as Route}
+          className="inline-flex py-1 no-underline"
+          aria-label={`Roadmap: ${rp.percent}% hoàn thành, ${rp.done} trên ${rp.total} mục`}
+        >
           <ProgressBar value={rp.percent} label="Tiến độ roadmap" />
         </Link>
       ),
@@ -175,7 +180,7 @@ export default async function HomePage() {
   const recent = graph.slice(0, 6)
   const stats = STATS.filter((s) => isCollectionPublic(s.c) && (counts[s.c] ?? 0) > 0)
   const graphEntries = graph.map((e) => ({
-    href: `/${e.collection}/${e.slug}`,
+    href: entryHref(e.collection, e.slug),
     title: e.title,
     kind: COLLECTIONS[e.collection].label,
     tags: e.tags,
@@ -275,7 +280,7 @@ export default async function HomePage() {
                       <CardTitle className="text-lg leading-snug font-semibold">
                         {/* after: phủ cả card để bấm ở đâu cũng mở bài. */}
                         <Link
-                          href={`/${e.collection}/${e.slug}` as Route}
+                          href={entryHref(e.collection, e.slug) as Route}
                           data-slot="card-link"
                           className="outline-none after:absolute after:inset-0 after:rounded-xl after:content-['']"
                         >

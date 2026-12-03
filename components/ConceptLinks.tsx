@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { Route } from 'next'
 import type { EntryLink } from '@/lib/public'
+import { entryHref } from '@/lib/entry-href'
 import { COLLECTIONS } from '@/lib/schemas/collections'
 
 // Liên kết của một concept (kiểu Zettelkasten):
@@ -12,7 +13,10 @@ function LinkList({ items, showKind, base }: { items: EntryLink[]; showKind: boo
     <ul className="grid border-t border-border">
       {items.map((i) => (
         <li key={`${i.collection}/${i.slug}`} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-border py-3">
-          <Link href={`${base}/${i.collection}/${i.slug}` as Route} className="font-medium text-foreground">
+          <Link
+            href={(base ? `${base}/${i.collection}/${i.slug}` : entryHref(i.collection, i.slug)) as Route}
+            className="font-medium text-foreground"
+          >
             {i.title}
           </Link>
           {showKind && <span className="text-sm text-muted-foreground">{COLLECTIONS[i.collection].label}</span>}

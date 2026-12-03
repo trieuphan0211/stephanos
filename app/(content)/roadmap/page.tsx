@@ -12,6 +12,7 @@ import { getRoadmap, progressOf, sumProgress, type RoadmapNode } from '@/lib/roa
 import { COLLECTIONS } from '@/lib/schemas/collections'
 import { publicSections, SECTION_LABEL } from '@/lib/sections'
 import { cn } from '@/lib/utils'
+import { entryHref } from '@/lib/entry-href'
 
 // Roadmap học AI: cây kỹ năng (sửa trong /admin/roadmap), % hoàn thành theo node lá đã xong.
 // Mỗi node liệt kê entry CÔNG KHAI gắn với nó (learning qua roadmapNode, còn lại qua tag trùng id node).
@@ -41,7 +42,7 @@ function Linked({ items }: { items: LinkedEntry[] }) {
     <ul className="flex flex-wrap gap-x-4 text-sm">
       {items.map((e) => (
         <li key={`${e.collection}/${e.slug}`}>
-          <Link href={`/${e.collection}/${e.slug}` as Route} className="inline-block py-1 text-foreground-2">
+          <Link href={entryHref(e.collection, e.slug) as Route} className="inline-block py-1 text-foreground-2">
             {e.title}
           </Link>
           <span className="text-muted-foreground">

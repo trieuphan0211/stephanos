@@ -4,7 +4,7 @@ import { EntryList } from '@/components/EntryList'
 import { ExperimentCompare } from '@/components/experiments/ExperimentCompare'
 import { PageHead } from '@/components/PageHead'
 import { COLLECTION_INTRO } from '@/lib/collection-intro'
-import { facetDefs, toListItem, viewFor } from '@/lib/list-items'
+import { facetDefs, sortForView, toListItem, viewFor } from '@/lib/list-items'
 import { COLLECTION_NAMES, COLLECTIONS, isCollectionName, type CollectionName } from '@/lib/schemas/collections'
 import { SECTION_LABEL } from '@/lib/sections'
 import { getVisible, isCollectionPublic } from '@/lib/visibility'
@@ -41,7 +41,10 @@ export default async function CollectionPage({ params }: PageProps<'/[collection
   const c = publicCollection((await params).collection)
   if (!c) notFound()
   const visible = await getVisible(c, 'public')
-  const items = visible.map((e) => toListItem(e))
+  const items = sortForView(
+    c,
+    visible.map((e) => toListItem(e)),
+  )
   return (
     <div className="container-page pt-10 pb-(--section-gap-s) lg:pt-14">
       <PageHead

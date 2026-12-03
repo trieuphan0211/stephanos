@@ -7,6 +7,7 @@ import { PageHead } from '@/components/PageHead'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { publicSearch } from '@/lib/search'
+import { entryHref } from '@/lib/entry-href'
 
 // /search?q=...: trang kết quả, chạy được cả khi không có JavaScript (form GET thường).
 // Hộp tìm trên đầu trang dùng /api/search để gợi ý ngay khi gõ.
@@ -51,10 +52,10 @@ async function Results({ searchParams }: { searchParams: PageProps<'/search'>['s
             {hits.map((h) => (
               <li key={`${h.collection}/${h.slug}`} className="grid gap-1 py-4">
                 <span className="text-sm text-muted-foreground">{h.kind}</span>
-                <Link href={`/${h.collection}/${h.slug}` as Route} className="text-lg text-foreground">
+                <Link href={entryHref(h.collection, h.slug) as Route} className="text-lg text-foreground">
                   {h.title}
                 </Link>
-                </li>
+              </li>
             ))}
           </ul>
         )}

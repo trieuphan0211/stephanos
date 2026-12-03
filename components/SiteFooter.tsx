@@ -4,8 +4,8 @@ import { Mark } from '@/components/Mark'
 import { publicNavGroups } from '@/components/SiteHeader'
 
 /** Cuối trang: logo + ý nghĩa cái tên bên trái, các cột liên kết theo khu vực (chỉ mục công khai). */
-export function SiteFooter() {
-  const groups = publicNavGroups()
+export async function SiteFooter() {
+  const groups = await publicNavGroups()
   return (
     <footer className="mt-auto border-t border-border bg-card/40">
       <div className="container-page grid gap-10 py-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">

@@ -8,7 +8,7 @@ import { PageHead } from '@/components/PageHead'
 import { Button } from '@/components/ui/button'
 import { requireOwner } from '@/lib/auth/server'
 import { COLLECTION_INTRO } from '@/lib/collection-intro'
-import { facetDefs, toListItem, viewFor } from '@/lib/list-items'
+import { facetDefs, sortForView, toListItem, viewFor } from '@/lib/list-items'
 import { ME } from '@/lib/me-nav'
 import { COLLECTIONS, isCollectionName } from '@/lib/schemas/collections'
 import { getVisible } from '@/lib/visibility'
@@ -26,13 +26,16 @@ export default async function MeCollection({ params }: PageProps<'/me/[collectio
   if (!isCollectionName(c)) notFound()
   const meta = COLLECTIONS[c]
   const list = await getVisible(c, owner)
-  const items = list.map((e) => {
-    const flags: ListFlag[] = []
-    // Collection luôn riêng tư thì nhãn "riêng tư" trên từng mục là thừa.
-    if (e.private && !meta.alwaysPrivate) flags.push('private')
-    if (e.draft) flags.push('draft')
-    return { ...toListItem(e, `${ME}/${c}/${e.slug}`), flags }
-  })
+  const items = sortForView(
+    c,
+    list.map((e) => {
+      const flags: ListFlag[] = []
+      // Collection luôn riêng tư thì nhãn "riêng tư" trên từng mục là thừa.
+      if (e.private && !meta.alwaysPrivate) flags.push('private')
+      if (e.draft) flags.push('draft')
+      return { ...toListItem(e, `${ME}/${c}/${e.slug}`), flags }
+    }),
+  )
   return (
     <>
       <div className="mb-2 flex justify-end">

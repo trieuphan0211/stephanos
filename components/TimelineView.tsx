@@ -16,7 +16,15 @@ export type TimelineItem = {
   description: string
 }
 
-export function TimelineView({ items, categories, years }: { items: TimelineItem[]; categories: { value: string; label: string }[]; years: number[] }) {
+export function TimelineView({
+  items,
+  categories,
+  years,
+}: {
+  items: TimelineItem[]
+  categories: { value: string; label: string }[]
+  years: number[]
+}) {
   const [cat, setCat] = useState('')
   const shown = cat ? items.filter((i) => i.category === cat) : items
   const byYear = new Map<string, TimelineItem[]>()
@@ -66,14 +74,13 @@ export function TimelineView({ items, categories, years }: { items: TimelineItem
           </h2>
           <ol className="grid gap-8 border-l border-border pl-6">
             {list.map((i) => (
-              <li key={i.slug} className="relative grid max-w-[60ch] gap-1.5">
+              <li key={i.slug} id={i.slug} className="relative grid max-w-[60ch] scroll-mt-24 gap-1.5 rounded-md target:ring-2 target:ring-brand/60">
                 <span aria-hidden="true" className="absolute top-2 -left-[calc(1.5rem+4.5px)] size-2 rounded-full bg-brand ring-4 ring-background" />
                 <span className="text-sm text-muted-foreground tabular-nums">
                   {i.date}, {i.categoryLabel}
                 </span>
-                <Link href={`/timeline/${i.slug}` as Route} className="text-lg font-medium text-foreground">
-                  {i.title}
-                </Link>
+                {/* Mốc không có trang riêng: nội dung đầy đủ nằm ngay đây (URL cũ được chuyển về #slug). */}
+                <h3 className="text-lg font-medium tracking-normal text-foreground">{i.title}</h3>
                 {i.description && <p className="text-foreground-2">{i.description}</p>}
               </li>
             ))}

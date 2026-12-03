@@ -1,5 +1,6 @@
 import { getSessionCookie } from 'better-auth/cookies'
 import { NextResponse, type NextRequest } from 'next/server'
+import { hasDetail } from '@/lib/entry-href'
 import { publicIndex } from '@/lib/public-index'
 import { isCollectionName } from '@/lib/schemas/collections'
 import { publicSections } from '@/lib/sections'
@@ -51,6 +52,12 @@ export async function proxy(request: NextRequest) {
     const ogImage = segs.length === 3 && third!.startsWith('opengraph-image')
     if (!isCollectionPublic(first) || (segs.length > 2 && !ogImage)) return notFound(request)
     if (second !== undefined && !(await publicIndex()).entries.has(`${first}/${second}`)) return notFound(request)
+    // Collection không có trang chi tiết: chuyển về đúng mục trong trang danh sách.
+    if (second !== undefined && !hasDetail(first)) {
+      const url = new URL(`/${first}`, request.url)
+      url.hash = second
+      return NextResponse.redirect(url, 308)
+    }
   } else if (first === 'tags' && second !== undefined) {
     if (segs.length > 2 || !(await publicIndex()).tags.has(second)) return notFound(request)
   } else if (first === 'year') {

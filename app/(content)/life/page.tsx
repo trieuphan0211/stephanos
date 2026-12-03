@@ -12,9 +12,9 @@ import { getOwner } from '@/lib/auth/server'
 import { labelOf } from '@/lib/display'
 import { habitCountsSince, isoDay } from '@/lib/habits'
 import { booksNow, currentGoals, goalProgress } from '@/lib/overview'
-import { publicCounts } from '@/lib/public'
+import { publicCounts, publicNav } from '@/lib/public'
 import { COLLECTION_NAMES } from '@/lib/schemas/collections'
-import { navFor, publicSections, SECTION_LABEL } from '@/lib/sections'
+import { publicSections, SECTION_LABEL } from '@/lib/sections'
 import { getVisible, isCollectionPublic } from '@/lib/visibility'
 
 // Tổng quan phần Cuộc sống: mục tiêu năm, sách, media, chuyến đi gần nhất, một câu muốn nhớ.
@@ -96,7 +96,7 @@ export default async function LifePage() {
   const watching = media.filter((m) => m.data.status === 'in-progress').slice(0, 4)
   const trip = travel[0]
   const quote = quotes[0]
-  const links = navFor('public').life.filter((i) => i.href !== '/life')
+  const links = (await publicNav()).life.filter((i) => i.href !== '/life')
 
   return (
     <div className="container-page pt-10 pb-(--section-gap-s) lg:pt-14">

@@ -4,6 +4,7 @@ import { COLLECTION_NAMES } from '@/lib/schemas/collections'
 import { publicSections } from '@/lib/sections'
 import { SITE_URL } from '@/lib/site'
 import { isCollectionPublic } from '@/lib/visibility'
+import { hasDetail } from '@/lib/entry-href'
 
 // Sitemap: chỉ đường dẫn CÔNG KHAI (cùng quy tắc publicEntryWhere với các trang).
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -21,6 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]
   return [
     ...pages.map((p) => ({ url: `${SITE_URL}${p === '/' ? '' : p}` })),
-    ...entries.map((e) => ({ url: `${SITE_URL}/${e.collection}/${e.slug}`, lastModified: e.updatedAt })),
+    // Collection không có trang chi tiết (quotes, bookmarks...) không có URL riêng trong sitemap.
+    ...entries.filter((e) => hasDetail(e.collection)).map((e) => ({ url: `${SITE_URL}/${e.collection}/${e.slug}`, lastModified: e.updatedAt })),
   ]
 }

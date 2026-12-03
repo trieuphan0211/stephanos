@@ -5,7 +5,8 @@ import { db } from '@/db'
 import { entries } from '@/db/schema'
 import type { EntrySummary } from '@/lib/entries/types'
 import { renderMarkdown } from '@/lib/markdown/render'
-import { COLLECTIONS, type CollectionName, type EntryData } from '@/lib/schemas/collections'
+import { COLLECTIONS, isCollectionName, type CollectionName, type EntryData } from '@/lib/schemas/collections'
+import { navFor, type NavItem, type Section } from '@/lib/sections'
 import { publicEntryWhere } from '@/lib/visibility'
 
 // Truy vấn PUBLIC dùng chung (có cache). Mọi hàm ở đây chỉ dùng publicEntryWhere().
@@ -292,4 +293,19 @@ export async function publicSitemapEntries(): Promise<{ collection: CollectionNa
     .from(entries)
     .where(publicEntryWhere())
   return rows.map((r) => ({ ...r, collection: r.collection as CollectionName }))
+}
+
+/** Menu công khai, bỏ các collection chưa có mục công khai nào (khách bấm vào chỉ thấy trang trống). */
+export async function publicNav(): Promise<Record<Section, NavItem[]>> {
+  const counts = await publicCounts()
+  const nav = navFor('public')
+  const empty = (href: string) => {
+    const c = href.slice(1)
+    return isCollectionName(c) && !counts[c]
+  }
+  return {
+    work: nav.work.filter((i) => !empty(i.href)),
+    life: nav.life.filter((i) => !empty(i.href)),
+    about: nav.about.filter((i) => !empty(i.href)),
+  }
 }

@@ -1,16 +1,25 @@
 'use client'
 
-import Link from 'next/link'
-import type { Route } from 'next'
 import { SearchIcon } from 'lucide-react'
 import { useId, useMemo, useState } from 'react'
-import { Badge as FlagBadge } from '@/components/Badge'
+import {
+  BadgesView,
+  Flags,
+  GoalsView,
+  IndexView,
+  LinksView,
+  MagazineView,
+  ProgressView,
+  QuotesView,
+  ShelfView,
+  StretchedLink,
+  TableView,
+} from '@/components/list-views'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { cn } from '@/lib/utils'
 
 // Danh sách entry có bộ lọc. Dữ liệu render sẵn ở server; lọc phía client chỉ ẩn/hiện.
 // Hai kiểu hiển thị:
@@ -21,7 +30,9 @@ export type ListFlag = 'private' | 'draft' | 'off'
 
 export type ListItem = {
   id: string
-  href: string
+  slug: string
+  /** null: collection không có trang chi tiết (danh sách đã hiện đủ). */
+  href: string | null
   title: string
   date: string | null
   year: string | null
@@ -33,17 +44,34 @@ export type ListItem = {
   summary: string[]
   /** Nhãn trạng thái ngắn (vd "Đang làm"), nếu collection có. */
   badge?: string
+  /** Nhóm (kệ sách theo trạng thái, khái niệm theo lĩnh vực...). */
+  group?: string
+  /** Tiến độ 0–100 (học tập, mục tiêu). */
+  progress?: number
+  /** Kết quả then chốt của mục tiêu. */
+  parts?: { text: string; progress: number }[]
+  /** Link ngoài (bookmark, link xác minh chứng chỉ). */
+  url?: string
+  /** Trường phụ cho kiểu hiển thị (tác giả, nơi công bố, tên miền...). */
+  meta?: Record<string, string>
   /** Chỉ dùng trong admin. */
   flags?: ListFlag[]
 }
 
 export type FacetDef = { name: string; label: string; options: { value: string; label: string }[]; multi?: boolean }
-export type ListView = 'cards' | 'rows'
+export type ListView = 'cards' | 'rows' | 'table' | 'index' | 'progress' | 'magazine' | 'shelf' | 'goals' | 'links' | 'quotes' | 'badges'
 
-const FLAG_LABEL: Record<ListFlag, { text: string; tone: 'private' | 'draft' | 'neutral' }> = {
-  private: { text: 'riêng tư', tone: 'private' },
-  draft: { text: 'nháp', tone: 'draft' },
-  off: { text: 'khu vực đang tắt', tone: 'neutral' },
+/** Kiểu hiển thị riêng theo chức năng; 'cards' và 'rows' là hai kiểu chung ở cuối file. */
+const VIEWS: Partial<Record<ListView, (p: { items: ListItem[]; Heading: 'h2' | 'h3' }) => React.ReactNode>> = {
+  table: TableView,
+  index: IndexView,
+  progress: ProgressView,
+  magazine: MagazineView,
+  shelf: ShelfView,
+  goals: GoalsView,
+  links: LinksView,
+  quotes: QuotesView,
+  badges: BadgesView,
 }
 
 /** Giá trị "tất cả" của Select (Radix không cho value rỗng). */
@@ -149,10 +177,15 @@ export function EntryList({
             Bỏ lọc
           </Button>
         </div>
+      ) : VIEWS[view] ? (
+        (() => {
+          const View = VIEWS[view]!
+          return <View items={shown} Heading={Heading} />
+        })()
       ) : view === 'cards' ? (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((i) => (
-            <li key={i.id}>
+            <li key={i.id} id={i.slug} className="scroll-mt-24">
               <EntryCard item={i} Heading={Heading} />
             </li>
           ))}
@@ -160,39 +193,13 @@ export function EntryList({
       ) : (
         <ul className="-mx-3 grid">
           {shown.map((i) => (
-            <li key={i.id}>
+            <li key={i.id} id={i.slug} className="scroll-mt-24">
               <EntryRow item={i} Heading={Heading} />
             </li>
           ))}
         </ul>
       )}
     </div>
-  )
-}
-
-function Flags({ flags }: { flags?: ListFlag[] }) {
-  if (!flags || flags.length === 0) return null
-  return (
-    <span className="relative z-10 inline-flex flex-wrap gap-1">
-      {flags.map((f) => (
-        <FlagBadge key={f} tone={FLAG_LABEL[f].tone}>
-          {FLAG_LABEL[f].text}
-        </FlagBadge>
-      ))}
-    </span>
-  )
-}
-
-/** Link tiêu đề phủ cả khối cha (after:inset-0) để bấm ở đâu cũng mở bài. */
-function StretchedLink({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) {
-  return (
-    <Link
-      href={href as Route}
-      data-slot="entry-link"
-      className={cn("text-foreground outline-none after:absolute after:inset-0 after:rounded-[inherit] after:content-['']", className)}
-    >
-      {children}
-    </Link>
   )
 }
 

@@ -3,9 +3,9 @@ import { notFound } from 'next/navigation'
 import { EntryList } from '@/components/EntryList'
 import { PageHead } from '@/components/PageHead'
 import { Badge } from '@/components/ui/badge'
-import { toListItem, viewFor } from '@/lib/list-items'
+import { sortForView, toListItem, viewFor } from '@/lib/list-items'
 import { publicByTag, publicTags } from '@/lib/public'
-import { COLLECTION_NAMES, COLLECTIONS } from '@/lib/schemas/collections'
+import { COLLECTION_NAMES, COLLECTIONS, type CollectionName } from '@/lib/schemas/collections'
 
 const decode = (raw: string) => {
   try {
@@ -41,7 +41,10 @@ export default async function TagPage({ params }: PageProps<'/tags/[tag]'>) {
       />
       <div className="grid gap-14">
         {COLLECTION_NAMES.map((c) => {
-          const items = entries.filter((e) => e.collection === c).map((e) => toListItem(e))
+          const items = sortForView(
+            c,
+            entries.filter((e) => e.collection === c).map((e) => toListItem(e)),
+          )
           if (items.length === 0) return null
           return (
             <section key={c} aria-labelledby={`tag-${c}`} className="grid gap-5">
@@ -53,11 +56,17 @@ export default async function TagPage({ params }: PageProps<'/tags/[tag]'>) {
                   {items.length}
                 </Badge>
               </div>
-              <EntryList items={items} facets={[]} headingLevel={3} view={viewFor(c)} />
+              <EntryList items={items} facets={[]} headingLevel={3} view={tagView(c)} />
             </section>
           )
         })}
       </div>
     </div>
   )
+}
+
+/** Trang tag gom nhiều collection dưới tiêu đề h2: chỉ dùng các kiểu không tự tạo nhóm h2 riêng. */
+function tagView(c: CollectionName) {
+  const v = viewFor(c)
+  return v === 'cards' || v === 'table' || v === 'magazine' || v === 'quotes' || v === 'badges' || v === 'goals' ? v : 'rows'
 }

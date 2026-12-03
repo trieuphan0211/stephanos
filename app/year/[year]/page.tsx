@@ -9,6 +9,7 @@ import { dateLabel, DISPLAY } from '@/lib/display'
 import type { EntrySummary } from '@/lib/entries/types'
 import { publicByYear, publicYears } from '@/lib/public'
 import { COLLECTIONS, type CollectionName } from '@/lib/schemas/collections'
+import { entryHref } from '@/lib/entry-href'
 
 // "Stephanos [năm]": tự gom mọi entry CÔNG KHAI có ngày trong năm (dự án, thí nghiệm, sách, phim,
 // chuyến đi, thành tích, bài viết, mốc timeline...). Papers không có ở đây (xem lib/public.ts).
@@ -85,7 +86,7 @@ export default async function YearPage({ params }: PageProps<'/year/[year]'>) {
                 return (
                   <li key={e.slug} className="grid gap-1 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-6">
                     <div className="grid min-w-0 gap-1">
-                      <Link href={`/${c}/${e.slug}` as Route} className="text-foreground">
+                      <Link href={entryHref(c, e.slug) as Route} className="text-foreground">
                         {e.title}
                       </Link>
                       {summary && <span className="line-clamp-2 text-sm text-muted-foreground">{summary}</span>}
