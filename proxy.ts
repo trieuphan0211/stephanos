@@ -1,17 +1,56 @@
 import { getSessionCookie } from 'better-auth/cookies'
 import { NextResponse, type NextRequest } from 'next/server'
+import { publicIndex } from '@/lib/public-index'
+import { isCollectionName } from '@/lib/schemas/collections'
+import { isCollectionPublic } from '@/lib/visibility-core'
 
-// Kiểm tra LẠC QUAN (chỉ xem có cookie phiên hay không) để chuyển hướng sớm.
-// Kiểm tra THẬT nằm ở requireOwner() trong từng trang/Server Action.
-export function proxy(request: NextRequest) {
-  if (!getSessionCookie(request)) {
-    const url = new URL('/login', request.url)
-    url.searchParams.set('next', request.nextUrl.pathname)
-    return NextResponse.redirect(url)
+// Proxy làm 2 việc, đều chạy TRƯỚC khi trang bắt đầu stream:
+// 1. /admin: kiểm tra LẠC QUAN (có cookie phiên không) để chuyển hướng sớm.
+//    Kiểm tra THẬT nằm ở requireOwner() trong từng trang/Server Action.
+// 2. Trả 404 THẬT cho nội dung không công khai. Với Cache Components, trang gửi khung (200) trước
+//    rồi mới chạy notFound(), nên phải chặn ở đây. Trang vẫn tự kiểm tra (lớp thứ hai).
+
+const notFound = (request: NextRequest) =>
+  NextResponse.rewrite(new URL('/_not-found', request.url), {
+    status: 404,
+    headers: { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store' },
+  })
+
+const decode = (s: string) => {
+  try {
+    return decodeURIComponent(s)
+  } catch {
+    return s
   }
-  const res = NextResponse.next()
-  res.headers.set('X-Robots-Tag', 'noindex, nofollow')
-  return res
 }
 
-export const config = { matcher: ['/admin/:path*'] }
+export async function proxy(request: NextRequest) {
+  const path = request.nextUrl.pathname
+
+  if (path === '/admin' || path.startsWith('/admin/')) {
+    if (!getSessionCookie(request)) {
+      const url = new URL('/login', request.url)
+      url.searchParams.set('next', path)
+      return NextResponse.redirect(url)
+    }
+    const res = NextResponse.next()
+    res.headers.set('X-Robots-Tag', 'noindex, nofollow')
+    return res
+  }
+
+  const segs = path.split('/').filter(Boolean).map(decode)
+  const [first, second] = segs
+
+  if (first && isCollectionName(first)) {
+    if (!isCollectionPublic(first) || segs.length > 2) return notFound(request)
+    if (second !== undefined && !(await publicIndex()).entries.has(`${first}/${second}`)) return notFound(request)
+  } else if (first === 'tags' && second !== undefined) {
+    if (segs.length > 2 || !(await publicIndex()).tags.has(second)) return notFound(request)
+  }
+  return NextResponse.next()
+}
+
+export const config = {
+  // Theo mẫu trong tài liệu Next: bỏ qua API, file tĩnh, tối ưu ảnh và file metadata.
+  matcher: ['/((?!api|_next/static|_next/image|favicon.ico|icon.svg|sitemap.xml|robots.txt|rss.xml).*)'],
+}

@@ -1,12 +1,12 @@
 import 'server-only'
 import { cacheTag } from 'next/cache'
-import { and, asc, eq, inArray, sql, type SQL } from 'drizzle-orm'
+import { and, asc, eq, sql } from 'drizzle-orm'
 import { db } from '@/db'
 import { entries, type EntryRow } from '@/db/schema'
 import type { OwnerSession, ViewerArg } from '@/lib/auth/owner'
 import type { Entry, EntrySummary } from '@/lib/entries/types'
 import { COLLECTIONS, type CollectionName, type EntryData } from '@/lib/schemas/collections'
-import { NAV, publicSections } from '@/lib/sections'
+import { isCollectionPublic, publicEntryWhere } from '@/lib/visibility-core'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // QUY TẮC RIÊNG TƯ (đọc kỹ trước khi sửa):
@@ -16,30 +16,7 @@ import { NAV, publicSections } from '@/lib/sections'
 // 3. Nhánh owner bắt buộc có OwnerSession (chỉ requireOwner() tạo được, sau khi kiểm tra session).
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Kiểm tra lúc khởi động: cờ 🔒 trong menu phải khớp registry, tránh lệch giữa hai nơi.
-for (const item of NAV) {
-  const name = item.href.slice(1)
-  if (name in COLLECTIONS && Boolean(item.private) !== COLLECTIONS[name as CollectionName].alwaysPrivate) {
-    throw new Error(`NAV "${item.href}" lệch cờ private so với COLLECTIONS`)
-  }
-}
-
-/** Collection có được hiện cho khách không. */
-export function isCollectionPublic(c: CollectionName): boolean {
-  const def = COLLECTIONS[c]
-  return !def.alwaysPrivate && publicSections().includes(def.section)
-}
-
-/** Điều kiện SQL cho entry công khai. Dùng lại ở mọi truy vấn public (tags, year, search, sitemap...). */
-export function publicEntryWhere(): SQL {
-  const allowed = (Object.keys(COLLECTIONS) as CollectionName[]).filter(isCollectionPublic)
-  if (allowed.length === 0) return sql`false`
-  return and(
-    inArray(entries.collection, allowed),
-    eq(entries.private, false),
-    eq(entries.draft, false),
-  )!
-}
+export { isCollectionPublic, isEntryPublic, publicEntryWhere } from '@/lib/visibility-core'
 
 const summaryColumns = {
   id: entries.id,
@@ -126,10 +103,6 @@ export function getVisibleEntry<C extends CollectionName>(c: C, slug: string, vi
   return viewer === 'public' ? publicOne(c, slug) : ownerOne(c, slug, viewer)
 }
 
-/** Entry có công khai không (dùng cho script kiểm tra và hiển thị 🔒). */
-export function isEntryPublic(e: Pick<EntrySummary, 'collection' | 'private' | 'draft'>): boolean {
-  return isCollectionPublic(e.collection) && !e.private && !e.draft
-}
 
 
 /** (Owner) Một entry theo id, dùng cho trang sửa trong /admin. */

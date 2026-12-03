@@ -1,14 +1,17 @@
 import type { Element, Root as HastRoot } from 'hast'
 import type { Root as MdastRoot, PhrasingContent, Text } from 'mdast'
 import { visit, SKIP } from 'unist-util-visit'
+import type { VFile } from 'vfile'
 
 /**
  * [[slug]] hoặc [[slug|nhãn]] → link tới concept (/concepts/slug). Kiểu Zettelkasten.
- * Chạy trên mdast, bỏ qua code/inlineCode (visit chỉ đi vào node text).
+ * Nếu file.data.wikiAllowed (Set slug) được truyền vào, slug KHÔNG có trong đó chỉ hiện chữ,
+ * không tạo link → không lộ slug của concept private/nháp ra trang công khai.
  */
 export function remarkWikiLinks() {
   const RE = /\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g
-  return (tree: MdastRoot) => {
+  return (tree: MdastRoot, file: VFile) => {
+    const allowed = file.data.wikiAllowed as Set<string> | undefined
     visit(tree, 'text', (node: Text, index, parent) => {
       if (!parent || index === undefined || !node.value.includes('[[')) return
       const parts: PhrasingContent[] = []
@@ -16,12 +19,17 @@ export function remarkWikiLinks() {
       for (const m of node.value.matchAll(RE)) {
         if (m.index > last) parts.push({ type: 'text', value: node.value.slice(last, m.index) })
         const slug = m[1]!
-        parts.push({
-          type: 'link',
-          url: `/concepts/${slug}`,
-          data: { hProperties: { className: ['wikilink'] } },
-          children: [{ type: 'text', value: m[2] ?? slug }],
-        })
+        const label = m[2] ?? slug
+        if (allowed && !allowed.has(slug)) {
+          parts.push({ type: 'text', value: label })
+        } else {
+          parts.push({
+            type: 'link',
+            url: `/concepts/${slug}`,
+            data: { hProperties: { className: ['wikilink'] } },
+            children: [{ type: 'text', value: label }],
+          })
+        }
         last = m.index + m[0].length
       }
       if (parts.length === 0) return
@@ -31,7 +39,6 @@ export function remarkWikiLinks() {
     })
   }
 }
-
 const SAFE_PROTOCOL = /^(https?:|mailto:|#|\/(?!\/)|\.\.?\/)/i
 
 /** Bỏ href/src có giao thức nguy hiểm (javascript:, data:, vbscript:...). Link ngoài mở an toàn. */

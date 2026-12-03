@@ -26,7 +26,14 @@ const processor = unified()
   })
   .use(rehypeStringify)
 
-/** Markdown → HTML (đã lọc). */
-export async function renderMarkdown(markdown: string): Promise<string> {
-  return String(await processor.process(markdown))
+/**
+ * Markdown → HTML (đã lọc).
+ * @param wikiAllowed slug concept được phép tạo link (trang public: chỉ concept công khai). Bỏ trống = link tất cả.
+ */
+export async function renderMarkdown(markdown: string, opts: { wikiAllowed?: Iterable<string> } = {}): Promise<string> {
+  const file = await processor.process({
+    value: markdown,
+    data: { wikiAllowed: opts.wikiAllowed ? new Set(opts.wikiAllowed) : undefined },
+  })
+  return String(file)
 }

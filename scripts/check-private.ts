@@ -1,0 +1,145 @@
+// Kiểm tra KHÔNG lộ nội dung private trong bản production. Chạy: npm run check:private
+// (yêu cầu đã `npm run build`). Script tự chạy `next start` trên cổng riêng, rồi với tư cách KHÁCH:
+//  1. Gọi trực tiếp URL của mọi entry private/nháp và collection luôn private → phải 404.
+//  2. Crawl mọi trang công khai (HTML + payload RSC) → không được chứa tiêu đề hay đường dẫn private.
+// GĐ8 bổ sung: sitemap, RSS, tìm kiếm, /year.
+import { spawn } from 'node:child_process'
+import { setTimeout as sleep } from 'node:timers/promises'
+
+try {
+  process.loadEnvFile('.env.local')
+} catch {}
+
+const { db, closeDb } = await import('../db')
+const { entries } = await import('../db/schema')
+const { COLLECTION_NAMES } = await import('../lib/schemas/collections')
+const { isCollectionPublic, isEntryPublic } = await import('../lib/visibility-core')
+
+const PORT = Number(process.env.CHECK_PORT ?? 3199)
+const BASE = `http://localhost:${PORT}`
+
+const rows = await db
+  .select({ c: entries.collection, slug: entries.slug, title: entries.title, private: entries.private, draft: entries.draft, tags: entries.tags })
+  .from(entries)
+await closeDb()
+
+type Row = (typeof rows)[number] & { collection: (typeof COLLECTION_NAMES)[number] }
+const all = rows.map((r) => ({ ...r, collection: r.c as Row['collection'] }))
+const hidden = all.filter((r) => !isEntryPublic(r))
+const visible = all.filter((r) => isEntryPublic(r))
+
+// Chuỗi cấm: đường dẫn /collection/slug và tiêu đề (bản thường + bản escape HTML/JSON) của entry ẩn.
+const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+const forbidden = new Map<string, string>()
+// Tiêu đề quá ngắn (một từ, < 12 ký tự, vd "arXiv") dễ trùng chữ hợp lệ trên trang → chỉ CẢNH BÁO.
+// Rò rỉ thật vẫn bị bắt qua đường dẫn /collection/slug (luôn là lỗi).
+const weak = new Map<string, string>()
+for (const r of hidden) {
+  const label = `${r.collection}/${r.slug}${r.draft ? ' (nháp)' : ''}`
+  forbidden.set(`/${r.collection}/${r.slug}`, label)
+  const distinctive = r.title.trim().includes(' ') || r.title.length >= 12
+  for (const t of new Set([r.title, escapeHtml(r.title), JSON.stringify(r.title).slice(1, -1)])) {
+    ;(distinctive ? forbidden : weak).set(t, label)
+  }
+}
+
+// Tự kiểm: CHECK_SELFTEST=1 coi một tiêu đề CÔNG KHAI là bị cấm → script PHẢI báo lỗi.
+if (process.env.CHECK_SELFTEST && visible[0]) forbidden.set(visible[0].title, 'SELFTEST')
+
+// Tag chỉ xuất hiện trên entry ẩn cũng là thông tin private.
+const publicTags = new Set(visible.flatMap((r) => r.tags))
+const hiddenOnlyTags = [...new Set(hidden.flatMap((r) => r.tags))].filter((t) => !publicTags.has(t))
+
+const publicPages = [
+  '/',
+  '/about',
+  '/login',
+  '/tags',
+  ...COLLECTION_NAMES.filter(isCollectionPublic).map((c) => `/${c}`),
+  ...visible.map((r) => `/${r.collection}/${r.slug}`),
+  ...[...publicTags].map((t) => `/tags/${encodeURIComponent(t)}`),
+]
+const mustBe404 = [
+  ...COLLECTION_NAMES.filter((c) => !isCollectionPublic(c)).map((c) => `/${c}`),
+  ...hidden.map((r) => `/${r.collection}/${r.slug}`),
+  ...hiddenOnlyTags.map((t) => `/tags/${encodeURIComponent(t)}`),
+]
+
+// ── Chạy server ──────────────────────────────────────────────────────────────
+// QUAN TRỌNG: phải chắc chắn đang kiểm tra ĐÚNG server vừa build. Nếu cổng đã bị chiếm
+// (vd server cũ còn sót), kết quả sẽ sai theo cả hai chiều → dừng ngay.
+const portBusy = async () => {
+  try {
+    await fetch(`${BASE}/`, { signal: AbortSignal.timeout(1000) })
+    return true
+  } catch {
+    return false
+  }
+}
+if (await portBusy()) {
+  console.error(`✗ Cổng ${PORT} đang có server khác chạy. Tắt nó rồi chạy lại (hoặc đặt CHECK_PORT).`)
+  process.exit(2)
+}
+
+// Chạy thẳng CLI của Next bằng node (không qua npx/shell) để tắt được đúng tiến trình.
+const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', String(PORT)], {
+  stdio: 'ignore',
+  env: process.env,
+})
+let exited = false
+server.on('exit', () => (exited = true))
+const stop = async () => {
+  if (!exited) server.kill()
+  for (let i = 0; i < 20 && (await portBusy()); i++) await sleep(250)
+}
+process.on('exit', () => {
+  if (!exited) server.kill()
+})
+
+for (let i = 0; ; i++) {
+  if (exited) throw new Error('Server thoát ngay khi khởi động (đã build chưa?)')
+  try {
+    await fetch(`${BASE}/about`)
+    break
+  } catch {
+    if (i > 60) throw new Error('Server không khởi động được (đã build chưa?)')
+    await sleep(500)
+  }
+}
+
+const problems: string[] = []
+const warnings = new Set<string>()
+
+for (const path of mustBe404) {
+  const res = await fetch(BASE + path, { redirect: 'manual' })
+  if (res.status !== 404) problems.push(`${path}: mong đợi 404, nhận ${res.status}`)
+  const body = await res.text()
+  for (const [needle, label] of forbidden) if (body.includes(needle)) problems.push(`${path} (404) chứa "${needle}" của ${label}`)
+}
+
+for (const path of publicPages) {
+  for (const rsc of [false, true]) {
+    // Request RSC được Next chuyển hướng sang ?_rsc → đi theo chuyển hướng (cùng origin).
+    const res = await fetch(BASE + path, { headers: rsc ? { RSC: '1' } : {}, redirect: rsc ? 'follow' : 'manual' })
+    if (rsc && !(res.headers.get('content-type') ?? '').includes('text/x-component')) problems.push(`${path}: không lấy được payload RSC`)
+    if (!rsc && res.status !== 200) problems.push(`${path}: mong đợi 200, nhận ${res.status}`)
+    const body = await res.text()
+    for (const [needle, label] of forbidden) {
+      if (body.includes(needle)) problems.push(`${path}${rsc ? ' [RSC]' : ''} chứa "${needle}" của ${label}`)
+    }
+    for (const [needle, label] of weak) {
+      if (body.includes(needle)) warnings.add(`"${needle}" (tiêu đề ngắn của ${label}) xuất hiện ở ${path}: kiểm tra bằng mắt`)
+    }
+  }
+}
+
+await stop()
+if (await portBusy()) console.warn(`⚠ Server trên cổng ${PORT} chưa tắt hẳn; tắt thủ công trước lần chạy sau.`)
+console.log(`Đã kiểm tra ${mustBe404.length} URL phải ẩn, ${publicPages.length} trang công khai (HTML + RSC), ${forbidden.size} chuỗi cấm.`)
+if (warnings.size) console.warn(`\n⚠ ${warnings.size} cảnh báo:\n` + [...warnings].map((w) => `  - ${w}`).join('\n'))
+if (problems.length) {
+  console.error(`\n✗ ${problems.length} vấn đề:\n` + problems.map((p) => `  - ${p}`).join('\n'))
+  process.exit(1)
+}
+console.log('✓ Không lộ nội dung private.')
+process.exit(0)

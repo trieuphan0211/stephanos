@@ -1,9 +1,11 @@
 import type { Metadata, Route } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { EntryList } from '@/components/EntryList'
 import { requireOwner } from '@/lib/auth/server'
+import { facetDefs, toListItem } from '@/lib/list-items'
 import { COLLECTIONS, isCollectionName } from '@/lib/schemas/collections'
-import { getVisible, isEntryPublic } from '@/lib/visibility'
+import { getVisible, isCollectionPublic } from '@/lib/visibility'
 
 export async function generateMetadata({ params }: PageProps<'/admin/[collection]'>): Promise<Metadata> {
   const { collection } = await params
@@ -14,7 +16,18 @@ export default async function AdminCollection({ params }: PageProps<'/admin/[col
   const owner = await requireOwner()
   const { collection } = await params
   if (!isCollectionName(collection)) notFound()
-  const list = await getVisible(collection, owner)
+  // Dùng lại EntryList của trang public, kèm cờ trạng thái chỉ owner thấy.
+  const items = (await getVisible(collection, owner)).map((e) => ({
+    ...toListItem(e, `/admin/${collection}/${e.id}`),
+    flag:
+      [
+        e.private || COLLECTIONS[collection].alwaysPrivate ? '🔒' : '',
+        e.draft ? 'Nháp' : '',
+        !isCollectionPublic(collection) && !COLLECTIONS[collection].alwaysPrivate ? '(khu vực đang tắt)' : '',
+      ]
+        .filter(Boolean)
+        .join(' ') || undefined,
+  }))
   return (
     <>
       <h1>
@@ -24,32 +37,7 @@ export default async function AdminCollection({ params }: PageProps<'/admin/[col
       <p>
         <Link href={`/admin/${collection}/new` as Route}>+ Tạo mới</Link>
       </p>
-      {list.length === 0 ? (
-        <p>Chưa có mục nào.</p>
-      ) : (
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Tiêu đề</th>
-              <th scope="col">Ngày</th>
-              <th scope="col">Trạng thái</th>
-            </tr>
-          </thead>
-          <tbody>
-            {list.map((e) => (
-              <tr key={e.id}>
-                <td>
-                  <Link href={`/admin/${collection}/${e.id}` as Route}>{e.title}</Link>
-                </td>
-                <td>{e.date ?? '—'}</td>
-                <td>
-                  {isEntryPublic(e) ? 'Công khai' : [e.private || COLLECTIONS[collection].alwaysPrivate ? '🔒 Private' : '', e.draft ? 'Nháp' : ''].filter(Boolean).join(' · ') || 'Ẩn (khu vực tắt)'}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+      {items.length === 0 ? <p>Chưa có mục nào.</p> : <EntryList items={items} facets={facetDefs(collection, items)} />}
     </>
   )
 }
