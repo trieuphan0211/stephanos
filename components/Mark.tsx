@@ -1,45 +1,39 @@
 /**
- * Logo của Stephanos: quả cầu tri thức với vòng quỹ đạo nghiêng (vòng "στέφανος") màu xanh lá ngọc,
- * các nút tri thức nối về một tâm. Cùng ngôn ngữ với đồ thị 3D ở trang chủ.
- * Nét và nút dùng currentColor; vòng và tâm dùng màu nhấn (token --color-accent).
- * Dưới 40px dùng bản giản lược (bỏ khung cầu, nét dày hơn) để vẫn rõ ở cỡ nhỏ.
+ * Logo của Stephanos: vòng nguyệt quế (στέφανος) màu xanh lá ngọc, hai nhánh đối xứng chừa khoảng hở
+ * ở đỉnh, một chấm sáng nơi khoảng hở (người được trao vòng). Lá phía ngoài nhạt hơn để có chiều sâu.
+ * Toạ độ sinh bằng code (cung tròn + lá thon nhỏ dần về ngọn), xem lịch sử commit của file này.
+ * Lá và cuống dùng màu nhấn (token --color-accent); chấm dùng currentColor.
+ * Dưới 40px dùng bản giản lược: 4 cặp lá to hơn, nét dày hơn, khung cắt sát.
  * Bản file tĩnh: public/brand/stephanos-*.svg; favicon: app/icon.svg.
  */
-const RING_BACK = 'M10.99 41.35A23 8.5 -24 0 1 53.01 22.65'
-const RING_FRONT = 'M53.01 22.65A23 8.5 -24 0 1 10.99 41.35'
-const SPOKES = 'M32 32 52.92 25.87M32 32 37.96 38.58M32 32 15.78 44.02M32 32 22.65 10.99'
+const FULL = {
+  stem: 'M34.2 53.88A21 21 0 0 0 44.93 16.45M29.8 53.88A21 21 0 0 1 19.07 16.45',
+  solid: 'M38.1 53.1Q43.82 50.92 44.11 43.88Q37.79 46.98 38.1 53.1ZM45.42 49.15Q49.51 45.24 47.23 39.15Q42.96 44.06 45.42 49.15ZM50.64 42.67Q52.71 37.91 48.61 33.57Q46.75 39.24 50.64 42.67ZM52.93 34.68Q52.98 29.95 48.01 27.76Q48.45 33.17 52.93 34.68ZM51.94 26.42Q50.33 22.47 45.43 22.39Q47.69 26.74 51.94 26.42ZM47.82 19.19Q45.13 16.51 41.08 18.14Q44.44 20.92 47.82 19.19ZM44.93 16.45Q43.88 12.8 39.55 12.25Q41.14 16.32 44.93 16.45ZM25.9 53.1Q20.18 50.92 19.89 43.88Q26.21 46.98 25.9 53.1ZM18.58 49.15Q14.49 45.24 16.77 39.15Q21.04 44.06 18.58 49.15ZM13.36 42.67Q11.29 37.91 15.39 33.57Q17.25 39.24 13.36 42.67ZM11.07 34.68Q11.02 29.95 15.99 27.76Q15.55 33.17 11.07 34.68ZM12.06 26.42Q13.67 22.47 18.57 22.39Q16.31 26.74 12.06 26.42ZM16.18 19.19Q18.87 16.51 22.92 18.14Q19.56 20.92 16.18 19.19ZM19.07 16.45Q20.12 12.8 24.45 12.25Q22.86 16.32 19.07 16.45Z',
+  soft: 'M38.1 53.1Q41.15 57.58 47.24 56.27Q43.27 51.46 38.1 53.1ZM45.42 49.15Q49.63 51.88 54.35 48.57Q49.24 45.9 45.42 49.15ZM50.64 42.67Q55.17 43.48 57.98 39Q52.71 38.56 50.64 42.67ZM52.93 34.68Q57.02 33.75 57.79 29Q53.22 30.49 52.93 34.68ZM51.94 26.42Q55.01 24.21 53.99 20Q50.72 22.84 51.94 26.42ZM47.82 19.19Q49.58 16.32 47.28 13.21Q45.58 16.68 47.82 19.19ZM25.9 53.1Q22.85 57.58 16.76 56.27Q20.73 51.46 25.9 53.1ZM18.58 49.15Q14.37 51.88 9.65 48.57Q14.76 45.9 18.58 49.15ZM13.36 42.67Q8.83 43.48 6.02 39Q11.29 38.56 13.36 42.67ZM11.07 34.68Q6.98 33.75 6.21 29Q10.78 30.49 11.07 34.68ZM12.06 26.42Q8.99 24.21 10.01 20Q13.28 22.84 12.06 26.42ZM16.18 19.19Q14.42 16.32 16.72 13.21Q18.42 16.68 16.18 19.19Z',
+}
+const SMALL = {
+  stem: 'M35.06 55.79A22 22 0 0 0 45.54 16.66M28.94 55.79A22 22 0 0 1 18.46 16.66',
+  solid: 'M39.06 54.84Q46.5 51.79 45.91 42.62Q37.78 46.9 39.06 54.84ZM50.29 46.23Q53.82 40.15 48.54 34.13Q45.18 41.41 50.29 46.23ZM53.95 32.56Q53.19 26.6 46.46 25.26Q47.98 31.95 53.95 32.56ZM48.53 19.49Q45.02 15.95 39.91 18.47Q44.29 22.11 48.53 19.49ZM45.54 16.66Q44.38 11.82 38.7 11.32Q40.56 16.7 45.54 16.66ZM24.94 54.84Q17.5 51.79 18.09 42.62Q26.22 46.9 24.94 54.84ZM13.71 46.23Q10.18 40.15 15.46 34.13Q18.82 41.41 13.71 46.23ZM10.05 32.56Q10.81 26.6 17.54 25.26Q16.02 31.95 10.05 32.56ZM15.47 19.49Q18.98 15.95 24.09 18.47Q19.71 22.11 15.47 19.49ZM18.46 16.66Q19.62 11.82 25.3 11.32Q23.44 16.7 18.46 16.66Z',
+  soft: 'M39.06 54.84Q42.83 60.9 50.7 58.86Q45.77 52.4 39.06 54.84ZM50.29 46.23Q56.13 48.42 60.5 42.82Q53.64 40.97 50.29 46.23ZM53.95 32.56Q59.05 31.01 59.1 24.93Q53.49 27.25 53.95 32.56ZM48.53 19.49Q51.11 15.89 48.07 11.86Q45.54 16.22 48.53 19.49ZM24.94 54.84Q21.17 60.9 13.3 58.86Q18.23 52.4 24.94 54.84ZM13.71 46.23Q7.87 48.42 3.5 42.82Q10.36 40.97 13.71 46.23ZM10.05 32.56Q4.95 31.01 4.9 24.93Q10.51 27.25 10.05 32.56ZM15.47 19.49Q12.89 15.89 15.93 11.86Q18.46 16.22 15.47 19.49Z',
+}
 
 export function Mark({ size = 28, className, title }: { size?: number; className?: string; title?: string }) {
   const small = size < 40
+  const g = small ? SMALL : FULL
   return (
     <svg
       width={size}
       height={size}
-      viewBox={small ? '5 5 54 54' : '0 0 64 64'}
+      viewBox={small ? '3 3 58 58' : '0 0 64 64'}
       className={className}
       role={title ? 'img' : undefined}
       aria-hidden={title ? undefined : true}
       aria-label={title}
     >
-      <g fill="none" stroke="currentColor" strokeLinecap="round">
-        {!small && (
-          <>
-            <circle cx="32" cy="32" r="23" strokeWidth="1.25" opacity=".3" />
-            <ellipse cx="32" cy="32" rx="8" ry="23" transform="rotate(-24 32 32)" strokeWidth="1.25" opacity=".3" />
-          </>
-        )}
-        <path d={RING_BACK} className="stroke-accent" strokeWidth={small ? 4 : 2} opacity=".4" />
-        <path d={small ? SPOKES : `${SPOKES}M32 32 20.41 28.64`} strokeWidth={small ? 3.5 : 1.5} opacity=".65" />
-        <path d={RING_FRONT} className="stroke-accent" strokeWidth={small ? 6 : 3.2} />
-      </g>
-      <g fill="currentColor">
-        {!small && <circle cx="20.41" cy="28.64" r="2.3" opacity=".5" />}
-        <circle cx="22.65" cy="10.99" r={small ? 5 : 3} />
-        <circle cx="52.92" cy="25.87" r={small ? 5.5 : 3.4} />
-        <circle cx="37.96" cy="38.58" r={small ? 5 : 3.4} />
-        <circle cx="15.78" cy="44.02" r={small ? 5.5 : 3.4} />
-      </g>
-      <circle cx="32" cy="32" r={small ? 8 : 5.5} className="fill-accent" />
+      <path d={g.stem} fill="none" strokeWidth={small ? 2.6 : 1.6} strokeLinecap="round" className="stroke-accent" />
+      <path d={g.solid} className="fill-accent" />
+      <path d={g.soft} opacity=".72" className="fill-accent" />
+      <circle cx="32" cy={small ? 9 : 10.5} r={small ? 3.6 : 2.6} fill="currentColor" />
     </svg>
   )
 }
