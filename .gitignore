@@ -20,3 +20,7 @@ next-env.d.ts
 Thumbs.db
 npm-debug.log*
 .vercel
+
+# dự án dùng npm: chặn lockfile của trình quản lý khác
+yarn.lock
+pnpm-lock.yaml
