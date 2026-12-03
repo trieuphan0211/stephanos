@@ -144,19 +144,20 @@ export default async function HomePage() {
   // Cột Cuộc sống.
   const life: NowRow[] = []
   const g = currentGoals(goals)
+  // Trang chủ chỉ TÓM TẮT (một dòng mỗi mục, không thanh tiến độ): chi tiết nằm ở /life, /goals, /books.
   if (g.goals.length) {
     life.push({
       label: `Mục tiêu ${g.year}`,
       content: (
-        <ul className="grid gap-2">
+        <ul className="grid">
           {g.goals.slice(0, 3).map((x) => {
             const p = goalProgress(x)
             return (
-              <li key={x.slug} className="grid gap-1">
+              <li key={x.slug} className="flex flex-wrap items-baseline gap-x-3">
                 <Link href={`/goals/${x.slug}` as Route} className="inline-block py-1 text-foreground">
                   {x.title}
                 </Link>
-                {p !== null && <ProgressBar value={p} label={`Tiến độ ${x.title}`} />}
+                {p !== null && <span className="text-sm text-muted-foreground tabular-nums">{p}%</span>}
               </li>
             )
           })}
@@ -167,8 +168,12 @@ export default async function HomePage() {
   const b = booksNow(books, 3)
   if (b.items.length)
     life.push({
-      label: `Sách ${b.label.toLowerCase()}`,
-      content: <EntryLinks items={b.items} />,
+      label: 'Sách',
+      content: (
+        <Link href={'/books' as Route} className="inline-block py-1 text-foreground">
+          {b.items.length} cuốn {b.label.toLowerCase()}
+        </Link>
+      ),
     })
   if (travel[0])
     life.push({

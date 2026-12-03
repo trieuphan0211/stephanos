@@ -6,14 +6,11 @@ import { Suspense } from 'react'
 import { HabitGrid } from '@/components/HabitGrid'
 import { PageHead } from '@/components/PageHead'
 import { ProgressBar } from '@/components/ProgressBar'
-import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { getOwner } from '@/lib/auth/server'
 import { labelOf } from '@/lib/display'
 import { habitCountsSince, isoDay } from '@/lib/habits'
 import { booksNow, currentGoals, goalProgress } from '@/lib/overview'
-import { publicCounts, publicNav } from '@/lib/public'
-import { COLLECTION_NAMES } from '@/lib/schemas/collections'
 import { publicSections, SECTION_LABEL } from '@/lib/sections'
 import { getVisible, isCollectionPublic } from '@/lib/visibility'
 
@@ -83,20 +80,18 @@ const rows = 'grid divide-y divide-border [&>li]:py-3 [&>li:first-child]:pt-0 [&
 export default async function LifePage() {
   if (!publicSections().includes('life')) notFound()
   const pub = (c: Parameters<typeof isCollectionPublic>[0]) => isCollectionPublic(c)
-  const [goals, books, media, travel, quotes, counts] = await Promise.all([
+  const [goals, books, media, travel, quotes] = await Promise.all([
     pub('goals') ? getVisible('goals', 'public') : [],
     pub('books') ? getVisible('books', 'public') : [],
     pub('media') ? getVisible('media', 'public') : [],
     pub('travel') ? getVisible('travel', 'public') : [],
     pub('quotes') ? getVisible('quotes', 'public') : [],
-    publicCounts(),
   ])
   const g = currentGoals(goals)
   const b = booksNow(books)
   const watching = media.filter((m) => m.data.status === 'in-progress').slice(0, 4)
   const trip = travel[0]
   const quote = quotes[0]
-  const links = (await publicNav()).life.filter((i) => i.href !== '/life')
 
   return (
     <div className="container-page pt-10 pb-(--section-gap-s) lg:pt-14">
@@ -185,25 +180,6 @@ export default async function LifePage() {
             </figure>
           </Block>
         )}
-
-        <Block id="all" title="Mọi mục" href="/" more="Trang chủ">
-          <ul className="flex flex-wrap gap-2">
-            {links.map((i) => {
-              const c = COLLECTION_NAMES.find((n) => `/${n}` === i.href)
-              const n = c ? counts[c] : undefined
-              return (
-                <li key={i.href}>
-                  <Link href={i.href as Route} className="inline-flex no-underline">
-                    <Badge variant="outline" className="h-8 px-3 text-sm font-normal text-foreground">
-                      {i.label}
-                      {n ? <span className="text-muted-foreground tabular-nums">{n}</span> : null}
-                    </Badge>
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
-        </Block>
       </div>
     </div>
   )
