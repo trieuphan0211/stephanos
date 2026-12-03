@@ -1,14 +1,19 @@
 import 'server-only'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { COLLECTION_NAMES } from '@/lib/schemas/collections'
-import { assertSafePath, type BodyStore, type FileStore } from './types'
+import { assertSafePath, type BodyStore, type Bucket, type FileStore } from './types'
 
-// Bucket trên Supabase Storage. `content` và `private` là bucket private; chỉ server (secret key) truy cập.
+// Bucket trên Supabase Storage (tên thật). Chỉ server (secret key) truy cập bucket private.
+// KHÔNG đặt tên bucket là "public": trùng với đoạn /object/info/public/<bucket> trong API của
+// Supabase (đã gặp lỗi: info() trên bucket tên "public" bị hiểu nhầm thành bucket khác).
 export const BUCKETS = {
   content: { public: false },
-  public: { public: true },
-  private: { public: false },
+  'uploads-public': { public: true },
+  'uploads-private': { public: false },
 } as const
+
+/** Tên bucket logic trong app → tên bucket thật trên Supabase. */
+const physical = (b: Bucket) => (b === 'public' ? 'uploads-public' : 'uploads-private')
 
 let client: SupabaseClient | undefined
 /** Client dùng SECRET key: chỉ chạy ở server, không bao giờ gửi xuống trình duyệt. */
@@ -78,24 +83,24 @@ export const supabaseBodyStore: BodyStore = {
 export const supabaseFileStore: FileStore = {
   async createUploadUrl(bucket, path) {
     assertSafePath(path)
-    const d = unwrap(await supabaseAdmin().storage.from(bucket).createSignedUploadUrl(path), 'createSignedUploadUrl')
+    const d = unwrap(await supabaseAdmin().storage.from(physical(bucket)).createSignedUploadUrl(path), 'createSignedUploadUrl')
     return { url: d.signedUrl, headers: {} }
   },
   async stat(bucket, path) {
     assertSafePath(path)
-    const r = await supabaseAdmin().storage.from(bucket).info(path)
+    const r = await supabaseAdmin().storage.from(physical(bucket)).info(path)
     if (r.error) return null
     return { size: r.data.size ?? 0 }
   },
   async remove(bucket, path) {
     assertSafePath(path)
-    unwrap(await supabaseAdmin().storage.from(bucket).remove([path]), 'remove')
+    unwrap(await supabaseAdmin().storage.from(physical(bucket)).remove([path]), 'remove')
   },
   async url(bucket, path, opts) {
     assertSafePath(path)
-    if (bucket === 'public') return supabaseAdmin().storage.from('public').getPublicUrl(path).data.publicUrl
+    if (bucket === 'public') return supabaseAdmin().storage.from(physical('public')).getPublicUrl(path).data.publicUrl
     const d = unwrap(
-      await supabaseAdmin().storage.from('private').createSignedUrl(path, opts?.expiresIn ?? 300),
+      await supabaseAdmin().storage.from(physical('private')).createSignedUrl(path, opts?.expiresIn ?? 300),
       'createSignedUrl',
     )
     return d.signedUrl
