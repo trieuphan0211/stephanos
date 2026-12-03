@@ -2,7 +2,10 @@ import type { Metadata, Route } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { EntryList, type ListFlag } from '@/components/EntryList'
+import { PlusIcon } from 'lucide-react'
+import { AdminHead } from '@/components/admin/AdminHead'
 import { Badge } from '@/components/Badge'
+import { Button } from '@/components/ui/button'
 import { requireOwner } from '@/lib/auth/server'
 import { facetDefs, toListItem } from '@/lib/list-items'
 import { COLLECTIONS, isCollectionName } from '@/lib/schemas/collections'
@@ -28,18 +31,28 @@ export default async function AdminCollection({ params }: PageProps<'/admin/[col
   })
   return (
     <>
-      <div className="mb-xl flex flex-wrap items-center justify-between gap-md">
-        <div className="flex flex-wrap items-center gap-sm">
-          <h1>{meta.label}</h1>
-          {meta.alwaysPrivate && <Badge tone="private">luôn riêng tư</Badge>}
-          {sectionOff && <Badge tone="draft">khu vực đang tắt</Badge>}
-        </div>
-        <Link href={`/admin/${collection}/new` as Route} className="btn min-h-10">
-          Tạo mục mới
-        </Link>
-      </div>
+      <AdminHead
+        title={meta.label}
+        badges={
+          <>
+            {meta.alwaysPrivate && <Badge tone="private">luôn riêng tư</Badge>}
+            {sectionOff && <Badge tone="draft">khu vực đang tắt</Badge>}
+          </>
+        }
+        actions={
+          <Button asChild className="h-10 px-4">
+            <Link href={`/admin/${collection}/new` as Route}>
+              <PlusIcon aria-hidden="true" />
+              Tạo mục mới
+            </Link>
+          </Button>
+        }
+      />
       {items.length === 0 ? (
-        <p>Chưa có mục nào. Bấm “Tạo mục mới” để viết mục đầu tiên.</p>
+        <div className="grid justify-items-start gap-2 rounded-xl border border-dashed border-border p-8">
+          <p className="text-foreground">Chưa có mục nào.</p>
+          <p className="text-sm text-muted-foreground">Bấm “Tạo mục mới” để viết mục đầu tiên.</p>
+        </div>
       ) : (
         <EntryList items={items} facets={facetDefs(collection, items)} />
       )}

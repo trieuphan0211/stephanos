@@ -1,5 +1,10 @@
 import type { Metadata } from 'next'
+import { DownloadIcon } from 'lucide-react'
 import { PageHead } from '@/components/PageHead'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { cn } from '@/lib/utils'
 import { getProfile } from '@/lib/profile'
 import { SKILL_LEVEL_LABEL } from '@/lib/schemas/profile'
 
@@ -10,42 +15,62 @@ export const metadata: Metadata = {
 
 const range = (start: string, end?: string) => `${start} đến ${end ?? 'nay'}`
 
-/** Một mục của hồ sơ: tiêu đề bên trái (4 cột), nội dung bên phải (8 cột), kẻ mảnh phía trên. */
-function Row({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+/** Một mục của hồ sơ: card có tiêu đề. `wide` chiếm cả hai cột trên màn hình lớn. */
+function Section({ id, title, wide, children }: { id: string; title: string; wide?: boolean; children: React.ReactNode }) {
   return (
-    <section
-      aria-labelledby={id}
-      className="grid grid-cols-1 gap-x-(--gap-columns) gap-y-md border-t border-rule py-lg lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]"
-    >
-      <h2 id={id} className="text-xl">
-        {title}
-      </h2>
-      <div className="min-w-0">{children}</div>
-    </section>
+    <Card aria-labelledby={id} role="region" className={cn('gap-5', wide && 'lg:col-span-2')}>
+      <CardHeader>
+        <CardTitle id={id} className="text-lg font-semibold">
+          {title}
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="min-w-0">{children}</CardContent>
+    </Card>
   )
 }
 
-/** Danh sách hàng kẻ mảnh (học vấn, kinh nghiệm...). */
-const rows = 'grid [&>li]:border-b [&>li]:border-rule [&>li]:py-sm [&>li:first-child]:pt-0'
+/** Dòng thời gian dọc: vạch mảnh bên trái, chấm ngọc ở mỗi mốc. */
+function Timeline({ items }: { items: { key: string; title: React.ReactNode; when: string; note?: string }[] }) {
+  return (
+    <ol className="grid gap-6 border-l border-border pl-6">
+      {items.map((i) => (
+        <li key={i.key} className="relative grid gap-1">
+          <span
+            aria-hidden="true"
+            className="absolute top-2 -left-[calc(1.5rem+4.5px)] size-2 rounded-full bg-brand ring-4 ring-card"
+          />
+          <span className="text-foreground">{i.title}</span>
+          <span className="text-sm text-muted-foreground tabular-nums">{i.when}</span>
+          {i.note && <span className="text-sm">{i.note}</span>}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+const list = 'grid divide-y divide-border [&>li]:py-2.5 [&>li:first-child]:pt-0 [&>li:last-child]:pb-0'
 
 export default async function AboutPage() {
   const p = await getProfile()
   if (!p) {
     return (
-      <div className="container-page pt-2xl pb-(--section-gap-s)">
+      <div className="container-page pt-10 pb-(--section-gap-s) lg:pt-14">
         <PageHead title="Hồ sơ" standfirst="Chưa có hồ sơ." />
       </div>
     )
   }
 
-  const nowItems = [
-    ['Đang học', p.now.learning],
-    ['Đang đọc', p.now.reading],
-    ['Đang làm', p.now.building],
-  ] as const
+  const nowItems = (
+    [
+      ['Đang học', p.now.learning],
+      ['Đang đọc', p.now.reading],
+      ['Đang làm', p.now.building],
+    ] as const
+  ).filter(([, items]) => items.length > 0)
+  const hasIntro = !!(p.bio || p.cvUrl || p.socials.length > 0)
 
   return (
-    <div className="container-page pt-2xl pb-(--section-gap-s)">
+    <div className="container-page pt-10 pb-(--section-gap-s) lg:pt-14">
       <article>
         <PageHead
           crumbs={[{ label: 'Stephanos', href: '/' }]}
@@ -53,144 +78,159 @@ export default async function AboutPage() {
           standfirst={p.headline ? `${p.englishName}: ${p.headline}` : p.englishName}
         />
 
-        {(p.bio || p.cvUrl) && (
-          <div className="mb-2xl grid justify-items-start gap-lg">
-            {p.bio && <p className="max-w-prose">{p.bio}</p>}
-            {p.cvUrl && (
-              <a href={p.cvUrl} download className="btn">
-                Tải CV (PDF)
-              </a>
-            )}
-          </div>
-        )}
-
-        {nowItems.some(([, items]) => items.length > 0) && (
-          <Row id="now" title="Bây giờ">
-            <dl className="meta">
-              {nowItems
-                .filter(([, items]) => items.length > 0)
-                .map(([label, items]) => (
-                  <div key={label}>
-                    <dt>{label}</dt>
-                    <dd>{items.join(', ')}</dd>
-                  </div>
-                ))}
-            </dl>
-            {p.now.updated && (
-              <p className="mt-sm text-sm text-muted-foreground">
-                Cập nhật <time dateTime={p.now.updated}>{p.now.updated}</time>
-              </p>
-            )}
-          </Row>
-        )}
-
-        {p.researchInterests.length > 0 && (
-          <Row id="interests" title="Hướng nghiên cứu">
-            <ul className={rows}>
-              {p.researchInterests.map((x) => (
-                <li key={x} className="text-ink">
-                  {x}
-                </li>
-              ))}
-            </ul>
-          </Row>
-        )}
-
-        {p.education.length > 0 && (
-          <Row id="education" title="Học vấn">
-            <ul className={rows}>
-              {p.education.map((e) => (
-                <li key={`${e.school}-${e.start}`} className="grid gap-2xs">
-                  <span className="text-ink">
-                    <strong>{e.degree}</strong>, {e.school}
-                  </span>
-                  <span className="face-label tabular text-sm text-muted-foreground">{range(e.start, e.end)}</span>
-                  {e.note && <span>{e.note}</span>}
-                </li>
-              ))}
-            </ul>
-          </Row>
-        )}
-
-        {p.experience.length > 0 && (
-          <Row id="experience" title="Kinh nghiệm">
-            <ul className={rows}>
-              {p.experience.map((e) => (
-                <li key={`${e.org}-${e.start}`} className="grid gap-2xs">
-                  <span className="text-ink">
-                    <strong>{e.role}</strong>, {e.org}
-                  </span>
-                  <span className="face-label tabular text-sm text-muted-foreground">{range(e.start, e.end)}</span>
-                  {e.description && <span>{e.description}</span>}
-                </li>
-              ))}
-            </ul>
-          </Row>
-        )}
-
-        {p.publications.length > 0 && (
-          <Row id="publications" title="Công bố">
-            <ol className={rows}>
-              {p.publications.map((pub) => (
-                <li key={pub.title}>
-                  {pub.authors.join(', ')}. {pub.url ? <a href={pub.url}>{pub.title}</a> : pub.title}.{' '}
-                  {pub.venue && <em>{pub.venue}</em>} {pub.year}.
-                </li>
-              ))}
-            </ol>
-          </Row>
-        )}
-
-        {p.skills.length > 0 && (
-          <Row id="skills" title="Kỹ năng">
-            <dl className="meta">
-              {p.skills.map((s) => (
-                <div key={s.name}>
-                  <dt>{s.name}</dt>
-                  <dd>{SKILL_LEVEL_LABEL[s.level]}</dd>
+        <div className={cn('grid items-start gap-4', hasIntro && 'lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]')}>
+          {hasIntro && (
+            <div className="grid content-start justify-items-start gap-6 py-2">
+              {p.bio && <p className="max-w-prose text-lg leading-relaxed text-foreground-2">{p.bio}</p>}
+              {(p.cvUrl || p.socials.length > 0) && (
+                <div className="flex flex-wrap gap-3">
+                  {p.cvUrl && (
+                    <Button asChild size="lg" className="h-11 px-5 text-base">
+                      <a href={p.cvUrl} download>
+                        <DownloadIcon aria-hidden="true" />
+                        Tải CV (PDF)
+                      </a>
+                    </Button>
+                  )}
+                  {p.socials.map((s) => (
+                    <Button key={s.url} asChild size="lg" variant="outline" className="h-11 px-5 text-base">
+                      <a href={s.url} rel="me noopener">
+                        {s.label}
+                      </a>
+                    </Button>
+                  ))}
                 </div>
-              ))}
-            </dl>
-          </Row>
-        )}
-
-        {(p.goals.short.length > 0 || p.goals.long.length > 0) && (
-          <Row id="goals" title="Mục tiêu">
-            <div className="grid gap-lg sm:grid-cols-2 sm:gap-x-(--gap-columns)">
-              {(
-                [
-                  ['Ngắn hạn', p.goals.short],
-                  ['Dài hạn', p.goals.long],
-                ] as const
-              )
-                .filter(([, gs]) => gs.length > 0)
-                .map(([label, gs]) => (
-                  <div key={label}>
-                    <h3 className="mb-xs">{label}</h3>
-                    <ul className={rows}>
-                      {gs.map((g) => (
-                        <li key={g}>{g}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
+              )}
             </div>
-          </Row>
-        )}
+          )}
 
-        {p.socials.length > 0 && (
-          <Row id="socials" title="Liên hệ">
-            <ul className="face-label flex flex-wrap gap-x-lg gap-y-xs">
-              {p.socials.map((s) => (
-                <li key={s.url}>
-                  <a href={s.url} rel="me noopener" className="text-ink">
-                    {s.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </Row>
-        )}
+          {nowItems.length > 0 && (
+            <Card className={cn('gap-4', !hasIntro && 'max-w-xl')}>
+              <CardHeader>
+                <CardTitle className="text-lg font-semibold">Bây giờ</CardTitle>
+                {p.now.updated && (
+                  <CardDescription>
+                    Cập nhật <time dateTime={p.now.updated}>{p.now.updated}</time>
+                  </CardDescription>
+                )}
+              </CardHeader>
+              <CardContent>
+                <dl className="meta">
+                  {nowItems.map(([label, items]) => (
+                    <div key={label}>
+                      <dt>{label}</dt>
+                      <dd>{items.join(', ')}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          {p.researchInterests.length > 0 && (
+            <Section id="interests" title="Hướng nghiên cứu" wide>
+              <ul className="flex flex-wrap gap-2">
+                {p.researchInterests.map((x) => (
+                  <li key={x}>
+                    <Badge variant="secondary" className="h-7 px-3 text-sm font-normal">
+                      {x}
+                    </Badge>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          )}
+
+          {p.education.length > 0 && (
+            <Section id="education" title="Học vấn">
+              <Timeline
+                items={p.education.map((e) => ({
+                  key: `${e.school}-${e.start}`,
+                  title: (
+                    <>
+                      <strong>{e.degree}</strong>, {e.school}
+                    </>
+                  ),
+                  when: range(e.start, e.end),
+                  note: e.note,
+                }))}
+              />
+            </Section>
+          )}
+
+          {p.experience.length > 0 && (
+            <Section id="experience" title="Kinh nghiệm">
+              <Timeline
+                items={p.experience.map((e) => ({
+                  key: `${e.org}-${e.start}`,
+                  title: (
+                    <>
+                      <strong>{e.role}</strong>, {e.org}
+                    </>
+                  ),
+                  when: range(e.start, e.end),
+                  note: e.description,
+                }))}
+              />
+            </Section>
+          )}
+
+          {p.publications.length > 0 && (
+            <Section id="publications" title="Công bố" wide>
+              <ol className={list}>
+                {p.publications.map((pub) => (
+                  <li key={pub.title}>
+                    {pub.authors.join(', ')}. {pub.url ? <a href={pub.url}>{pub.title}</a> : pub.title}.{' '}
+                    {pub.venue && <em>{pub.venue}</em>} {pub.year}.
+                  </li>
+                ))}
+              </ol>
+            </Section>
+          )}
+
+          {p.skills.length > 0 && (
+            <Section id="skills" title="Kỹ năng">
+              <ul className={list}>
+                {p.skills.map((s) => (
+                  <li key={s.name} className="flex items-center justify-between gap-4">
+                    <span className="text-foreground">{s.name}</span>
+                    <Badge variant="outline" className="font-normal text-muted-foreground">
+                      {SKILL_LEVEL_LABEL[s.level]}
+                    </Badge>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          )}
+
+          {(p.goals.short.length > 0 || p.goals.long.length > 0) && (
+            <Section id="goals" title="Mục tiêu">
+              <div className="grid gap-6 sm:grid-cols-2">
+                {(
+                  [
+                    ['Ngắn hạn', p.goals.short],
+                    ['Dài hạn', p.goals.long],
+                  ] as const
+                )
+                  .filter(([, gs]) => gs.length > 0)
+                  .map(([label, gs]) => (
+                    <div key={label} className="grid content-start gap-2">
+                      <h3 className="text-sm font-medium tracking-normal text-muted-foreground">{label}</h3>
+                      <ul className={list}>
+                        {gs.map((g) => (
+                          <li key={g} className="text-foreground">
+                            {g}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+              </div>
+            </Section>
+          )}
+        </div>
       </article>
     </div>
   )

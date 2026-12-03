@@ -2,7 +2,10 @@ import type { Metadata } from 'next'
 import { gte } from 'drizzle-orm'
 import { db } from '@/db'
 import { habitLogs } from '@/db/schema'
+import { AdminHead } from '@/components/admin/AdminHead'
 import { HabitToggle } from '@/components/admin/HabitToggle'
+import { Card } from '@/components/ui/card'
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { requireOwner } from '@/lib/auth/server'
 import { getVisible } from '@/lib/visibility'
 
@@ -24,37 +27,39 @@ export default async function HabitLog() {
 
   return (
     <>
-      <h1 className="mb-lg">Log thói quen</h1>
+      <AdminHead title="Log thói quen" description={`Đánh dấu thói quen đã làm trong ${DAYS} ngày gần nhất. Chỉ chủ sổ tay thấy trang này.`} />
       {habits.length === 0 ? (
-        <p>Chưa có thói quen nào. Tạo trong mục Thói quen.</p>
+        <p className="rounded-xl border border-dashed border-border p-8 text-muted-foreground">Chưa có thói quen nào. Tạo trong mục Thói quen.</p>
       ) : (
-        <div className="overflow-x-auto">
-          <table>
-            <caption className="visually-hidden">{DAYS} ngày gần nhất</caption>
-            <thead>
-              <tr>
-                <th scope="col">Ngày</th>
+        <Card className="py-2">
+          <Table>
+            <TableCaption className="sr-only">{DAYS} ngày gần nhất</TableCaption>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="pl-4">Ngày</TableHead>
                 {habits.map((h) => (
-                  <th scope="col" key={h.slug}>
+                  <TableHead key={h.slug} className="text-center">
                     {h.data.name}
-                  </th>
+                  </TableHead>
                 ))}
-              </tr>
-            </thead>
-            <tbody>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {days.map((d) => (
-                <tr key={d}>
-                  <th scope="row">{d}</th>
+                <TableRow key={d}>
+                  <TableHead scope="row" className="pl-4 font-normal text-foreground tabular-nums">
+                    {d}
+                  </TableHead>
                   {habits.map((h) => (
-                    <td key={h.slug} className="text-center">
+                    <TableCell key={h.slug} className="text-center">
                       <HabitToggle date={d} habit={h.slug} done={done.has(`${d}|${h.slug}`)} label={`${h.data.name} ngày ${d}`} />
-                    </td>
+                    </TableCell>
                   ))}
-                </tr>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </TableBody>
+          </Table>
+        </Card>
       )}
     </>
   )

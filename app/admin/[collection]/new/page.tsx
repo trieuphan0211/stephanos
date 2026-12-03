@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { AdminHead } from '@/components/admin/AdminHead'
 import { EntryForm } from '@/components/admin/EntryForm'
 import { formProps } from '@/lib/admin/form-props'
 import { requireOwner } from '@/lib/auth/server'
@@ -21,7 +22,7 @@ export default async function NewEntry({ params }: PageProps<'/admin/[collection
   })
   return (
     <>
-      <h1 className="mb-lg">Tạo mới trong {COLLECTIONS[collection].label}</h1>
+      <AdminHead title={`Tạo mới trong ${COLLECTIONS[collection].label}`} />
       <EntryForm
         {...formProps(collection, {
           tags: common.success ? common.data.tags : [],

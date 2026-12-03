@@ -6,11 +6,11 @@ import { publicTags } from '@/lib/public'
 
 export const metadata: Metadata = { title: 'Tags', description: 'Mọi tag trong sổ tay Stephanos.' }
 
-/** Mọi tag công khai: bảng nhiều cột, mỗi hàng một tag và số mục, nhiều nhất trước. */
+/** Mọi tag công khai: lưới ô bấm được, mỗi ô một tag và số mục, nhiều nhất trước. */
 export default async function TagsPage() {
   const tags = await publicTags()
   return (
-    <div className="container-page pt-2xl pb-(--section-gap-s)">
+    <div className="container-page pt-10 pb-(--section-gap-s) lg:pt-14">
       <PageHead
         crumbs={[{ label: 'Stephanos', href: '/' }]}
         title="Tags"
@@ -18,20 +18,21 @@ export default async function TagsPage() {
         count={tags.length > 0 ? { value: tags.length, unit: 'tag' } : undefined}
       />
       {tags.length === 0 ? (
-        <p className="standfirst">Chưa có tag nào.</p>
+        <p className="text-muted-foreground">Chưa có tag nào.</p>
       ) : (
-        <ul aria-label="Tags" className="-mx-md grid grid-cols-1 gap-x-(--gap-columns) border-t border-rule-2 sm:grid-cols-2 lg:grid-cols-3">
+        <ul aria-label="Tags" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {tags.map(({ tag, count }) => (
-            <li key={tag} className="relative border-b border-rule transition-colors duration-(--dur-short) ease-out has-[a:hover]:bg-paper-2 has-[a:focus-visible]:bg-paper-2">
+            <li key={tag}>
               <Link
                 href={tagHref(tag)}
-                className="flex items-baseline justify-between gap-md px-md py-md text-ink no-underline focus-visible:-outline-offset-2"
+                data-slot="tag-tile"
+                className="flex h-full items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3.5 text-foreground transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-brand/50"
               >
-                <span className="text-lg">
-                  <span className="text-muted-foreground">#</span>
+                <span className="min-w-0 truncate font-medium">
+                  <span className="text-brand">#</span>
                   {tag}
                 </span>
-                <span className="tabular text-sm text-muted-foreground">{count} mục</span>
+                <span className="shrink-0 text-sm text-muted-foreground tabular-nums">{count}</span>
               </Link>
             </li>
           ))}

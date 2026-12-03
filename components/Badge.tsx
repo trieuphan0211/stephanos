@@ -1,18 +1,17 @@
-/** Nhãn trạng thái nhỏ bằng chữ (không dùng emoji làm icon). */
+import { Badge as UiBadge } from '@/components/ui/badge'
+import { cn } from '@/lib/utils'
+
+/** Nhãn trạng thái (riêng tư, nháp, công khai...) dựng trên Badge của shadcn. Chữ, không emoji. */
 const TONE = {
-  neutral: 'bg-paper-3 text-ink-2',
-  // Riêng tư: khối mực sáng, đọc được ngay.
-  private: 'bg-ink text-paper',
+  neutral: 'border-transparent bg-secondary text-secondary-foreground',
+  // Riêng tư: khối mực đảo màu, đọc được ngay.
+  private: 'border-transparent bg-foreground text-background',
   // Nháp: viền đứt.
-  draft: 'border border-dashed border-rule-2 text-ink',
+  draft: 'border-dashed border-border-strong bg-transparent text-foreground',
   // Xanh ngọc: tối đa một nhãn mỗi màn hình.
-  accent: 'bg-brand text-brand-foreground',
+  accent: 'border-transparent bg-brand text-brand-foreground',
 } as const
 
 export function Badge({ tone = 'neutral', children }: { tone?: keyof typeof TONE; children: React.ReactNode }) {
-  return (
-    <span className={`face-label inline-block shrink-0 px-xs text-xs leading-[1.7] whitespace-nowrap ${TONE[tone]}`}>
-      {children}
-    </span>
-  )
+  return <UiBadge className={cn('shrink-0 font-medium', TONE[tone])}>{children}</UiBadge>
 }

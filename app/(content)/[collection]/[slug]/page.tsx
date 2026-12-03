@@ -4,6 +4,7 @@ import { EntryExtras, EntryFacts, entryDescription } from '@/components/EntryMet
 import { Markdown } from '@/components/Markdown'
 import { PageHead } from '@/components/PageHead'
 import { TagList } from '@/components/TagList'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { DISPLAY, REFERENCES, summaryText } from '@/lib/display'
 import { publicSlugs, renderPublicMarkdown } from '@/lib/public'
 import { COLLECTION_NAMES, COLLECTIONS, isCollectionName, type CollectionName } from '@/lib/schemas/collections'
@@ -48,7 +49,7 @@ export default async function EntryPage({ params }: PageProps<'/[collection]/[sl
   const html = await renderPublicMarkdown(e.body)
 
   return (
-    <div className="container-page pt-2xl pb-(--section-gap-s)">
+    <div className="container-page pt-10 pb-(--section-gap-s) lg:pt-14">
       <article>
         <PageHead
           crumbs={[{ label: 'Stephanos', href: '/' }, { label: COLLECTIONS[e.collection].label, href: `/${e.collection}` }]}
@@ -56,14 +57,23 @@ export default async function EntryPage({ params }: PageProps<'/[collection]/[sl
           aside={e.date && <time dateTime={e.date}>{e.date}</time>}
           standfirst={entryDescription(data)}
         />
-        <div className="grid grid-cols-1 items-start gap-2xl lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:gap-x-(--gap-columns)">
-          <div className="grid min-w-0 grid-cols-1 gap-2xl">
+        <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:gap-x-12">
+          <div className="grid min-w-0 grid-cols-1 gap-12">
             <Markdown html={html} />
             <EntryExtras data={data} />
           </div>
-          <aside className="grid min-w-0 grid-cols-1 gap-lg bg-paper-2 p-lg lg:sticky lg:top-[calc(64px+var(--spacing-lg))]" aria-label="Thông tin">
-            <EntryFacts collection={e.collection} data={data} publicRefs={publicRefs} />
-            <TagList tags={e.tags} />
+          <aside aria-labelledby="facts" className="min-w-0 lg:sticky lg:top-24">
+            <Card className="gap-4">
+              <CardHeader>
+                <CardTitle id="facts" className="text-base font-semibold">
+                  Thông tin
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="grid gap-6">
+                <EntryFacts collection={e.collection} data={data} publicRefs={publicRefs} />
+                <TagList tags={e.tags} />
+              </CardContent>
+            </Card>
           </aside>
         </div>
       </article>

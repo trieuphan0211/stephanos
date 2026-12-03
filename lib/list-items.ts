@@ -28,3 +28,7 @@ export function facetDefs(c: CollectionName, items: ListItem[]): FacetDef[] {
     })
     .filter((f) => f.options.length > 1)
 }
+
+/** Collection hiển thị dạng lưới card (có mô tả, tác giả, ảnh bìa...); còn lại dạng hàng. */
+const CARD_VIEW: ReadonlySet<CollectionName> = new Set(['projects', 'papers', 'concepts', 'learning', 'blog', 'books', 'media', 'travel', 'achievements'])
+export const viewFor = (c: CollectionName): 'cards' | 'rows' => (CARD_VIEW.has(c) ? 'cards' : 'rows')

@@ -82,7 +82,7 @@ export function EntryFacts({
   )
   if (rows.length === 0 && records.length === 0) return null
   return (
-    <div className="grid gap-xl">
+    <div className="grid gap-6">
       {rows.length > 0 && (
         <dl className="meta">
           {rows.map((r) => (
@@ -120,10 +120,10 @@ export function EntryExtras({ data }: { data: Record<string, unknown> }) {
   const bibtex = typeof data.bibtex === 'string' && data.bibtex ? data.bibtex : undefined
   if (keyResults.length === 0 && quotes.length === 0 && !bibtex) return null
   return (
-    <div className="grid min-w-0 max-w-prose grid-cols-1 gap-2xl">
+    <div className="grid min-w-0 max-w-prose grid-cols-1 gap-12">
       {keyResults.length > 0 && (
         <section aria-labelledby="kr" className="min-w-0">
-          <h2 id="kr" className="mb-md text-2xl">{fieldLabel('keyResults')}</h2>
+          <h2 id="kr" className="mb-4 text-2xl">{fieldLabel('keyResults')}</h2>
           <ul className="kr">
             {keyResults.map((kr) => (
               <li key={kr.text}>
@@ -136,15 +136,15 @@ export function EntryExtras({ data }: { data: Record<string, unknown> }) {
       )}
       {quotes.length > 0 && (
         <section aria-labelledby="quotes" className="min-w-0">
-          <h2 id="quotes" className="mb-md text-2xl">{fieldLabel('quotes')}</h2>
+          <h2 id="quotes" className="mb-4 text-2xl">{fieldLabel('quotes')}</h2>
           {quotes.map((q) => (
-            <blockquote key={q} className="mb-md text-lead leading-[1.45] text-ink italic">{q}</blockquote>
+            <blockquote key={q} className="mb-4 border-l-2 border-brand pl-5 font-serif text-lead leading-[1.45] text-foreground italic">{q}</blockquote>
           ))}
         </section>
       )}
       {bibtex && (
         <section aria-labelledby="bibtex" className="min-w-0">
-          <h2 id="bibtex" className="mb-md text-2xl">BibTeX</h2>
+          <h2 id="bibtex" className="mb-4 text-2xl">BibTeX</h2>
           <pre>
             <code>{bibtex}</code>
           </pre>

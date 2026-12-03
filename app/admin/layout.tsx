@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
-import { AdminNav, type AdminNavGroup } from '@/components/admin/AdminNav'
+import { AdminMobileNav, AdminNav, type AdminNavGroup } from '@/components/admin/AdminNav'
+import { Card } from '@/components/ui/card'
 import { SignOutButton } from '@/components/admin/AuthButtons'
 import { COLLECTION_NAMES, COLLECTIONS } from '@/lib/schemas/collections'
 import { SECTION_LABEL, SECTIONS } from '@/lib/sections'
@@ -34,28 +35,19 @@ const GROUPS: AdminNavGroup[] = [
 
 export default function AdminLayout({ children }: LayoutProps<'/admin'>) {
   return (
-    <div className="admin container-page grid grid-cols-1 gap-xl pt-xl pb-3xl lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-2xl">
+    <div className="container-page grid grid-cols-1 gap-6 pt-8 pb-24 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-10">
       <aside className="min-w-0">
-        {/* Màn hình nhỏ: menu gập trong <details>. Màn hình lớn: sidebar cố định. */}
-        <details className="border-y border-rule-2 lg:hidden">
-          <summary className="flex min-h-11 cursor-pointer items-center text-ink">Menu quản trị</summary>
-          <div className="pt-sm pb-lg">
-            <AdminNav groups={GROUPS} />
-          </div>
-        </details>
-        <div className="hidden lg:sticky lg:top-lg lg:grid lg:gap-lg">
+        <AdminMobileNav groups={GROUPS} footer={<SignOutButton className="justify-start" />} />
+        <Card className="hidden gap-4 px-2 py-4 lg:sticky lg:top-24 lg:grid lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
           <AdminNav groups={GROUPS} />
-          <div>
-            <SignOutButton />
+          <div className="border-t border-border px-1 pt-3">
+            <SignOutButton className="w-full justify-start" />
           </div>
-        </div>
+        </Card>
       </aside>
       <div className="min-w-0">
         {/* Trang admin đọc session (request-time) nên phải nằm trong Suspense khi bật Cache Components. */}
         <Suspense fallback={<p className="text-muted-foreground">Đang tải…</p>}>{children}</Suspense>
-        <div className="mt-2xl lg:hidden">
-          <SignOutButton />
-        </div>
       </div>
     </div>
   )

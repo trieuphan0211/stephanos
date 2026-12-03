@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { EntryList } from '@/components/EntryList'
 import { PageHead } from '@/components/PageHead'
-import { toListItem } from '@/lib/list-items'
+import { Badge } from '@/components/ui/badge'
+import { toListItem, viewFor } from '@/lib/list-items'
 import { publicByTag, publicTags } from '@/lib/public'
 import { COLLECTION_NAMES, COLLECTIONS } from '@/lib/schemas/collections'
 
@@ -29,25 +30,30 @@ export default async function TagPage({ params }: PageProps<'/tags/[tag]'>) {
   const entries = await publicByTag(tag)
   if (entries.length === 0) notFound()
   return (
-    <div className="container-page pt-2xl pb-(--section-gap-s)">
+    <div className="container-page pt-10 pb-(--section-gap-s) lg:pt-14">
       <PageHead
         crumbs={[
           { label: 'Stephanos', href: '/' },
           { label: 'Tags', href: '/tags' },
         ]}
         title={`#${tag}`}
-        aside={`${entries.length} mục`}
+        count={{ value: entries.length, unit: 'mục' }}
       />
-      <div className="grid gap-(--section-gap-s)">
+      <div className="grid gap-14">
         {COLLECTION_NAMES.map((c) => {
           const items = entries.filter((e) => e.collection === c).map((e) => toListItem(e))
           if (items.length === 0) return null
           return (
-            <section key={c} aria-labelledby={`tag-${c}`} className="grid gap-lg">
-              <h2 id={`tag-${c}`} className="max-w-none border-t border-rule-2 pt-md text-2xl">
-                {COLLECTIONS[c].label}
-              </h2>
-              <EntryList items={items} facets={[]} headingLevel={3} />
+            <section key={c} aria-labelledby={`tag-${c}`} className="grid gap-5">
+              <div className="flex items-center gap-3">
+                <h2 id={`tag-${c}`} className="text-2xl">
+                  {COLLECTIONS[c].label}
+                </h2>
+                <Badge variant="secondary" className="tabular-nums">
+                  {items.length}
+                </Badge>
+              </div>
+              <EntryList items={items} facets={[]} headingLevel={3} view={viewFor(c)} />
             </section>
           )
         })}

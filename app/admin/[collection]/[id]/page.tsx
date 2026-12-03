@@ -2,7 +2,12 @@ import type { Metadata, Route } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { deleteEntryAction } from '@/app/admin/actions'
+import { ArrowLeftIcon, CheckIcon, ExternalLinkIcon } from 'lucide-react'
+import { AdminHead } from '@/components/admin/AdminHead'
 import { EntryForm } from '@/components/admin/EntryForm'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { formProps } from '@/lib/admin/form-props'
 import { requireOwner } from '@/lib/auth/server'
 import { COLLECTIONS, isCollectionName } from '@/lib/schemas/collections'
@@ -22,21 +27,32 @@ export default async function EditEntry({ params, searchParams }: PageProps<'/ad
 
   return (
     <>
-      <ul className="mb-sm flex flex-wrap gap-x-lg gap-y-xs text-sm">
-        <li>
-          <Link href={`/admin/${collection}` as Route}>Danh sách {COLLECTIONS[collection].label}</Link>
-        </li>
-        {isEntryPublic(entry) && (
-          <li>
-            <Link href={`/${collection}/${entry.slug}` as Route}>Xem trang công khai</Link>
-          </li>
-        )}
-      </ul>
-      <h1 className="mb-lg">{entry.title}</h1>
+      <AdminHead
+        title={entry.title}
+        above={
+          <>
+            <Button asChild variant="ghost" size="sm" className="-ml-2.5 text-muted-foreground">
+              <Link href={`/admin/${collection}` as Route}>
+                <ArrowLeftIcon aria-hidden="true" />
+                {COLLECTIONS[collection].label}
+              </Link>
+            </Button>
+            {isEntryPublic(entry) && (
+              <Button asChild variant="ghost" size="sm" className="text-muted-foreground">
+                <Link href={`/${collection}/${entry.slug}` as Route}>
+                  <ExternalLinkIcon aria-hidden="true" />
+                  Xem trang công khai
+                </Link>
+              </Button>
+            )}
+          </>
+        }
+      />
       {saved && (
-        <p role="status" className="admin-status mb-lg">
-          Đã lưu.
-        </p>
+        <Alert role="status" className="mb-6 max-w-[52rem] border-brand/40 text-brand">
+          <CheckIcon aria-hidden="true" />
+          <AlertDescription className="text-brand">Đã lưu.</AlertDescription>
+        </Alert>
       )}
       <EntryForm
         {...formProps(collection, {
@@ -50,19 +66,28 @@ export default async function EditEntry({ params, searchParams }: PageProps<'/ad
           body: entry.body,
         })}
       />
-      <form action={deleteEntryAction} className="mt-2xl max-w-[52rem] border-t border-rule-2 pt-lg">
-        <input type="hidden" name="collection" value={collection} />
-        <input type="hidden" name="id" value={entry.id} />
-        <details>
-          <summary className="cursor-pointer text-ink">Xóa mục này</summary>
-          <div className="mt-md grid justify-items-start gap-sm">
-            <p>Xóa cả file .md trong storage. Không hoàn tác được.</p>
-            <button type="submit" className="danger">
-              Xóa vĩnh viễn
-            </button>
-          </div>
-        </details>
-      </form>
+      <Card className="mt-10 max-w-[52rem] gap-4 border-destructive/40 ring-destructive/30">
+        <CardHeader>
+          <CardTitle>
+            <h2 className="text-lg tracking-normal text-destructive">Xóa mục này</h2>
+          </CardTitle>
+          <CardDescription>Xóa cả file .md trong storage. Không hoàn tác được.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form action={deleteEntryAction}>
+            <input type="hidden" name="collection" value={collection} />
+            <input type="hidden" name="id" value={entry.id} />
+            <details className="group">
+              <summary className="w-fit cursor-pointer list-none rounded-md border border-destructive/50 px-3 py-2 text-sm text-destructive transition-colors hover:bg-destructive/10 group-open:mb-3">
+                Tôi muốn xóa mục này
+              </summary>
+              <Button type="submit" variant="destructive">
+                Xóa vĩnh viễn
+              </Button>
+            </details>
+          </form>
+        </CardContent>
+      </Card>
     </>
   )
 }

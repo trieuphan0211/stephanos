@@ -165,9 +165,6 @@
   --text-display-s: clamp(2.25rem, 3vw + 1rem, 3.25rem);
   --text-display: clamp(2.5rem, 4.5vw + 1rem, 4.75rem);
 
-  --spacing-3xs: 2px; --spacing-2xs: 4px; --spacing-xs: 8px; --spacing-sm: 12px; --spacing-md: 16px; --spacing-lg: 24px;
-  --spacing-xl: 40px; --spacing-2xl: 64px; --spacing-3xl: 96px; --spacing-4xl: 144px;
-
   --container-page: 1280px;
   --container-prose: 68ch;
 
@@ -176,6 +173,9 @@
 }
 
 :root {
+  /* Thang khoảng cách riêng cho CSS viết tay. KHÔNG đặt trong @theme: --spacing-sm/xl... sẽ đè max-w-sm/xl của Tailwind. */
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px;
+  --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
   --dur-micro: 120ms; --dur-short: 200ms; --dur-long: 420ms;
   --gutter: 40px; --gap-columns: 32px; --section-gap-s: 96px; --section-gap: 128px;
   --z-dropdown: 100; --z-sticky-nav: 300; --z-toast: 500;

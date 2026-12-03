@@ -1,8 +1,17 @@
 'use client'
 
+import { EyeIcon, PencilIcon, SaveIcon } from 'lucide-react'
 import { useActionState, useState, useTransition } from 'react'
 import { previewAction, saveEntryAction, type FormState } from '@/app/admin/actions'
 import { Badge } from '@/components/Badge'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import { Textarea } from '@/components/ui/textarea'
 import type { FieldSpec } from '@/lib/admin/fields'
 
 export type EntryFormProps = {
@@ -15,6 +24,47 @@ export type EntryFormProps = {
   alwaysPrivate: boolean
 }
 
+/** Nhóm trường: một Card có tiêu đề (không card lồng card). */
+function Group({ title, children, action }: { title: string; children: React.ReactNode; action?: React.ReactNode }) {
+  return (
+    <Card className="gap-5">
+      <CardHeader className="flex flex-wrap items-center justify-between gap-3">
+        <CardTitle>
+          <h2 className="text-base font-semibold tracking-normal">{title}</h2>
+        </CardTitle>
+        {action}
+      </CardHeader>
+      <CardContent className="grid gap-5">{children}</CardContent>
+    </Card>
+  )
+}
+
+/** Một trường: nhãn phía trên, gợi ý nhỏ bên cạnh nhãn. */
+function FieldRow({ id, label, hint, children }: { id: string; label: React.ReactNode; hint?: string; children: React.ReactNode }) {
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor={id} className="flex flex-wrap items-baseline gap-x-2">
+        {label}
+        {hint && <span className="text-xs font-normal text-muted-foreground">{hint}</span>}
+      </Label>
+      {children}
+    </div>
+  )
+}
+
+function CheckRow({ id, name, defaultChecked, children }: { id: string; name: string; defaultChecked: boolean; children: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-2.5">
+      <Checkbox id={id} name={name} defaultChecked={defaultChecked} />
+      <Label htmlFor={id} className="font-normal text-foreground">
+        {children}
+      </Label>
+    </div>
+  )
+}
+
+const control = 'h-10'
+
 export function EntryForm(p: EntryFormProps) {
   const [state, action, saving] = useActionState<FormState, FormData>(saveEntryAction, undefined)
   const [body, setBody] = useState(p.body)
@@ -22,90 +72,103 @@ export function EntryForm(p: EntryFormProps) {
   const [previewing, startPreview] = useTransition()
 
   return (
-    <form action={action} className="admin-form">
+    <form action={action} className="grid max-w-[52rem] gap-6">
       <input type="hidden" name="collection" value={p.collection} />
       {p.id && <input type="hidden" name="id" value={p.id} />}
 
       {state?.error && (
-        <div role="alert" className="admin-error">
-          <strong>{state.error}</strong>
+        <Alert variant="destructive">
+          <AlertTitle>{state.error}</AlertTitle>
           {state.issues && (
-            <ul>
-              {state.issues.map((i) => (
-                <li key={i}>{i}</li>
-              ))}
-            </ul>
+            <AlertDescription>
+              <ul className="list-disc pl-5">
+                {state.issues.map((i) => (
+                  <li key={i}>{i}</li>
+                ))}
+              </ul>
+            </AlertDescription>
           )}
-        </div>
+        </Alert>
       )}
 
-      <fieldset className="admin-fieldset">
-        <legend>Chung</legend>
-        <label>
-          Tiêu đề *
-          <input name="title" defaultValue={p.common.title} required />
-        </label>
-        <label>
-          Slug <small>(bỏ trống để tự sinh từ tiêu đề)</small>
-          <input name="slug" defaultValue={p.common.slug} pattern="[a-z0-9]+(-[a-z0-9]+)*" />
-        </label>
-        <label>
-          Tags <small>(cách nhau bằng dấu phẩy)</small>
-          <input name="tags" defaultValue={p.common.tags} />
-        </label>
-        {p.alwaysPrivate ? (
-          <p className="flex items-center gap-xs text-ink"><Badge tone="private">riêng tư</Badge> Collection này luôn private: khách không bao giờ thấy.</p>
-        ) : (
-          <label className="check">
-            <input type="checkbox" name="private" defaultChecked={p.common.private} /> Riêng tư (khách không thấy)
-          </label>
-        )}
-        <label className="check">
-          <input type="checkbox" name="draft" defaultChecked={p.common.draft} /> Bản nháp
-        </label>
-      </fieldset>
+      <Group title="Chung">
+        <FieldRow id="f-title" label="Tiêu đề *">
+          <Input id="f-title" name="title" defaultValue={p.common.title} required className={control} />
+        </FieldRow>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <FieldRow id="f-slug" label="Slug" hint="bỏ trống để tự sinh">
+            <Input id="f-slug" name="slug" defaultValue={p.common.slug} pattern="[a-z0-9]+(-[a-z0-9]+)*" className={control} />
+          </FieldRow>
+          <FieldRow id="f-tags" label="Tags" hint="cách nhau bằng dấu phẩy">
+            <Input id="f-tags" name="tags" defaultValue={p.common.tags} className={control} />
+          </FieldRow>
+        </div>
+        <div className="flex flex-wrap gap-x-8 gap-y-3">
+          {p.alwaysPrivate ? (
+            <p className="flex items-center gap-2 text-sm text-foreground">
+              <Badge tone="private">riêng tư</Badge> Collection này luôn private: khách không bao giờ thấy.
+            </p>
+          ) : (
+            <CheckRow id="f-private" name="private" defaultChecked={p.common.private}>
+              Riêng tư (khách không thấy)
+            </CheckRow>
+          )}
+          <CheckRow id="f-draft" name="draft" defaultChecked={p.common.draft}>
+            Bản nháp
+          </CheckRow>
+        </div>
+      </Group>
 
-      <fieldset className="admin-fieldset">
-        <legend>Thông tin</legend>
-        {p.specs.map((s) => (
-          <Field key={s.name} spec={s} value={p.values[s.name] ?? ''} />
-        ))}
-      </fieldset>
+      {p.specs.length > 0 && (
+        <Group title="Thông tin">
+          {p.specs.map((s) => (
+            <Field key={s.name} spec={s} value={p.values[s.name] ?? ''} />
+          ))}
+        </Group>
+      )}
 
-      <fieldset className="admin-fieldset">
-        <legend>Thân bài (Markdown)</legend>
-        <div className="admin-toolbar">
-          <button
+      <Group
+        title="Thân bài (Markdown)"
+        action={
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
+            className="h-8"
             onClick={() =>
               preview === null ? startPreview(async () => setPreview(await previewAction(body))) : setPreview(null)
             }
             disabled={previewing}
           >
+            {preview === null ? <EyeIcon aria-hidden="true" /> : <PencilIcon aria-hidden="true" />}
             {preview === null ? (previewing ? 'Đang render…' : 'Xem trước') : 'Sửa tiếp'}
-          </button>
-          <small>Công thức KaTeX: $…$ hoặc $…$. Liên kết concept: [[slug]]</small>
-        </div>
+          </Button>
+        }
+      >
+        <p className="-mt-2 text-xs text-muted-foreground">Công thức KaTeX: $…$ hoặc $$…$$. Liên kết concept: [[slug]]</p>
         {/* Giữ textarea trong DOM khi xem trước để form vẫn gửi đi thân bài */}
-        <textarea
+        <Textarea
           name="body"
+          aria-label="Thân bài"
           value={body}
           onChange={(e) => setBody(e.target.value)}
           rows={22}
-          className="code"
+          className="min-h-96 font-mono text-sm leading-relaxed"
           hidden={preview !== null}
           spellCheck={false}
         />
         {preview !== null && (
           // HTML do pipeline server render (đã bỏ raw HTML và URL nguy hiểm).
-          <div className="admin-preview prose" dangerouslySetInnerHTML={{ __html: preview }} />
+          <div className="prose max-w-none overflow-x-auto rounded-lg border border-border bg-background p-6" dangerouslySetInnerHTML={{ __html: preview }} />
         )}
-      </fieldset>
+      </Group>
 
-      <div className="flex flex-wrap gap-sm">
-        <button type="submit" disabled={saving}>
+      {/* Thanh lưu dính đáy khi cuộn form dài. */}
+      <div className="sticky bottom-4 z-10 flex justify-end">
+        <Button type="submit" size="lg" disabled={saving} className="h-11 px-6 text-base shadow-lg shadow-umbra/20">
+          <SaveIcon aria-hidden="true" />
           {saving ? 'Đang lưu…' : 'Lưu'}
-        </button>
+        </Button>
       </div>
     </form>
   )
@@ -113,63 +176,58 @@ export function EntryForm(p: EntryFormProps) {
 
 function Field({ spec, value }: { spec: FieldSpec; value: string }) {
   const name = `d.${spec.name}`
-  const label = (
-    <>
-      {spec.name}
-      {spec.required && ' *'}
-      {spec.kind === 'list' && <small> (mỗi dòng một mục)</small>}
-      {spec.kind === 'yaml' && <small> (YAML)</small>}
-    </>
-  )
+  const id = `f-d-${spec.name}`
+  const label = `${spec.name}${spec.required ? ' *' : ''}`
+  const hint = spec.kind === 'list' ? 'mỗi dòng một mục' : spec.kind === 'yaml' ? 'YAML' : undefined
   switch (spec.kind) {
     case 'checkbox':
       return (
-        <label className="check">
-          <input type="checkbox" name={name} defaultChecked={value === 'on'} /> {spec.name}
-        </label>
+        <CheckRow id={id} name={name} defaultChecked={value === 'on'}>
+          {spec.name}
+        </CheckRow>
       )
     case 'select':
       return (
-        <label>
-          {label}
-          <select name={name} defaultValue={value} required={spec.required}>
-            {!spec.required && <option value="">(không)</option>}
+        <FieldRow id={id} label={label}>
+          <NativeSelect id={id} name={name} defaultValue={value} required={spec.required} className="w-full [&_select]:h-10">
+            {!spec.required && <NativeSelectOption value="">(không)</NativeSelectOption>}
             {spec.options?.map((o) => (
-              <option key={o}>{o}</option>
+              <NativeSelectOption key={o}>{o}</NativeSelectOption>
             ))}
-          </select>
-        </label>
+          </NativeSelect>
+        </FieldRow>
       )
     case 'textarea':
     case 'list':
     case 'yaml':
       return (
-        <label>
-          {label}
-          <textarea
+        <FieldRow id={id} label={label} hint={hint}>
+          <Textarea
+            id={id}
             name={name}
             defaultValue={value}
             rows={spec.kind === 'textarea' ? 3 : 4}
             required={spec.required && spec.kind === 'textarea'}
             spellCheck={spec.kind === 'textarea'}
-            className={spec.kind === 'yaml' ? 'code' : undefined}
+            className={spec.kind === 'yaml' ? 'font-mono text-sm' : undefined}
           />
-        </label>
+        </FieldRow>
       )
     default:
       return (
-        <label>
-          {label}
-          <input
+        <FieldRow id={id} label={label}>
+          <Input
+            id={id}
             name={name}
             defaultValue={value}
             required={spec.required}
+            className={control}
             type={spec.kind === 'date' ? 'date' : spec.kind === 'url' ? 'url' : spec.kind === 'number' ? 'number' : 'text'}
             min={spec.min}
             max={spec.max}
             step={spec.kind === 'number' ? (spec.integer ? 1 : 'any') : undefined}
           />
-        </label>
+        </FieldRow>
       )
   }
 }
