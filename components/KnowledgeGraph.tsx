@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 
 export type GraphNodeInput = { href: string; title: string; kind: string; tags: string[] }
 
-type Node3 = { x: number; y: number; z: number; entry?: GraphNodeInput; tag?: string }
+type Node3 = { x: number; y: number; z: number; entry?: GraphNodeInput; tag?: string; weight: number }
 type Projected = { sx: number; sy: number; depth: number; scale: number; node: Node3 }
 
 // Đồ thị 3D của sổ tay: mỗi entry công khai là một điểm trên mặt cầu, mỗi tag là một điểm bên trong,
@@ -43,7 +43,7 @@ function buildGraph(entries: GraphNodeInput[]) {
   const pts = fibonacciSphere(entries.length)
   const nodes: Node3[] = entries.map((e, i) => {
     const [x, y, z] = pts[i] ?? [0, 0, 0]
-    return { x, y, z, entry: e }
+    return { x, y, z, entry: e, weight: e.tags.length }
   })
   const byTag = new Map<string, number[]>()
   entries.forEach((e, i) => e.tags.forEach((t) => byTag.set(t, [...(byTag.get(t) ?? []), i])))
@@ -57,7 +57,7 @@ function buildGraph(entries: GraphNodeInput[]) {
     }
     const len = Math.hypot(x, y, z) || 1
     const r = idx.length > 1 ? 0.55 : 0.78
-    const ti = nodes.push({ x: (x / len) * r, y: (y / len) * r, z: (z / len) * r, tag }) - 1
+    const ti = nodes.push({ x: (x / len) * r, y: (y / len) * r, z: (z / len) * r, tag, weight: idx.length }) - 1
     for (const i of idx) edges.push([i, ti])
   }
   return { nodes, edges, tagCount: byTag.size }
@@ -87,7 +87,7 @@ export function KnowledgeGraph({ entries }: { entries: GraphNodeInput[] }) {
     const { nodes, edges } = buildGraph(entries)
 
     // Màu đọc từ token; đọc lại khi đổi sáng/tối (class "dark" trên <html> thay đổi).
-    const C = { ink: '', muted: '', rule: '', accent: '' }
+    const C = { ink: '', muted: '', rule: '', accent: '', card: '', border: '' }
     let font = ''
     const readColors = () => {
       const css = getComputedStyle(wrap)
@@ -96,6 +96,8 @@ export function KnowledgeGraph({ entries }: { entries: GraphNodeInput[] }) {
       C.muted = color('--muted-foreground')
       C.rule = color('--border-strong')
       C.accent = color('--brand')
+      C.card = color('--card')
+      C.border = color('--border')
       font = css.fontFamily
     }
     readColors()
@@ -137,14 +139,60 @@ export function KnowledgeGraph({ entries }: { entries: GraphNodeInput[] }) {
       })
     }
 
+    // Hình chữ nhật của các nhãn đã đặt trong khung hình này (để nhãn không đè nhau).
+    let placed: { x: number; y: number; w: number; h: number }[] = []
+    const fits = (r: { x: number; y: number; w: number; h: number }) =>
+      r.x >= 4 && r.y >= 4 && r.x + r.w <= w - 4 && r.y + r.h <= h - 4 &&
+      !placed.some((q) => r.x < q.x + q.w + 4 && r.x + r.w + 4 > q.x && r.y < q.y + q.h + 3 && r.y + r.h + 3 > q.y)
+
+    /** Nhãn dạng viên: nền card, viền mảnh. Trả về false nếu không còn chỗ (bị bỏ qua). */
+    function pill(text: string, x: number, y: number, opts: { size: number; weight: number; color: string; alpha: number; force?: boolean }) {
+      const c = ctx!
+      c.font = `${opts.weight} ${opts.size}px ${font}`
+      const tw = c.measureText(text).width
+      const ph = opts.size + 8
+      // Thử bên phải, bên trái, phía trên, phía dưới điểm.
+      const tries = [
+        { x: x + 9, y: y - ph / 2 },
+        { x: x - 9 - tw - 14, y: y - ph / 2 },
+        { x: x - (tw + 14) / 2, y: y - ph - 8 },
+        { x: x - (tw + 14) / 2, y: y + 8 },
+      ]
+      let r = null
+      for (const t of tries) {
+        const cand = { x: t.x, y: t.y, w: tw + 14, h: ph }
+        if (fits(cand)) { r = cand; break }
+      }
+      if (!r) {
+        if (!opts.force) return false
+        const t = tries[0]!
+        r = { x: Math.max(4, Math.min(w - tw - 18, t.x)), y: Math.max(4, Math.min(h - ph - 4, t.y)), w: tw + 14, h: ph }
+      }
+      placed.push(r)
+      c.globalAlpha = opts.alpha
+      c.fillStyle = C.card
+      c.strokeStyle = C.border
+      c.lineWidth = 1
+      c.beginPath()
+      c.roundRect(r.x, r.y, r.w, r.h, ph / 2)
+      c.fill()
+      c.stroke()
+      c.fillStyle = opts.color
+      c.textBaseline = 'middle'
+      c.fillText(text, r.x + 7, r.y + ph / 2 + 0.5)
+      return true
+    }
+
     function draw() {
       if (!w || !h) return
+      const c = ctx!
       project()
-      ctx!.clearRect(0, 0, w, h)
-      // Điểm đang trỏ: entry gần con trỏ nhất trong bán kính 16px (ưu tiên điểm phía trước).
+      c.clearRect(0, 0, w, h)
+      placed = []
+      // Điểm đang trỏ: entry gần con trỏ nhất trong bán kính 18px.
       hovered = null
       if (pointer && !drag) {
-        let best = 16 * 16
+        let best = 18 * 18
         for (const p of projected) {
           if (!p.node.entry) continue
           const d = (p.sx - pointer.x) ** 2 + (p.sy - pointer.y) ** 2
@@ -152,69 +200,91 @@ export function KnowledgeGraph({ entries }: { entries: GraphNodeInput[] }) {
         }
       }
       const hi = hovered?.node
-      // Khung cầu mờ: xích đạo và hai kinh tuyến, cho thấy chiều sâu khi xoay.
-      const cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(rotX), sx = Math.sin(rotX)
-      const R = Math.min(w, h) * 0.4
-      ctx!.strokeStyle = C.rule
-      ctx!.lineWidth = 1
-      for (const ring of [0, 1, 2]) {
-        ctx!.beginPath()
-        for (let k = 0; k <= 72; k++) {
-          const a = (k / 72) * Math.PI * 2
-          const px = ring === 2 ? 0 : Math.cos(a), py = ring === 0 ? 0 : Math.sin(a), pz = ring === 1 ? 0 : ring === 0 ? Math.sin(a) : Math.cos(a)
-          const x1 = px * cy - pz * sy
-          const z1 = px * sy + pz * cy
-          const y2 = py * cx - z1 * sx
-          const z2 = py * sx + z1 * cx
-          const sc = 2.8 / (2.8 + z2)
-          const X = w / 2 + x1 * R * sc, Y = h / 2 + y2 * R * sc
-          if (k === 0) ctx!.moveTo(X, Y)
-          else ctx!.lineTo(X, Y)
+      // Các điểm nối với điểm đang trỏ (để làm sáng, phần còn lại mờ đi).
+      const linked = new Set<Node3>()
+      if (hi) {
+        linked.add(hi)
+        for (const [a, b] of edges) {
+          const na = nodes[a], nb = nodes[b]
+          if (na === hi && nb) linked.add(nb)
+          if (nb === hi && na) linked.add(na)
         }
-        ctx!.globalAlpha = 0.28
-        ctx!.stroke()
       }
-      // Cạnh: mờ dần theo chiều sâu; cạnh của điểm đang trỏ sáng màu xanh ngọc.
-      ctx!.lineWidth = 1
+      const dim = (n: Node3) => (hi && !linked.has(n) ? 0.25 : 1)
+      const R = Math.min(w, h) * 0.4
+
+      // Quầng sáng ngọc rất nhẹ ở tâm thay cho khung dây.
+      const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, R * 1.15)
+      g.addColorStop(0, C.accent)
+      g.addColorStop(1, 'transparent')
+      c.globalAlpha = 0.07
+      c.fillStyle = g
+      c.fillRect(0, 0, w, h)
+
+      // Cạnh: đường cong nhẹ về phía tâm, mờ theo chiều sâu.
+      c.lineWidth = 1
       for (const [a, b] of edges) {
         const pa = projected[a], pb = projected[b]
         if (!pa || !pb) continue
         const on = hi !== undefined && (pa.node === hi || pb.node === hi)
-        ctx!.globalAlpha = on ? 0.95 : 0.16 + 0.34 * (1 - (pa.depth + 1) / 2)
-        ctx!.strokeStyle = on ? C.accent : C.rule
-        ctx!.beginPath()
-        ctx!.moveTo(pa.sx, pa.sy)
-        ctx!.lineTo(pb.sx, pb.sy)
-        ctx!.stroke()
+        const front = 1 - ((pa.depth + pb.depth) / 2 + 1) / 2
+        c.globalAlpha = on ? 0.9 : (0.1 + 0.3 * front) * (hi ? 0.4 : 1)
+        c.strokeStyle = on ? C.accent : C.muted
+        const mx = (pa.sx + pb.sx) / 2, my = (pa.sy + pb.sy) / 2
+        const qx = w / 2 + (mx - w / 2) * 0.82, qy = h / 2 + (my - h / 2) * 0.82
+        c.beginPath()
+        c.moveTo(pa.sx, pa.sy)
+        c.quadraticCurveTo(qx, qy, pb.sx, pb.sy)
+        c.stroke()
       }
-      // Điểm: vẽ từ xa đến gần.
+
+      // Điểm: vẽ từ xa đến gần, có quầng sáng.
       const order = [...projected].sort((p, q) => q.depth - p.depth)
-      ctx!.textBaseline = 'middle'
       for (const p of order) {
         const front = 1 - (p.depth + 1) / 2
+        const k = dim(p.node)
         if (p.node.entry) {
           const on = p.node === hi
-          ctx!.globalAlpha = on ? 1 : 0.35 + 0.65 * front
-          ctx!.fillStyle = on ? C.accent : C.ink
-          ctx!.beginPath()
-          ctx!.arc(p.sx, p.sy, (on ? 5 : 3) * p.scale, 0, Math.PI * 2)
-          ctx!.fill()
+          const r = (on ? 5.5 : 2.6 + Math.min(p.node.weight, 4) * 0.35) * p.scale
+          c.globalAlpha = (on ? 0.2 : 0.06 * front) * k
+          c.fillStyle = on ? C.accent : C.ink
+          c.beginPath()
+          c.arc(p.sx, p.sy, r * (on ? 3 : 2.4), 0, Math.PI * 2)
+          c.fill()
+          c.globalAlpha = (on ? 1 : 0.3 + 0.7 * front) * k
+          c.beginPath()
+          c.arc(p.sx, p.sy, r, 0, Math.PI * 2)
+          c.fill()
         } else {
-          ctx!.globalAlpha = 0.25 + 0.6 * front
-          ctx!.strokeStyle = C.muted
-          ctx!.beginPath()
-          ctx!.arc(p.sx, p.sy, 2.5 * p.scale, 0, Math.PI * 2)
-          ctx!.stroke()
-          // Nhãn tag chỉ hiện ở nửa phía trước, nhỏ và mờ.
-          if (p.depth < -0.15 && w > 360) {
-            ctx!.globalAlpha = 0.5 * front + 0.2
-            ctx!.fillStyle = C.muted
-            ctx!.font = `500 12px ${font}`
-            ctx!.fillText(`#${p.node.tag}`, p.sx + 7, p.sy)
-          }
+          const r = (2.2 + Math.min(p.node.weight, 5) * 0.6) * p.scale
+          c.globalAlpha = (hi && linked.has(p.node) ? 1 : 0.35 + 0.55 * front) * k
+          c.fillStyle = C.card
+          c.strokeStyle = C.accent
+          c.lineWidth = 1.25
+          c.beginPath()
+          c.arc(p.sx, p.sy, r, 0, Math.PI * 2)
+          c.fill()
+          c.stroke()
         }
       }
-      ctx!.globalAlpha = 1
+
+      // Nhãn: tiêu đề của điểm đang trỏ trước (luôn hiện), rồi tag nối với nó,
+      // rồi các tag phía trước theo độ quan trọng; nhãn nào không còn chỗ thì bỏ.
+      if (hovered?.node.entry) {
+        pill(hovered.node.entry.title, hovered.sx, hovered.sy, { size: 13, weight: 600, color: C.ink, alpha: 1, force: true })
+      }
+      if (w > 360) {
+        const tags = projected
+          .filter((p) => p.node.tag && (hi ? linked.has(p.node) : p.depth < 0.1))
+          .sort((p, q) => q.node.weight - p.node.weight || p.depth - q.depth)
+          .slice(0, hi ? 8 : 7)
+        for (const p of tags) {
+          const front = 1 - (p.depth + 1) / 2
+          const on = !!hi
+          pill(`#${p.node.tag}`, p.sx, p.sy, { size: 11, weight: 500, color: on ? C.accent : C.muted, alpha: on ? 1 : 0.45 + 0.5 * front })
+        }
+      }
+      c.globalAlpha = 1
       canvas!.style.cursor = drag ? 'grabbing' : hovered ? 'pointer' : 'grab'
     }
 
@@ -300,8 +370,8 @@ export function KnowledgeGraph({ entries }: { entries: GraphNodeInput[] }) {
     <figure className="grid min-w-0">
       <div ref={wrapRef} className="relative aspect-square w-full min-w-0 touch-none select-none sm:aspect-[5/4]">
         <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full" />
-        {/* Tiêu đề của điểm đang trỏ, góc dưới bên trái khung. */}
-        <p aria-live="polite" className="pointer-events-none absolute inset-x-4 bottom-3 min-h-[1.6em] truncate text-sm text-foreground">
+        {/* Tiêu đề điểm đang trỏ cho trình đọc màn hình (trên khung đã vẽ nhãn cạnh điểm). */}
+        <p aria-live="polite" className="sr-only">
           {hover ? (
             <>
               <span className="text-muted-foreground">{hover.kind}: </span>
