@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
+import { PanelsSkeleton } from '@/components/Skeletons'
 import { AdminMobileNav, AdminNav, type AdminNavGroup } from '@/components/admin/AdminNav'
 import { Card } from '@/components/ui/card'
 import { SignOutButton } from '@/components/admin/AuthButtons'
@@ -48,7 +49,7 @@ export default function AdminLayout({ children }: LayoutProps<'/admin'>) {
       </aside>
       <div className="min-w-0">
         {/* Trang admin đọc session (request-time) nên phải nằm trong Suspense khi bật Cache Components. */}
-        <Suspense fallback={<p className="text-muted-foreground">Đang tải…</p>}>{children}</Suspense>
+        <Suspense fallback={<PanelsSkeleton crumbs={false} />}>{children}</Suspense>
       </div>
     </div>
   )
