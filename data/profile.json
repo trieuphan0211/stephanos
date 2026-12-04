@@ -1,37 +1,50 @@
 {
-  "_ghiChu": "Lấy từ CV (Middle_Web_Developer_Phan_Ngoc_Trieu.pdf). Mức kỹ năng do Claude ước lượng từ kinh nghiệm trong CV (CV chỉ ghi AWS là Fundamental): sửa lại trong /admin nếu chưa đúng. Không đưa số điện thoại, email và file CV lên trang công khai.",
+  "_ghiChu": "Lấy từ 2 CV (Middle Web Developer và Giảng viên CNTT, 2026-12-04). Mức kỹ năng do Claude ước lượng từ kinh nghiệm trong CV: sửa lại trong /admin/profile nếu chưa đúng. Cố ý không đưa số điện thoại, email, địa chỉ, ảnh và file CV lên trang công khai; không ghi tên trường đang ứng tuyển.",
   "name": "Phan Ngọc Triệu",
   "englishName": "Stephen",
-  "headline": "Software Engineer (Frontend và Backend), đang chuẩn bị học thạc sĩ AI",
-  "bio": "Kỹ sư phần mềm ở TP. Hồ Chí Minh, làm web hiệu năng cao và tích hợp hệ thống tại Mobile-ID từ 2023: chữ ký số, luồng ký tài liệu, xác thực và CI/CD. Mạnh về giao diện React/Next.js và hiểu sâu phần backend Spring Boot phía sau. Đang mở rộng sang Cloud (AWS) và chuẩn bị học thạc sĩ AI.",
+  "headline": "Kỹ sư phần mềm Full-stack (React, Next.js, Spring Boot), đang chuẩn bị học thạc sĩ AI",
+  "bio": "Kỹ sư phần mềm ở TP. Hồ Chí Minh, hơn 3 năm làm hệ thống Full-stack tại Mobile-ID: chữ ký số, luồng ký tài liệu, cổng chuyển phát điện tử bảo đảm, xác thực và CI/CD. Mạnh về giao diện React/Next.js, hiểu sâu phần backend Spring Boot phía sau và tự vận hành hạ tầng bằng Docker, Nginx, Cloudflare. Thích hệ thống hóa kiến thức kỹ thuật thành tài liệu dễ hiểu, hướng dẫn lập trình viên mới; đang hoàn thiện nghiệp vụ sư phạm và chuẩn bị học thạc sĩ AI.",
   "researchInterests": [],
   "skills": [
     { "name": "React", "level": "advanced" },
     { "name": "Next.js", "level": "advanced" },
+    { "name": "JavaScript / TypeScript", "level": "advanced" },
     { "name": "Vite", "level": "intermediate" },
-    { "name": "Spring Boot", "level": "intermediate" },
+    { "name": "Java (Spring Boot)", "level": "intermediate" },
+    { "name": "PostgreSQL", "level": "intermediate" },
+    { "name": "MySQL", "level": "intermediate" },
+    { "name": "Prisma", "level": "intermediate" },
+    { "name": "Redis", "level": "basic" },
     { "name": "Selenium", "level": "intermediate" },
     { "name": "Docker", "level": "intermediate" },
     { "name": "Nginx", "level": "intermediate" },
+    { "name": "Cloudflare", "level": "intermediate" },
+    { "name": "Tailscale", "level": "basic" },
     { "name": "Jenkins", "level": "intermediate" },
     { "name": "Git", "level": "advanced" },
     { "name": "AWS (EC2, S3, VPC, IAM, CloudWatch, RDS)", "level": "basic" }
   ],
   "experience": [
     {
-      "role": "Frontend và Backend Developer",
+      "role": "Software Engineer (Frontend và Backend)",
       "org": "Mobile-ID Company",
       "start": "2023-06",
-      "description": "Trình thiết kế luồng ký kéo-thả (nhanh hơn 50% so với nhập tay); Web Workers xử lý mã hóa và file nặng, ký PDF trên 50MB không treo giao diện; tích hợp USB Token, Remote Signing, ISS và WebSockets với độ trễ đồng bộ dưới 500ms; lazy loading và phân trang giảm 30% thời gian tải; validation cùng backend giảm hơn 80% lỗi nhập liệu."
+      "description": "Trình thiết kế luồng ký kéo-thả (nhanh hơn 50% so với nhập tay); Web Workers xử lý mã hóa và file nặng, ký PDF trên 50MB không treo giao diện; tích hợp USB Token, Remote Signing, ISS và WebSockets với độ trễ đồng bộ dưới 500ms; lazy loading và phân trang giảm 30% thời gian tải; validation cùng backend giảm hơn 80% lỗi nhập liệu; hướng dẫn lập trình viên mới về luồng dữ liệu và tối ưu hiệu năng. Dự án: Trusted Delivery (đăng nhập VNeID, chuyển phát điện tử bảo đảm ERDS), Gopaperless Workflow Portal (BFF Spring Boot, ký vãng lai), Gopaperless Gateway, Paperless SA, CheckID."
     }
   ],
   "education": [
-    { "degree": "Cử nhân Công nghệ Thông tin", "school": "Đại học Văn Lang", "start": "2020-09", "end": "2024-09" }
+    { "degree": "Cử nhân Công nghệ Thông tin", "school": "Đại học Văn Lang", "start": "2020-09", "end": "2024-09" },
+    {
+      "degree": "Chứng nhận nghiệp vụ sư phạm",
+      "school": "Trường ĐH Khoa học Xã hội và Nhân văn",
+      "start": "2026-07",
+      "end": "2026-10"
+    }
   ],
   "publications": [],
   "goals": {
     "short": ["Chuẩn bị hồ sơ thạc sĩ AI"],
-    "long": []
+    "long": ["Giảng dạy lập trình và hướng dẫn đồ án cho sinh viên Công nghệ Thông tin"]
   },
   "socials": [
     { "label": "GitHub", "url": "https://github.com/trieuphan0211" },
@@ -41,6 +54,6 @@
     "learning": [],
     "reading": [],
     "building": ["Stephanos", "Trusted Delivery"],
-    "updated": "2026-12-03"
+    "updated": "2026-12-04"
   }
 }
