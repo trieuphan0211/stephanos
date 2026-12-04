@@ -22,7 +22,7 @@ function publicCollection(name: string): CollectionName | null {
 }
 
 export async function generateStaticParams() {
-  // timeline có route tĩnh riêng (app/(me)/timeline), không sinh lại ở đây.
+  // timeline có route tĩnh riêng (app/(about)/timeline), không sinh lại ở đây.
   const names = COLLECTION_NAMES.filter((c) => isCollectionPublic(c) && c !== 'timeline')
   // Cache Components yêu cầu ít nhất 1 param.
   return (names.length ? names : ['projects']).map((collection) => ({ collection }))

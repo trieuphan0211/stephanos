@@ -24,7 +24,7 @@ bibtex: |
 
 ## Summary in three sentences
 
-RNN encoder–decoder models compress the whole source sentence into one fixed vector, so they translate long sentences poorly. The paper lets the decoder, at every step, "look back" at all encoder states with weights computed by a [[softmax]]: the first attention mechanism in machine translation. Translation of long sentences improves clearly, and the weight matrix reveals the alignment between the two languages.
+RNN encoder-decoder models compress the whole source sentence into one fixed vector, so they translate long sentences poorly. The paper lets the decoder, at every step, "look back" at all encoder states with weights computed by a [[softmax]]: the first attention mechanism in machine translation. Translation of long sentences improves clearly, and the weight matrix reveals the alignment between the two languages.
 
 ## Key ideas
 

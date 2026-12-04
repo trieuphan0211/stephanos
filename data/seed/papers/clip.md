@@ -26,7 +26,7 @@ bibtex: |
 
 ## Summary in three sentences
 
-CLIP learns a shared [[embedding]] space for images and text from 400 million image–caption pairs from the Internet. A [[contrastive-learning]] objective pulls each image toward its correct caption and pushes wrong pairs apart. The model classifies images zero-shot by comparing them with prompts like "a photo of a {label}", matching a ResNet-50 trained with labels on ImageNet.
+CLIP learns a shared [[embedding]] space for images and text from 400 million image-caption pairs from the Internet. A [[contrastive-learning]] objective pulls each image toward its correct caption and pushes wrong pairs apart. The model classifies images zero-shot by comparing them with prompts like "a photo of a {label}", matching a ResNet-50 trained with labels on ImageNet.
 
 ## Key ideas
 

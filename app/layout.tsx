@@ -5,6 +5,8 @@ import { SiteHeader } from '@/components/SiteHeader'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import './styles/globals.css'
+import { Analytics } from '@vercel/analytics/next'
+import { SpeedInsights } from '@vercel/speed-insights/next'
 
 // Font: Mona Sans (giao diện, tiêu đề) và Newsreader (văn bản bài viết, chất học thuật).
 // Cả hai có bộ chữ tiếng Việt; next/font tự host, không gọi Google lúc chạy.
@@ -52,6 +54,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <SiteHeader />
             <main id="main" className="flex-1">
               {children}
+              <Analytics />
+              <SpeedInsights />
             </main>
             <SiteFooter />
           </TooltipProvider>
