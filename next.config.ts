@@ -22,9 +22,11 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
-    remotePatterns: supabaseHost
-      ? [{ protocol: 'https', hostname: supabaseHost, pathname: '/storage/v1/object/public/uploads-public/**' }]
-      : [],
+    remotePatterns: [
+      ...(supabaseHost ? [{ protocol: 'https' as const, hostname: supabaseHost, pathname: '/storage/v1/object/public/uploads-public/**' }] : []),
+      // Ảnh đại diện GitHub (mặc định cho avatar trong hồ sơ).
+      { protocol: 'https', hostname: 'avatars.githubusercontent.com', pathname: '/u/**' },
+    ],
   },
 }
 

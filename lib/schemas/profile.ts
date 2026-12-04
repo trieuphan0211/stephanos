@@ -7,17 +7,15 @@ export const profileSchema = z.object({
   name: z.string(),
   englishName: z.string(),
   headline: z.string().default(''),
+  /** Ảnh đại diện (URL https). Ảnh tự tải lên: dùng link public của /admin/files. */
+  avatar: z.url().optional(),
+  /** Chỉ ghi thành phố / quốc gia, không ghi địa chỉ. */
+  location: z.string().optional(),
   bio: z.string().default(''),
   researchInterests: z.array(z.string()).default([]),
-  skills: z
-    .array(z.object({ name: z.string(), level: z.enum(['basic', 'intermediate', 'advanced', 'expert']) }))
-    .default([]),
-  experience: z
-    .array(z.object({ role: z.string(), org: z.string(), ...period, description: z.string().optional() }))
-    .default([]),
-  education: z
-    .array(z.object({ degree: z.string(), school: z.string(), ...period, note: z.string().optional() }))
-    .default([]),
+  skills: z.array(z.object({ name: z.string(), level: z.enum(['basic', 'intermediate', 'advanced', 'expert']) })).default([]),
+  experience: z.array(z.object({ role: z.string(), org: z.string(), ...period, description: z.string().optional() })).default([]),
+  education: z.array(z.object({ degree: z.string(), school: z.string(), ...period, note: z.string().optional() })).default([]),
   publications: z
     .array(
       z.object({
