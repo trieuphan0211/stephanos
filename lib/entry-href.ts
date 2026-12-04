@@ -2,7 +2,7 @@ import type { CollectionName } from '@/lib/schemas/collections'
 
 // Collection KHÔNG có trang chi tiết công khai: danh sách đã hiện đủ nội dung (câu trích, link, mốc, chứng chỉ).
 // URL cũ /<collection>/<slug> được proxy.ts chuyển về /<collection>#<slug>.
-export const NO_DETAIL: ReadonlySet<CollectionName> = new Set(['quotes', 'bookmarks', 'timeline', 'achievements'])
+export const NO_DETAIL: ReadonlySet<CollectionName> = new Set(['quotes', 'bookmarks', 'timeline', 'achievements', 'photos'])
 
 export const hasDetail = (c: CollectionName) => !NO_DETAIL.has(c)
 

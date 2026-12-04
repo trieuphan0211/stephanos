@@ -4,7 +4,7 @@ import { stringify, parse } from 'yaml'
 // Sinh mô tả form từ Zod schema của collection (Zod 4).
 // Kiểu đơn giản → input tương ứng; kiểu phức tạp (record, mảng object) → ô YAML.
 
-export type FieldKind = 'text' | 'textarea' | 'number' | 'date' | 'url' | 'select' | 'checkbox' | 'list' | 'yaml'
+export type FieldKind = 'image' | 'text' | 'textarea' | 'number' | 'date' | 'url' | 'select' | 'checkbox' | 'list' | 'yaml'
 export type FieldSpec = {
   name: string
   kind: FieldKind
@@ -17,7 +17,9 @@ export type FieldSpec = {
 
 type AnyZod = z.ZodType & { _zod: { def: { type: string; innerType?: AnyZod; element?: AnyZod } } }
 
-const LONG_TEXT = new Set(['hypothesis', 'description', 'notes', 'bibtex', 'howWeMet'])
+/** Trường chứa URL ảnh: form cho chọn tải file lên hoặc dán link. */
+const IMAGE = new Set(['image'])
+const LONG_TEXT = new Set(['hypothesis', 'description', 'notes', 'bibtex', 'howWeMet', 'caption'])
 
 export function fieldSpecs(schema: z.ZodType): FieldSpec[] {
   const shape = (schema as unknown as { shape: Record<string, AnyZod> }).shape
@@ -34,6 +36,7 @@ export function fieldSpecs(schema: z.ZodType): FieldSpec[] {
     if (type === 'string') {
       if (any.format === 'date') return { ...base, kind: 'date' }
       if (any.format === 'url') return { ...base, kind: 'url' }
+      if (IMAGE.has(name)) return { ...base, kind: 'image' }
       return { ...base, kind: LONG_TEXT.has(name) ? 'textarea' : 'text' }
     }
     if (type === 'number')

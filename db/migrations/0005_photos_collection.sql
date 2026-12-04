@@ -1,0 +1,2 @@
+ALTER TABLE "entries" DROP CONSTRAINT "entries_collection_ck";--> statement-breakpoint
+ALTER TABLE "entries" ADD CONSTRAINT "entries_collection_ck" CHECK ("entries"."collection" in ('projects', 'papers', 'experiments', 'concepts', 'learning', 'blog', 'masters', 'goals', 'habits', 'books', 'media', 'travel', 'photos', 'bookmarks', 'quotes', 'journal', 'reviews', 'people', 'timeline', 'achievements'));

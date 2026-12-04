@@ -12,6 +12,7 @@ export const COLLECTION_INTRO: Partial<Record<CollectionName, string>> = {
   books: 'Books I have read and am reading, with my thoughts.',
   media: 'Films, podcasts and videos worth remembering.',
   travel: 'Trips and what stayed with me.',
+  photos: 'Photos I want to keep, each with a few words.',
   bookmarks: 'Links worth keeping, grouped by topic.',
   quotes: 'Lines worth remembering, with who said them.',
   timeline: 'Milestones, in order.',

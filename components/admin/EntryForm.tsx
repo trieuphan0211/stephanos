@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
+import { ImageField } from '@/components/admin/ImageField'
 import type { FieldSpec } from '@/lib/admin/fields'
 
 export type EntryFormProps = {
@@ -125,7 +126,7 @@ export function EntryForm(p: EntryFormProps) {
       {p.specs.length > 0 && (
         <Group title="Details">
           {p.specs.map((s) => (
-            <Field key={s.name} spec={s} value={p.values[s.name] ?? ''} />
+            <Field key={s.name} spec={s} value={p.values[s.name] ?? ''} collection={p.collection} />
           ))}
         </Group>
       )}
@@ -178,12 +179,14 @@ export function EntryForm(p: EntryFormProps) {
   )
 }
 
-function Field({ spec, value }: { spec: FieldSpec; value: string }) {
+function Field({ spec, value, collection }: { spec: FieldSpec; value: string; collection: string }) {
   const name = `d.${spec.name}`
   const id = `f-d-${spec.name}`
   const label = `${spec.name}${spec.required ? ' *' : ''}`
   const hint = spec.kind === 'list' ? 'one item per line' : spec.kind === 'yaml' ? 'YAML' : undefined
   switch (spec.kind) {
+    case 'image':
+      return <ImageField id={id} name={name} label={label} defaultValue={value} required={spec.required} folder={collection} />
     case 'checkbox':
       return (
         <CheckRow id={id} name={name} defaultChecked={value === 'on'}>
