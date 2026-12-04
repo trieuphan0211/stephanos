@@ -2,6 +2,34 @@
  {
   "mode": "redesign",
   "depth": "full",
+  "scope": "page",
+  "shape": "Stage",
+  "theme": "custom on shadcn/ui (Midnight ground, jade brand)",
+  "axes": "dark/grotesk-sans/cool",
+  "hero": "Stage: head and caption column left, the ring on the right 62%",
+  "nav": "site header (kept)",
+  "footer": "site footer (kept)",
+  "imagery": "the owner photos on a 3D ring",
+  "photos": [],
+  "entry": "app/(content)/photos/page.tsx",
+  "fingerprint": "ring-right/caption-left/strip",
+  "sections": [
+   "page head",
+   "photo ring with edge mask",
+   "front photo caption column",
+   "photo strip",
+   "full-screen viewer"
+  ],
+  "signature": "the photo ring turned by hand, the caption following the photo that faces you",
+  "waived": [
+   "26b"
+  ],
+  "prompt": "personal photo gallery, 3D ring of photos with captions",
+  "date": "2026-12-04"
+ },
+ {
+  "mode": "redesign",
+  "depth": "full",
   "scope": "site",
   "shape": "Stage",
   "theme": "midnight",

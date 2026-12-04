@@ -255,7 +255,8 @@ export async function createUploadAction(input: {
   return { url, headers, path }
 }
 
-export async function confirmUploadAction(input: { bucket: Bucket; path: string; mime: string }): Promise<void> {
+/** Ghi metadata file vừa tải lên. Trả URL cố định nếu file nằm ở bucket public (để dán vào entry). */
+export async function confirmUploadAction(input: { bucket: Bucket; path: string; mime: string }): Promise<{ url: string | null }> {
   await requireOwner()
   const bucket = bucketSchema.parse(input.bucket)
   if (!ALLOWED_MIME.test(input.mime)) throw new Error('Invalid file type')
@@ -265,6 +266,7 @@ export async function confirmUploadAction(input: { bucket: Bucket; path: string;
     .insert(files)
     .values({ bucket, path: input.path, mime: input.mime, size: st.size })
     .onConflictDoUpdate({ target: [files.bucket, files.path], set: { mime: input.mime, size: st.size } })
+  return { url: bucket === 'public' ? await fileStore().url('public', input.path) : null }
 }
 
 export async function deleteFileAction(form: FormData): Promise<void> {

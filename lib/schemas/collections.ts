@@ -124,6 +124,14 @@ export const travelData = z.strictObject({
   highlights: z.array(z.string()).default([]),
 })
 
+export const photoData = z.strictObject({
+  /** URL ảnh (file public tải lên ở /admin/files, thư mục "photos"). */
+  image: z.string(),
+  caption: z.string().default(''),
+  date: date.optional(),
+  place: z.string().optional(),
+})
+
 export const bookmarkData = z.strictObject({
   url,
   category: z.string(),
@@ -198,6 +206,7 @@ export const COLLECTIONS = {
   books: def({ label: 'Books', section: 'life', alwaysPrivate: false, schema: bookData, date: (d) => d.finishedDate }),
   media: def({ label: 'Media', section: 'life', alwaysPrivate: false, schema: mediaData, date: (d) => d.date }),
   travel: def({ label: 'Travel', section: 'life', alwaysPrivate: false, schema: travelData, date: (d) => d.startDate }),
+  photos: def({ label: 'Photos', section: 'life', alwaysPrivate: false, schema: photoData, date: (d) => d.date }),
   bookmarks: def({ label: 'Bookmarks', section: 'life', alwaysPrivate: false, schema: bookmarkData, date: () => undefined }),
   quotes: def({ label: 'Quotes', section: 'life', alwaysPrivate: false, schema: quoteData, date: () => undefined }),
   journal: def({ label: 'Journal', section: 'life', alwaysPrivate: true, schema: journalData, date: (d) => d.date }),

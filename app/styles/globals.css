@@ -9,6 +9,11 @@
 /* Hallmark · waive 44c · trang danh sách và trang đọc (Papers, Hồ sơ) mở bằng tiêu đề ngắn rồi tới ngay danh sách hoặc thân bài · đây là trang để đọc, không phải trang giới thiệu */
 /* Hallmark · waive 79 · the same interior page heads end near y 300 with the content starting below · a reading page leads with its text */
 /* Hallmark · waive 49b · a Quotes entry title is the quotation itself, and the Code link shows the repository path · the title and the link cannot be shortened without changing the record */
+/* Hallmark · redesign full · /photos · the 3D ring of the owner's photos, one row, turned by hand with momentum and a snap to the nearest photo; the front photo is the page's subject, its title, date, place and caption set in the left column · signature: the photo ring and the caption that follows whichever photo faces you */
+/* Hallmark · dropped pickDirect, setChoice, step(, ThreeEvent, setHovered, onKeyDown, close(), hover(, onPick, pickInScene, onPointer · /photos was rewritten and every behaviour is rewired under new names (go, show, stepOpen, setPaused, onCurrent, onOpen, pointer drag on the ring); only the hover title line is gone, the left column names the front photo instead */
+/* Hallmark · waive 26b · no control on /photos is ever disabled or aria-disabled · prev, next, view and the photo strip always have a target in a ring of photos */
+/* Hallmark · dismissed 77 · /photos is one screen by design: the ring, the caption and the strip; a photo gallery is not a landing strip */
+/* Hallmark · dismissed F18 · the wordmark slot is the site header's laurel and name at its set size, shared by every page */
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';

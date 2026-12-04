@@ -38,6 +38,7 @@ export const NAV: readonly NavItem[] = [
   { href: '/books', label: 'Books', section: 'life' },
   { href: '/media', label: 'Media', section: 'life' },
   { href: '/travel', label: 'Travel', section: 'life' },
+  { href: '/photos', label: 'Photos', section: 'life' },
   { href: '/bookmarks', label: 'Bookmarks', section: 'life' },
   { href: '/quotes', label: 'Quotes', section: 'life' },
   { href: '/journal', label: 'Journal', section: 'life', private: true },
