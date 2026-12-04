@@ -17,8 +17,8 @@ export default async function AdminProfile() {
         title="Profile"
         description={
           <>
-            Edit as YAML. Valid fields: see <code className="rounded bg-muted px-1 py-0.5 text-foreground">lib/schemas/profile.ts</code>. Never store
-            phone numbers, addresses, ID documents or bank accounts.
+            Edit as YAML. Valid fields: see <code className="rounded bg-muted px-1 py-0.5 text-foreground">lib/schemas/profile.ts</code>. Email and
+            phone are shown publicly on /about. Never store addresses, ID documents or bank accounts.
           </>
         }
       />
