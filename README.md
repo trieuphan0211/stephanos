@@ -168,8 +168,9 @@ trước khi chạy (bản build cũ có thể còn trang dựng sẵn theo tr�
 
 ## ⚠️ Cảnh báo về dữ liệu nhạy cảm
 
-- **Không lưu** mật khẩu, số CCCD/hộ chiếu, số tài khoản ngân hàng, số điện thoại, địa chỉ nhà, kể cả
-  trong bài riêng tư. Schema cố ý không có trường nào cho những thứ này. "Riêng tư" ở đây nghĩa là
+- **Không lưu** mật khẩu, số CCCD/hộ chiếu, số tài khoản ngân hàng, địa chỉ nhà, kể cả trong bài
+  riêng tư. Ngoại lệ duy nhất: `email` và `phone` trong hồ sơ, cố ý hiện **công khai** ở `/about` (HTML
+  chỉ chứa bản mã hóa, JavaScript mới giải ra, để bớt bot gom). Schema cố ý không có trường nào cho những thứ này. "Riêng tư" ở đây nghĩa là
   khách không xem được, **không** phải mã hóa: ai có quyền vào database hoặc Supabase đều đọc được.
 - Ảnh và PDF tải lên bucket **public** thì ai có link cũng mở được. Chứng chỉ, giấy tờ cá nhân phải
   vào bucket **private**.

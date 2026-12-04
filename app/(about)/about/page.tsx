@@ -4,9 +4,11 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { DownloadIcon, MapPinIcon } from 'lucide-react'
 import { Badge } from '@/components/Badge'
+import { ContactLinks } from '@/components/ContactLinks'
 import { PageHead } from '@/components/PageHead'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { encodeContact } from '@/lib/contact'
 import { labelOf } from '@/lib/display'
 import { entryHref } from '@/lib/entry-href'
 import { isPageShown } from '@/lib/pages'
@@ -135,6 +137,7 @@ export default async function AboutPage() {
               </div>
             </div>
             {p.bio && <p className="max-w-prose text-lg leading-relaxed text-foreground-2">{p.bio}</p>}
+            {(p.email || p.phone) && <ContactLinks email={encodeContact(p.email)} phone={encodeContact(p.phone)} />}
             {(p.cvUrl || p.socials.length > 0) && (
               <div className="flex flex-wrap gap-3">
                 {p.cvUrl && (

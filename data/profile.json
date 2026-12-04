@@ -1,10 +1,12 @@
 {
-  "_ghiChu": "Lấy từ 2 CV (Middle Web Developer và Giảng viên CNTT, 2026-12-04). Mức kỹ năng do Claude ước lượng từ kinh nghiệm trong CV: sửa lại trong /admin/profile nếu chưa đúng. Ảnh đại diện lấy từ avatar GitHub công khai (đổi trong /admin/profile). Cố ý không đưa số điện thoại, email, địa chỉ và file CV lên trang công khai; không ghi tên trường đang ứng tuyển.",
+  "_ghiChu": "Lấy từ 2 CV (Middle Web Developer và Giảng viên CNTT, 2026-12-04). Mức kỹ năng do Claude ước lượng từ kinh nghiệm trong CV: sửa lại trong /admin/profile nếu chưa đúng. Ảnh đại diện lấy từ avatar GitHub công khai (đổi trong /admin/profile). Email và số điện thoại hiện công khai ở /about theo yêu cầu (2026-12-04). Cố ý không đưa địa chỉ và file CV lên trang công khai; không ghi tên trường đang ứng tuyển.",
   "name": "Phan Ngoc Trieu",
   "englishName": "Stephen",
   "headline": "Full-stack software engineer (React, Next.js, Spring Boot), preparing for a master's in AI",
   "avatar": "https://avatars.githubusercontent.com/u/102891048?v=4",
   "location": "Ho Chi Minh City, Vietnam",
+  "email": "trieuphan0211@gmail.com",
+  "phone": "+84 372 106 260",
   "bio": "Software engineer in Ho Chi Minh City with more than 3 years building full-stack systems at Mobile-ID: digital signatures, document signing workflows, a registered electronic delivery gateway, authentication and CI/CD. Strongest on React/Next.js front ends, with a solid grasp of the Spring Boot back ends behind them; I also run my own infrastructure with Docker, Nginx and Cloudflare. I like turning technical knowledge into clear documentation and mentoring new developers; currently completing a teaching certificate and preparing for a master's in AI.",
   "researchInterests": [],
   "skills": [
