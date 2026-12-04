@@ -20,7 +20,7 @@ export async function quickNoteAction(_prev: NoteState, form: FormData): Promise
   const text = String(form.get('text') ?? '')
     .replace(/\r\n/g, '\n')
     .trim()
-  if (!text) return { error: 'Chưa có gì để lưu.' }
+  if (!text) return { error: 'Nothing to save.' }
   const first = text.split('\n')[0]!.replace(/^#+\s*/, '')
   const title = first.length > 60 ? `${first.slice(0, 59)}…` : first
   const now = new Date()
@@ -28,7 +28,7 @@ export async function quickNoteAction(_prev: NoteState, form: FormData): Promise
   try {
     await saveEntry({
       collection: 'journal',
-      frontmatter: { title, slug: `${day}-ghi-nhanh-${TIME.format(now).replaceAll(':', '')}`, private: true, date: day, kind: 'idea', tags: [] },
+      frontmatter: { title, slug: `${day}-quick-note-${TIME.format(now).replaceAll(':', '')}`, private: true, date: day, kind: 'idea', tags: [] },
       body: text,
     })
   } catch (e) {
@@ -47,7 +47,7 @@ export async function todayJournalAction(): Promise<void> {
     const [y, m, d] = day.split('-')
     await saveEntry({
       collection: 'journal',
-      frontmatter: { title: `Nhật ký ${d}/${m}/${y}`, slug: day, private: true, date: day, kind: 'diary', tags: [] },
+      frontmatter: { title: `Journal ${y}-${m}-${d}`, slug: day, private: true, date: day, kind: 'diary', tags: [] },
       body: '',
     })
     updateTag('entries')

@@ -25,7 +25,7 @@ export function validateFrontmatter(collection: CollectionName, fm: Record<strin
   const def = COLLECTIONS[collection]
   const data = def.schema.parse(dataIn) as Record<string, unknown>
   const slug = common.slug ?? slugify(common.title)
-  if (!slug) throw new z.ZodError([{ code: 'custom', path: ['slug'], message: 'Không sinh được slug từ tiêu đề', input: common.title }])
+  if (!slug) throw new z.ZodError([{ code: 'custom', path: ['slug'], message: 'Could not generate a slug from the title', input: common.title }])
 
   // date() nhận data đã parse của chính collection đó.
   const date = (def.date as (d: unknown) => string | undefined)(data) ?? null

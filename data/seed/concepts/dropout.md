@@ -6,7 +6,7 @@ field: dl
 related: [batch-normalization]
 ---
 
-Lúc huấn luyện, tắt ngẫu nhiên mỗi nơ-ron với xác suất $p$ và nhân phần còn lại với $1/(1-p)$ (inverted dropout); lúc suy luận dùng toàn bộ mạng.
+During training, randomly switches off each neuron with probability $p$ and scales the rest by $1/(1-p)$ (inverted dropout); at inference the whole network is used.
 
-- Ngăn các nơ-ron dựa dẫm vào nhau, tương đương lấy trung bình nhiều mạng con chung trọng số.
-- Thường dùng $p$ khoảng 0.1 trong Transformer, 0.5 cho lớp kết nối đầy đủ.
+- Stops neurons from co-adapting; equivalent to averaging many weight-sharing subnetworks.
+- $p$ is usually around 0.1 in Transformers and 0.5 for fully connected layers.

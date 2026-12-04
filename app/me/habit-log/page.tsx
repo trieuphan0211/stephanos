@@ -11,7 +11,7 @@ import { requireOwner } from '@/lib/auth/server'
 import { habitCountsSince, isoDay } from '@/lib/habits'
 import { getVisible } from '@/lib/visibility'
 
-export const metadata: Metadata = { title: 'Thói quen' }
+export const metadata: Metadata = { title: 'Habits' }
 
 const DAYS = 14
 
@@ -35,10 +35,10 @@ export default async function HabitLog() {
 
   return (
     <>
-      <PageHead title="Thói quen" standfirst={`Đánh dấu việc đã làm trong ${DAYS} ngày gần nhất; lưới bên dưới là 26 tuần.`} />
+      <PageHead title="Habits" standfirst={`Check off what you did in the last ${DAYS} days; the grid below covers 26 weeks.`} />
       {habits.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border p-8 text-muted-foreground">
-          Chưa có thói quen nào. Tạo trong Mọi mục, phần Thói quen.
+          No habits yet. Create one under Everything, in Habits.
         </p>
       ) : (
         <div className="grid gap-6">
@@ -47,10 +47,10 @@ export default async function HabitLog() {
           </Card>
           <Card className="py-2">
             <Table>
-              <TableCaption className="sr-only">{DAYS} ngày gần nhất</TableCaption>
+              <TableCaption className="sr-only">Last {DAYS} days</TableCaption>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="pl-4">Ngày</TableHead>
+                  <TableHead className="pl-4">Date</TableHead>
                   {habits.map((h) => (
                     <TableHead key={h.slug} className="text-center">
                       {h.data.name}
@@ -66,7 +66,7 @@ export default async function HabitLog() {
                     </TableHead>
                     {habits.map((h) => (
                       <TableCell key={h.slug} className="text-center">
-                        <HabitToggle date={d} habit={h.slug} done={done.has(`${d}|${h.slug}`)} label={`${h.data.name} ngày ${d}`} />
+                        <HabitToggle date={d} habit={h.slug} done={done.has(`${d}|${h.slug}`)} label={`${h.data.name} on ${d}`} />
                       </TableCell>
                     ))}
                   </TableRow>

@@ -39,10 +39,10 @@ export function TimelineView({
       {categories.length > 1 && (
         <div className="grid gap-2">
           <span id="tl-filter" className="text-sm text-muted-foreground">
-            Lọc theo nhóm
+            Filter by category
           </span>
           <div role="group" aria-labelledby="tl-filter" className="flex flex-wrap gap-2">
-            {[{ value: '', label: 'Tất cả' }, ...categories].map((c) => (
+            {[{ value: '', label: 'All' }, ...categories].map((c) => (
               <Button
                 key={c.value || 'all'}
                 type="button"
@@ -56,7 +56,7 @@ export function TimelineView({
             ))}
           </div>
           <p className="text-sm text-muted-foreground" aria-live="polite">
-            {cat ? `${shown.length} mốc thuộc nhóm ${categories.find((c) => c.value === cat)?.label}.` : `${items.length} mốc.`}
+            {cat ? `${shown.length} milestones in ${categories.find((c) => c.value === cat)?.label}.` : `${items.length} milestones.`}
           </p>
         </div>
       )}

@@ -18,9 +18,9 @@ import { getVisibleEntry, isCollectionPublic, isEntryPublic } from '@/lib/visibi
 export async function generateMetadata({ params }: PageProps<'/me/[collection]/[slug]'>): Promise<Metadata> {
   const owner = await requireOwner()
   const { collection, slug } = await params
-  if (!isCollectionName(collection)) return { title: 'Không tìm thấy' }
+  if (!isCollectionName(collection)) return { title: 'Not found' }
   const e = await getVisibleEntry(collection, slug, owner)
-  return { title: e?.title ?? 'Không tìm thấy' }
+  return { title: e?.title ?? 'Not found' }
 }
 
 export default async function MeEntry({ params }: PageProps<'/me/[collection]/[slug]'>) {
@@ -45,31 +45,31 @@ export default async function MeEntry({ params }: PageProps<'/me/[collection]/[s
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border px-4 py-3">
       <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
         {isPublic ? (
-          <Badge>công khai</Badge>
+          <Badge>public</Badge>
         ) : (
           <>
-            {(e.private || COLLECTIONS[c].alwaysPrivate) && <Badge tone="private">riêng tư</Badge>}
-            {e.draft && <Badge tone="draft">nháp</Badge>}
+            {(e.private || COLLECTIONS[c].alwaysPrivate) && <Badge tone="private">private</Badge>}
+            {e.draft && <Badge tone="draft">draft</Badge>}
             {!e.private && !e.draft && !COLLECTIONS[c].alwaysPrivate && (
-              <Badge tone="draft">{isCollectionPublic(c) ? 'trang đang ẩn' : 'khu vực đang tắt'}</Badge>
+              <Badge tone="draft">{isCollectionPublic(c) ? 'page hidden' : 'section off'}</Badge>
             )}
           </>
         )}
-        <span>{isPublic ? 'Khách cũng đọc được mục này.' : 'Chỉ bạn thấy mục này.'}</span>
+        <span>{isPublic ? 'Visitors can read this too.' : 'Only you can see this.'}</span>
       </div>
       <div className="flex flex-wrap gap-2">
         {isPublic && (
           <Button asChild variant="ghost" size="sm">
             <Link href={`/${c}/${e.slug}` as Route}>
               <ExternalLinkIcon aria-hidden="true" />
-              Xem như khách
+              View as visitor
             </Link>
           </Button>
         )}
         <Button asChild size="sm">
           <Link href={`${ME}/${c}/${e.slug}/edit` as Route}>
             <PencilIcon aria-hidden="true" />
-            Sửa
+            Edit
           </Link>
         </Button>
       </div>
@@ -81,7 +81,7 @@ export default async function MeEntry({ params }: PageProps<'/me/[collection]/[s
       entry={e}
       html={html}
       crumbs={[
-        { label: 'Sổ tay của tôi', href: ME },
+        { label: 'My notebook', href: ME },
         { label: COLLECTIONS[c].label, href: `${ME}/${c}` },
       ]}
       refs={refs}

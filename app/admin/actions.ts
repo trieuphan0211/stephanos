@@ -26,7 +26,7 @@ export type FormState = { error?: string; issues?: string[] } | undefined
 
 function describeError(e: unknown): FormState {
   if (e instanceof z.ZodError) {
-    return { error: 'Dữ liệu chưa hợp lệ', issues: e.issues.map((i) => `${i.path.join('.') || '(gốc)'}: ${i.message}`) }
+    return { error: 'Invalid data', issues: e.issues.map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`) }
   }
   return { error: e instanceof Error ? e.message : String(e) }
 }
@@ -39,7 +39,7 @@ function invalidate(c: CollectionName) {
 
 function collectionFrom(form: FormData): CollectionName {
   const c = String(form.get('collection') ?? '')
-  if (!isCollectionName(c)) throw new Error('Collection không hợp lệ')
+  if (!isCollectionName(c)) throw new Error('Invalid collection')
   return c
 }
 
@@ -88,7 +88,7 @@ export async function setVisibilityAction(id: string, field: 'private' | 'draft'
   const owner = await requireOwner()
   try {
     const e = await getEntryById(z.uuid().parse(id), owner)
-    if (!e) throw new Error('Entry không tồn tại')
+    if (!e) throw new Error('Entry does not exist')
     const f = z.enum(['private', 'draft']).parse(field)
     await saveEntry({
       collection: e.collection,
@@ -115,7 +115,7 @@ export async function setVisibilityAction(id: string, field: 'private' | 'draft'
 export async function setPageHiddenAction(page: string, hidden: boolean): Promise<FormState> {
   await requireOwner()
   try {
-    if (!isPageKey(page)) throw new Error('Trang không hợp lệ')
+    if (!isPageKey(page)) throw new Error('Invalid page')
     if (hidden) await db.insert(hiddenPages).values({ page }).onConflictDoNothing()
     else await db.delete(hiddenPages).where(eq(hiddenPages.page, page))
     updateTag('pages')
@@ -148,7 +148,7 @@ export async function saveProfileAction(_prev: FormState, form: FormData): Promi
       .values({ id: 1, data })
       .onConflictDoUpdate({ target: profile.id, set: { data, updatedAt: new Date() } })
     updateTag('profile')
-    return { error: undefined, issues: ['Đã lưu.'] }
+    return { error: undefined, issues: ['Saved.'] }
   } catch (e) {
     return describeError(e)
   }
@@ -157,7 +157,7 @@ export async function saveProfileAction(_prev: FormState, form: FormData): Promi
 type NodeIn = { id: string; title: string; status?: 'todo' | 'learning' | 'done'; children?: NodeIn[] }
 const nodeSchema: z.ZodType<NodeIn> = z.lazy(() =>
   z.strictObject({
-    id: z.string().regex(/^[a-z0-9-]+$/, 'id chỉ gồm a-z, 0-9, -'),
+    id: z.string().regex(/^[a-z0-9-]+$/, 'id may only contain a-z, 0-9 and -'),
     title: z.string().min(1),
     status: z.enum(['todo', 'learning', 'done']).optional(),
     children: z.array(nodeSchema).optional(),
@@ -172,7 +172,7 @@ export async function saveRoadmapAction(_prev: FormState, form: FormData): Promi
     const seen = new Set<string>()
     const walk = (nodes: NodeIn[], parentId: string | null) =>
       nodes.forEach((n, i) => {
-        if (seen.has(n.id)) throw new Error(`Trùng id: ${n.id}`)
+        if (seen.has(n.id)) throw new Error(`Duplicate id: ${n.id}`)
         seen.add(n.id)
         rows.push({ id: n.id, title: n.title, status: n.status ?? 'todo', parentId, position: i })
         walk(n.children ?? [], n.id)
@@ -184,7 +184,7 @@ export async function saveRoadmapAction(_prev: FormState, form: FormData): Promi
       for (const r of rows) await tx.insert(roadmapNodes).values(r)
     })
     updateTag('roadmap')
-    return { issues: ['Đã lưu.'] }
+    return { issues: ['Saved.'] }
   } catch (e) {
     return describeError(e)
   }
@@ -233,8 +233,8 @@ export async function createUploadAction(input: {
     .string()
     .regex(/^[a-z0-9-]+$/)
     .parse(input.folder)
-  if (!ALLOWED_MIME.test(input.mime)) throw new Error('Chỉ nhận ảnh (png, jpg, webp, gif, avif, svg) hoặc PDF')
-  if (!(input.size > 0 && input.size <= MAX_UPLOAD)) throw new Error('File phải nhỏ hơn 50 MB')
+  if (!ALLOWED_MIME.test(input.mime)) throw new Error('Only images (png, jpg, webp, gif, avif, svg) or PDF are accepted')
+  if (!(input.size > 0 && input.size <= MAX_UPLOAD)) throw new Error('File must be smaller than 50 MB')
   // Đặt tên kiểu yyyy-mm-dd-hhmmss-ten-file.ext (giờ Việt Nam): tải lên cùng một file nhiều lần không ghi đè nhau.
   const dot = input.filename.lastIndexOf('.')
   const ext =
@@ -258,9 +258,9 @@ export async function createUploadAction(input: {
 export async function confirmUploadAction(input: { bucket: Bucket; path: string; mime: string }): Promise<void> {
   await requireOwner()
   const bucket = bucketSchema.parse(input.bucket)
-  if (!ALLOWED_MIME.test(input.mime)) throw new Error('Loại file không hợp lệ')
+  if (!ALLOWED_MIME.test(input.mime)) throw new Error('Invalid file type')
   const st = await fileStore().stat(bucket, input.path)
-  if (!st) throw new Error('Không thấy file trên storage (upload thất bại?)')
+  if (!st) throw new Error('File not found in storage (did the upload fail?)')
   await db
     .insert(files)
     .values({ bucket, path: input.path, mime: input.mime, size: st.size })

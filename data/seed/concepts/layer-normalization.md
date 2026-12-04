@@ -6,12 +6,12 @@ field: dl
 related: [batch-normalization, residual-connection]
 ---
 
-Chuẩn hóa theo các đặc trưng của **từng mẫu**, không phụ thuộc batch:
+Normalizes across the features of **each sample**, independent of the batch:
 
 $$
 \mu = \frac{1}{d}\sum_{i=1}^{d} x_i,\qquad \sigma^2 = \frac{1}{d}\sum_{i=1}^{d}(x_i-\mu)^2,\qquad y = \gamma\,\frac{x-\mu}{\sqrt{\sigma^2+\epsilon}} + \beta
 $$
 
-- Hoạt động như nhau lúc huấn luyện và suy luận, hợp với chuỗi có độ dài thay đổi.
-- Transformer gốc đặt sau [[residual-connection]] (Post-LN); các mô hình mới đặt trước (Pre-LN) cho ổn định. RMSNorm bỏ phần trừ trung bình.
-- So với [[batch-normalization]]: không cần thống kê theo batch.
+- Behaves the same at training and inference time, which suits variable-length sequences.
+- The original Transformer applies it after the [[residual-connection]] (Post-LN); newer models apply it before (Pre-LN) for stability. RMSNorm drops the mean subtraction.
+- Compared with [[batch-normalization]]: no batch statistics needed.

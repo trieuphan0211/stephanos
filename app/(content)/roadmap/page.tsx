@@ -20,7 +20,7 @@ import { entryHref } from '@/lib/entry-href'
 
 export const metadata: Metadata = {
   title: 'Roadmap',
-  description: 'Lộ trình học AI của Phan Ngọc Triệu: từ toán nền tảng tới chuyên ngành, kèm tiến độ.',
+  description: "Phan Ngoc Trieu's AI learning roadmap: from foundational math to specialization, with progress.",
   alternates: { canonical: '/roadmap' },
 }
 
@@ -71,12 +71,12 @@ export default async function RoadmapPage() {
       <PageHead
         crumbs={[{ label: 'Stephanos', href: '/' }, { label: SECTION_LABEL.work }]}
         title="Roadmap"
-        standfirst="Lộ trình học AI, từ toán nền tảng tới chuyên ngành. Mỗi nút kèm tài liệu và ghi chú gắn với nó."
-        count={total.total > 0 ? { value: total.percent, unit: '% hoàn thành' } : undefined}
+        standfirst="My AI learning roadmap, from foundational math to specialization. Each node comes with its materials and notes."
+        count={total.total > 0 ? { value: total.percent, unit: '% complete' } : undefined}
       />
 
       {roots.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border p-8 text-muted-foreground">Chưa có roadmap.</p>
+        <p className="rounded-xl border border-dashed border-border p-8 text-muted-foreground">No roadmap yet.</p>
       ) : (
         <ol className="grid gap-6 lg:grid-cols-2">
           {roots.map((root, i) => {
@@ -90,11 +90,11 @@ export default async function RoadmapPage() {
                         <span className="text-muted-foreground tabular-nums">{i + 1}.</span> {root.title}
                       </CardTitle>
                       <span className="text-sm text-muted-foreground tabular-nums">
-                        {p.done}/{p.total} xong
-                        {p.learning > 0 ? `, ${p.learning} đang học` : ''}
+                        {p.done}/{p.total} done
+                        {p.learning > 0 ? `, ${p.learning} in progress` : ''}
                       </span>
                     </div>
-                    <ProgressBar value={p.percent} label={`Tiến độ ${root.title}`} />
+                    <ProgressBar value={p.percent} label={`Progress: ${root.title}`} />
                     {links[root.id] && <Linked items={links[root.id]!} />}
                   </CardHeader>
                   {root.children.length > 0 && (

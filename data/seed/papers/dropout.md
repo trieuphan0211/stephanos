@@ -23,18 +23,18 @@ bibtex: |
   }
 ---
 
-<!-- Ghi chú do Claude soạn từ bài báo: đọc bài gốc rồi sửa theo cách hiểu của mình. -->
+<!-- Notes drafted by Claude from the paper: read the original and revise them in your own words. -->
 
-## Tóm tắt 3 câu
+## Summary in three sentences
 
-[[dropout]] tắt ngẫu nhiên từng nơ-ron với xác suất $p$ ở mỗi bước huấn luyện. Cách này ngăn các nơ-ron dựa dẫm vào nhau và giống như huấn luyện cùng lúc rất nhiều mạng con chung trọng số. Lúc suy luận dùng cả mạng với trọng số đã nhân tỉ lệ, xấp xỉ việc lấy trung bình các mạng con.
+[[dropout]] randomly switches off each neuron with probability $p$ at every training step. This stops neurons from co-adapting and is like training a huge number of weight-sharing subnetworks at once. At inference the whole network is used with scaled weights, approximating an average over the subnetworks.
 
-## Ý tưởng chính
+## Key ideas
 
-- Điều chuẩn rẻ, áp dụng được cho mạng kết nối đầy đủ, CNN và RNN.
-- Thực nghiệm trên ảnh, giọng nói, văn bản và dữ liệu sinh học đều giảm overfitting.
+- Cheap regularization that works for fully connected networks, CNNs and RNNs.
+- Experiments on images, speech, text and biological data all show less overfitting.
 
-## Điểm hay – chưa ổn
+## Strengths and weaknesses
 
-- Hay: một dòng code, hiệu quả rộng.
-- Chưa ổn: làm huấn luyện chậm hội tụ hơn (thường 2 đến 3 lần); ít dùng trong CNN hiện đại có batch normalization.
+- Strength: one line of code, broadly effective.
+- Weakness: slows convergence (often by 2 to 3 times); rarely used in modern CNNs with batch normalization.

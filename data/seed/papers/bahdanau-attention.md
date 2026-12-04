@@ -20,18 +20,18 @@ bibtex: |
   }
 ---
 
-<!-- Ghi chú do Claude soạn từ bài báo: đọc bài gốc rồi sửa theo cách hiểu của mình. -->
+<!-- Notes drafted by Claude from the paper: read the original and revise them in your own words. -->
 
-## Tóm tắt 3 câu
+## Summary in three sentences
 
-Mô hình encoder–decoder RNN nén cả câu nguồn vào một vector cố định nên dịch kém với câu dài. Bài báo cho decoder, ở mỗi bước, tự "nhìn" lại mọi trạng thái của encoder với trọng số tính bằng [[softmax]], tức cơ chế attention đầu tiên trong dịch máy. Chất lượng dịch câu dài cải thiện rõ, và ma trận trọng số cho thấy sự căn chỉnh giữa hai ngôn ngữ.
+RNN encoder–decoder models compress the whole source sentence into one fixed vector, so they translate long sentences poorly. The paper lets the decoder, at every step, "look back" at all encoder states with weights computed by a [[softmax]]: the first attention mechanism in machine translation. Translation of long sentences improves clearly, and the weight matrix reveals the alignment between the two languages.
 
-## Ý tưởng chính
+## Key ideas
 
-- Vector ngữ cảnh khác nhau cho từng từ đích: trung bình có trọng số các trạng thái nguồn.
-- Encoder RNN hai chiều.
+- A different context vector for each target word: a weighted average of the source states.
+- A bidirectional RNN encoder.
 
-## Điểm hay – chưa ổn
+## Strengths and weaknesses
 
-- Hay: tiền thân trực tiếp của [[self-attention]] trong Transformer.
-- Chưa ổn: vẫn tuần tự theo RNN nên khó song song hóa.
+- Strength: the direct ancestor of [[self-attention]] in the Transformer.
+- Weakness: still sequential like any RNN, so hard to parallelize.

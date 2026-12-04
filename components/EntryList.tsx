@@ -100,7 +100,7 @@ export function EntryList({
   const tags = useMemo(() => [...new Set(items.flatMap((i) => i.tags))].sort(), [items])
   const allFacets: FacetDef[] = [
     ...facets,
-    ...(years.length > 1 ? [{ name: '__year', label: 'Năm', options: years.map((y) => ({ value: y, label: y })) }] : []),
+    ...(years.length > 1 ? [{ name: '__year', label: 'Year', options: years.map((y) => ({ value: y, label: y })) }] : []),
     ...(tags.length > 0 ? [{ name: '__tag', label: 'Tag', options: tags.map((t) => ({ value: t, label: `#${t}` })) }] : []),
   ]
 
@@ -125,7 +125,7 @@ export function EntryList({
         <form role="search" className="flex flex-wrap items-end gap-3" onSubmit={(e) => e.preventDefault()}>
           <div className="grid min-w-0 flex-[1_1_18rem] gap-1.5">
             <label className="text-xs font-medium text-muted-foreground" htmlFor={`${uid}-q`}>
-              Tìm trong danh sách
+              Search this list
             </label>
             <div className="relative">
               <SearchIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -134,7 +134,7 @@ export function EntryList({
                 name="q"
                 type="search"
                 autoComplete="off"
-                placeholder="Lọc theo tiêu đề hoặc tóm tắt"
+                placeholder="Filter by title or summary"
                 className="h-10 pl-9"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
@@ -151,7 +151,7 @@ export function EntryList({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={ALL}>Tất cả</SelectItem>
+                  <SelectItem value={ALL}>All</SelectItem>
                   {f.options.map((o) => (
                     <SelectItem key={o.value} value={o.value}>
                       {o.label}
@@ -165,16 +165,16 @@ export function EntryList({
             className="flex h-10 items-center text-sm whitespace-nowrap text-muted-foreground tabular-nums empty:sr-only sm:ml-auto"
             aria-live="polite"
           >
-            {filtered ? `${shown.length} trên ${items.length} mục` : countInHead ? '' : `${items.length} mục`}
+            {filtered ? `${shown.length} of ${items.length} items` : countInHead ? '' : `${items.length} items`}
           </p>
         </form>
       )}
 
       {shown.length === 0 ? (
         <div className="grid justify-items-start gap-3 rounded-xl border border-dashed border-border p-8">
-          <p className="text-foreground">Không có mục nào khớp bộ lọc.</p>
+          <p className="text-foreground">Nothing matches these filters.</p>
           <Button type="button" variant="outline" onClick={reset}>
-            Bỏ lọc
+            Clear filters
           </Button>
         </div>
       ) : VIEWS[view] ? (

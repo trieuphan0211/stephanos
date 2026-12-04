@@ -13,10 +13,10 @@ export async function SiteFooter() {
           <Mark size={44} className="text-foreground" />
           <p className="text-base font-semibold tracking-tight text-foreground">Stephanos</p>
           <p className="max-w-[34ch] text-sm text-muted-foreground">
-            Tiếng Hy Lạp là vòng nguyệt quế. Sổ tay học thuật và đời sống của Phan Ngọc Triệu.
+            Greek for laurel wreath. The research and life notebook of Phan Ngoc Trieu.
           </p>
         </div>
-        <nav aria-label="Liên kết cuối trang" className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+        <nav aria-label="Footer links" className="grid grid-cols-2 gap-8 sm:grid-cols-3">
           {groups.map((g) => (
             <div key={g.key} className="grid content-start gap-3">
               <p className="text-sm font-medium text-foreground">{g.label}</p>
@@ -39,9 +39,9 @@ export async function SiteFooter() {
       </div>
       <div className="border-t border-border">
         <div className="container-page flex flex-wrap items-center justify-between gap-2 py-5 text-xs text-muted-foreground">
-          <span>Phan Ngọc Triệu</span>
+          <span>Phan Ngoc Trieu</span>
           <Link href={'/tags' as Route} data-slot="footer-link" className="inline-block py-1 transition-colors hover:text-foreground">
-            Tất cả tag
+            All tags
           </Link>
         </div>
       </div>

@@ -10,12 +10,12 @@ import { ME } from '@/lib/me-nav'
 // Khác /admin (menu dọc bên trái, để quản trị): /me đọc như một trang web bình thường.
 
 const TABS = [
-  { href: ME, label: 'Hôm nay' },
-  { href: `${ME}/journal`, label: 'Nhật ký' },
-  { href: `${ME}/habit-log`, label: 'Thói quen' },
-  { href: `${ME}/goals`, label: 'Mục tiêu' },
-  { href: `${ME}/masters`, label: 'Thạc sĩ' },
-  { href: `${ME}/all`, label: 'Mọi mục' },
+  { href: ME, label: 'Today' },
+  { href: `${ME}/journal`, label: 'Journal' },
+  { href: `${ME}/habit-log`, label: 'Habits' },
+  { href: `${ME}/goals`, label: 'Goals' },
+  { href: `${ME}/masters`, label: "Master's" },
+  { href: `${ME}/all`, label: 'Everything' },
 ]
 
 export function MeNav() {
@@ -33,7 +33,7 @@ function Current() {
 function Tabs({ pathname }: { pathname: string | null }) {
   const current = (href: string) => pathname !== null && (href === ME ? pathname === ME : pathname === href || pathname.startsWith(`${href}/`))
   return (
-    <nav aria-label="Sổ tay của tôi" className="-mx-1 flex items-center gap-1 overflow-x-auto border-b border-border">
+    <nav aria-label="My notebook" className="-mx-1 flex items-center gap-1 overflow-x-auto border-b border-border">
       {TABS.map((t) => (
         <Link
           key={t.href}
@@ -45,7 +45,7 @@ function Tabs({ pathname }: { pathname: string | null }) {
         </Link>
       ))}
       <Link href={'/admin' as Route} className="ml-auto shrink-0 px-3 py-3 text-sm whitespace-nowrap text-muted-foreground hover:text-foreground">
-        Quản trị trang public
+        Manage public site
       </Link>
     </nav>
   )

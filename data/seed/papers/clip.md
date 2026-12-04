@@ -22,18 +22,18 @@ bibtex: |
   }
 ---
 
-<!-- Ghi chú do Claude soạn từ bài báo: đọc bài gốc rồi sửa theo cách hiểu của mình. -->
+<!-- Notes drafted by Claude from the paper: read the original and revise them in your own words. -->
 
-## Tóm tắt 3 câu
+## Summary in three sentences
 
-CLIP học chung một không gian [[embedding]] cho ảnh và văn bản từ 400 triệu cặp ảnh–chú thích trên Internet. Mục tiêu [[contrastive-learning]] kéo ảnh và chú thích đúng lại gần nhau, đẩy các cặp sai ra xa. Mô hình phân loại ảnh zero-shot bằng cách so ảnh với câu "a photo of a {nhãn}", ngang ResNet-50 huấn luyện có nhãn trên ImageNet.
+CLIP learns a shared [[embedding]] space for images and text from 400 million image–caption pairs from the Internet. A [[contrastive-learning]] objective pulls each image toward its correct caption and pushes wrong pairs apart. The model classifies images zero-shot by comparing them with prompts like "a photo of a {label}", matching a ResNet-50 trained with labels on ImageNet.
 
-## Ý tưởng chính
+## Key ideas
 
-- Hai encoder (ảnh và văn bản), loss đối xứng trên ma trận tương đồng của cả batch.
-- Giám sát bằng ngôn ngữ tự nhiên thay cho tập nhãn cố định.
+- Two encoders (image and text) with a symmetric loss over the similarity matrix of the whole batch.
+- Supervision from natural language instead of a fixed label set.
 
-## Điểm hay – chưa ổn
+## Strengths and weaknesses
 
-- Hay: chuyển giao tốt sang nhiều tác vụ, là thành phần của nhiều mô hình sinh ảnh từ chữ.
-- Chưa ổn: kém ở đếm đồ vật và suy luận không gian; mang thiên kiến của dữ liệu web.
+- Strength: transfers well to many tasks and is a component of many text-to-image models.
+- Weakness: weak at counting objects and spatial reasoning; inherits the biases of web data.

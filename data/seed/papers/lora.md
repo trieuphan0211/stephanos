@@ -25,25 +25,25 @@ bibtex: |
   }
 ---
 
-<!-- Ghi chú do Claude soạn từ bài báo: đọc bài gốc rồi sửa theo cách hiểu của mình. -->
+<!-- Notes drafted by Claude from the paper: read the original and revise them in your own words. -->
 
-## Tóm tắt 3 câu
+## Summary in three sentences
 
-Fine-tune toàn bộ mô hình lớn tốn bộ nhớ và mỗi tác vụ phải lưu một bản sao đầy đủ. [[low-rank-adaptation]] giữ nguyên trọng số gốc và chỉ học thêm hai ma trận hạng thấp cho mỗi lớp, nên số tham số cần học giảm tới hàng nghìn lần. Chất lượng ngang fine-tune đầy đủ, không làm chậm suy luận vì có thể gộp phần học thêm vào trọng số.
+Fully fine-tuning a large model is memory-hungry, and every task needs its own full copy. [[low-rank-adaptation]] keeps the original weights frozen and learns only two low-rank matrices per layer, cutting trainable parameters by up to thousands of times. Quality matches full fine-tuning with no inference slowdown, since the learned update can be merged into the weights.
 
-## Ý tưởng chính
+## Key ideas
 
 $$
 W' = W_0 + \Delta W = W_0 + BA,\qquad B \in \mathbb{R}^{d \times r},\; A \in \mathbb{R}^{r \times k},\; r \ll \min(d, k)
 $$
 
-- Giả thuyết: phần thay đổi khi thích nghi có "hạng nội tại" thấp.
+- Hypothesis: the change during adaptation has a low "intrinsic rank".
 
-## Điểm hay – chưa ổn
+## Strengths and weaknesses
 
-- Hay: rẻ, đổi tác vụ chỉ cần đổi cặp ma trận nhỏ; nền tảng của QLoRA và hầu hết fine-tune LLM hiện nay.
-- Chưa ổn: chọn hạng $r$ và lớp nào để áp dụng vẫn dựa vào thử nghiệm.
+- Strength: cheap, and switching tasks just means swapping a small pair of matrices; the basis of QLoRA and most LLM fine-tuning today.
+- Weakness: choosing the rank $r$ and which layers to adapt is still trial and error.
 
-## Câu hỏi mở & ý tưởng nghiên cứu
+## Open questions and research ideas
 
-- Thử LoRA với các hạng khác nhau trên một tác vụ phân loại tiếng Việt, đo đánh đổi giữa hạng và độ chính xác.
+- Try LoRA at different ranks on a Vietnamese classification task and measure the trade-off between rank and accuracy.

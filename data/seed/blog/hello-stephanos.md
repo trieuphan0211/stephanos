@@ -1,18 +1,18 @@
 ---
-title: Xin chào, Stephanos
+title: Hello, Stephanos
 slug: xin-chao-stephanos
 tags: [stephanos]
 pubDate: 2026-12-03
-description: Vì sao có cuốn sổ tay này và nó lưu những gì.
+description: Why this notebook exists and what it keeps.
 kind: post
 ---
 
-"Stephanos" là gốc Hy Lạp của tên Stephen, nghĩa là *vòng nguyệt quế*, thứ trao cho người chiến thắng. "Ngọc" trong tên tiếng Việt của tôi là *ngọc bích*. Cuốn sổ tay này là nơi gom những "vòng nguyệt quế" và "viên ngọc" trên đường từ một web developer tới thạc sĩ AI.
+"Stephanos" is the Greek root of the name Stephen and means *laurel wreath*, the crown given to a winner. "Ngọc" in my Vietnamese name means *jade*. This notebook collects those laurels and jade stones along the way from web developer to a master's in AI.
 
-## Trong sổ có gì
+## What is inside
 
-- **Công việc và học thuật**: dự án, ghi chú đọc paper, khái niệm, nhật ký thí nghiệm, tài liệu học.
-- **Cuộc sống**: mục tiêu, sách, phim, những chuyến đi, câu muốn nhớ.
-- **Về tôi**: hồ sơ, các mốc thời gian và thành tích.
+- **Work and research**: projects, paper notes, concepts, experiment logs, learning materials.
+- **Life**: goals, books, films, trips, lines worth remembering.
+- **About me**: profile, milestones and achievements.
 
-Mỗi khái niệm có backlinks tới mọi ghi chú nhắc tới nó, nên đọc một paper có thể dẫn sang các ý tưởng liên quan, kiểu Zettelkasten.
+Every concept has backlinks to every note that mentions it, so reading one paper can lead to related ideas, Zettelkasten style.

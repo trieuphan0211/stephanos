@@ -13,9 +13,9 @@ import { SECTION_LABEL, SECTIONS } from '@/lib/sections'
 
 // Mô tả cho các trang không phải collection (collection lấy mô tả từ COLLECTION_INTRO).
 const PAGE_DESC: Record<string, string> = {
-  '/roadmap': 'Lộ trình học AI, từng nút gắn với tài liệu đang học.',
-  '/life': 'Mọi mục của phần cuộc sống trên một trang.',
-  '/about': 'Kinh nghiệm, học vấn, kỹ năng và mục tiêu.',
+  '/roadmap': 'My AI learning roadmap, each node linked to what I am studying.',
+  '/life': 'Everything from the life section on one page.',
+  '/about': 'Experience, education, skills and goals.',
 }
 
 /** Menu công khai: chỉ các mục khách được xem và đã có nội dung (publicNav), kèm mô tả ngắn. */

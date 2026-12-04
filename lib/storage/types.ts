@@ -27,5 +27,5 @@ const SAFE_PATH = /^[a-z0-9][a-z0-9-]*(\/[a-z0-9][a-z0-9._-]*)+$/
 
 /** Chặn path traversal ("..", đường dẫn tuyệt đối, ký tự lạ). */
 export function assertSafePath(path: string): void {
-  if (!SAFE_PATH.test(path) || path.includes('..')) throw new Error(`Đường dẫn không hợp lệ: ${path}`)
+  if (!SAFE_PATH.test(path) || path.includes('..')) throw new Error(`Invalid path: ${path}`)
 }

@@ -7,15 +7,15 @@ related: [in-context-learning]
 aliases: ["RLHF"]
 ---
 
-Căn chỉnh mô hình ngôn ngữ theo sở thích con người qua ba bước:
+Aligns a language model with human preferences in three steps:
 
-1. **SFT**: fine-tune trên câu trả lời mẫu do người viết.
-2. **Reward model**: học điểm số từ các cặp câu trả lời được người xếp hạng.
-3. **Tối ưu chính sách** bằng PPO, có phạt độ lệch so với mô hình SFT:
+1. **SFT**: fine-tune on answers written by people.
+2. **Reward model**: learn a score from pairs of answers ranked by people.
+3. **Policy optimization** with PPO, penalizing drift from the SFT model:
 
 $$
 \max_\pi\; \mathbb{E}_{x,\,y\sim\pi}\big[r(x, y)\big] - \beta\, \mathrm{KL}\big(\pi \,\|\, \pi_{\text{SFT}}\big)
 $$
 
-- DPO tối ưu trực tiếp trên cặp ưa thích, bỏ reward model và PPO.
-- Rủi ro: mô hình "hack" reward model thay vì thật sự tốt hơn.
+- DPO optimizes directly on preference pairs, dropping the reward model and PPO.
+- Risk: the model "hacks" the reward model instead of genuinely improving.

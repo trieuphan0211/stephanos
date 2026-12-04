@@ -9,7 +9,7 @@ import { parseMarkdownFile } from '@/lib/entries/markdown-file'
 import { COLLECTIONS, commonFields, isCollectionName } from '@/lib/schemas/collections'
 import { renderTemplate } from '@/lib/templates'
 
-export const metadata: Metadata = { title: 'Tạo mới' }
+export const metadata: Metadata = { title: 'New entry' }
 
 export default async function NewEntry({ params }: PageProps<'/admin/[collection]/new'>) {
   await requireOwner()
@@ -25,7 +25,7 @@ export default async function NewEntry({ params }: PageProps<'/admin/[collection
   })
   return (
     <>
-      <AdminHead title={`Tạo mới trong ${COLLECTIONS[collection].label}`} />
+      <AdminHead title={`New entry in ${COLLECTIONS[collection].label}`} />
       <EntryForm
         {...formProps(collection, {
           tags: common.success ? common.data.tags : [],

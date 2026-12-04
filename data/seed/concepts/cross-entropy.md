@@ -7,12 +7,12 @@ related: [softmax, gradient-descent]
 aliases: ["log loss"]
 ---
 
-Hàm mất mát chuẩn cho phân loại: với nhãn đúng $y$ (one-hot) và xác suất dự đoán $\hat y$ từ [[softmax]],
+The standard loss for classification: with the true label $y$ (one-hot) and predicted probabilities $\hat y$ from [[softmax]],
 
 $$
-\mathcal{L} = -\sum_{c} y_c \log \hat y_c = -\log \hat y_{\text{đúng}}
+\mathcal{L} = -\sum_{c} y_c \log \hat y_c = -\log \hat y_{\text{true}}
 $$
 
-- Phạt rất nặng khi mô hình tự tin mà sai.
-- Gộp với softmax cho gradient gọn: $\partial \mathcal{L} / \partial z = \hat y - y$.
-- Huấn luyện mô hình ngôn ngữ chính là cross-entropy trên token tiếp theo; perplexity $= e^{\mathcal{L}}$.
+- Punishes confident wrong predictions very heavily.
+- Combined with softmax it gives a clean gradient: $\partial \mathcal{L} / \partial z = \hat y - y$.
+- Training a language model is cross-entropy on the next token; perplexity $= e^{\mathcal{L}}$.

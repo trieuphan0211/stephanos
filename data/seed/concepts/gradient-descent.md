@@ -7,13 +7,13 @@ related: [backpropagation, cross-entropy]
 aliases: ["SGD"]
 ---
 
-Cập nhật tham số ngược hướng gradient của hàm mất mát:
+Updates parameters against the gradient of the loss:
 
 $$
 \theta_{t+1} = \theta_t - \eta\, \nabla_\theta \mathcal{L}(\theta_t)
 $$
 
-- **SGD**: ước lượng gradient trên một mini-batch thay vì cả tập dữ liệu, rẻ hơn và nhiễu có ích.
-- **Momentum**: cộng dồn hướng cũ để đi nhanh qua vùng phẳng, bớt dao động.
-- **Adam**: learning rate riêng cho từng tham số từ moment bậc một và bậc hai của gradient.
-- Gradient được tính bằng [[backpropagation]]; learning rate $\eta$ quá lớn thì phân kỳ, quá nhỏ thì chậm.
+- **SGD**: estimates the gradient on a mini-batch instead of the whole dataset; cheaper, and the noise helps.
+- **Momentum**: accumulates past directions to move quickly through flat regions with less oscillation.
+- **Adam**: a per-parameter learning rate from the first and second moments of the gradient.
+- Gradients come from [[backpropagation]]; a learning rate $\eta$ that is too large diverges, too small is slow.

@@ -8,10 +8,10 @@ startDate: 2026-03-01
 endDate: 2026-03-31
 ---
 
-Bộ công cụ web cho lập trình viên: JSON Formatter, JWT Decoder, Cron Parser, QR Code Generator, tiện ích Hash và UUID.
+A web toolkit for developers: JSON Formatter, JWT Decoder, Cron Parser, QR Code Generator, plus Hash and UUID utilities.
 
-## Hạ tầng tự vận hành
+## Self-hosted infrastructure
 
-- Đóng gói ứng dụng bằng Docker để triển khai nhất quán và dễ mở rộng.
-- Nginx làm reverse proxy; Cloudflare quản lý tên miền, DNS, SSL và chống DDoS.
-- Tailscale tạo mạng riêng Zero Trust để quản trị và giám sát server từ xa mà không mở cổng nội bộ ra Internet.
+- Packaged with Docker for consistent, easy-to-scale deployments.
+- Nginx as the reverse proxy; Cloudflare handles the domain, DNS, SSL and DDoS protection.
+- Tailscale provides a Zero Trust private network to manage and monitor the server remotely without exposing internal ports to the Internet.

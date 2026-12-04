@@ -1,12 +1,13 @@
 ---
 draft: true
-title: Đà Lạt (MẪU)
+title: Da Lat (SAMPLE)
+slug: da-lat-mau
 tags: [vietnam]
-place: Đà Lạt
-country: Việt Nam
+place: Da Lat
+country: Vietnam
 startDate: 2026-06-01
 endDate: 2026-06-03
-highlights: [Hồ Xuân Hương]
+highlights: [Xuan Huong Lake]
 ---
 
-<!-- MẪU: thay bằng chuyến đi thật -->
+<!-- SAMPLE: replace with a real trip -->

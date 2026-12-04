@@ -7,7 +7,7 @@ import { ownerSearch } from '@/lib/search'
 
 // Kết quả tìm kiếm trong sổ tay riêng: mọi mục, kể cả riêng tư và nháp.
 
-export const metadata: Metadata = { title: 'Tìm trong sổ tay' }
+export const metadata: Metadata = { title: 'Search the notebook' }
 
 export default async function MeSearch({ searchParams }: PageProps<'/me/search'>) {
   const owner = await requireOwner()
@@ -16,7 +16,7 @@ export default async function MeSearch({ searchParams }: PageProps<'/me/search'>
   const hits = q ? await ownerSearch(q, owner, 50) : []
   return (
     <>
-      <PageHead title="Tìm trong sổ tay" standfirst={q ? `${hits.length} kết quả cho “${q}”, kể cả mục riêng tư.` : 'Bấm Ctrl+K để tìm.'} />
+      <PageHead title="Search the notebook" standfirst={q ? `${hits.length} results for “${q}”, private entries included.` : 'Press Ctrl+K to search.'} />
       {hits.length > 0 && (
         <ul className="grid divide-y divide-border border-y border-border">
           {hits.map((h) => (

@@ -11,11 +11,11 @@ import { getProfile } from '@/lib/profile'
 import { SKILL_LEVEL_LABEL } from '@/lib/schemas/profile'
 
 export const metadata: Metadata = {
-  title: 'Hồ sơ',
-  description: 'Hồ sơ học thuật và nghề nghiệp của Phan Ngọc Triệu (Stephen).',
+  title: 'About',
+  description: 'The academic and professional profile of Phan Ngoc Trieu (Stephen).',
 }
 
-const range = (start: string, end?: string) => `${start} đến ${end ?? 'nay'}`
+const range = (start: string, end?: string) => `${start} to ${end ?? 'present'}`
 
 /** Một mục của hồ sơ: card có tiêu đề. `wide` chiếm cả hai cột trên màn hình lớn. */
 function Section({ id, title, wide, children }: { id: string; title: string; wide?: boolean; children: React.ReactNode }) {
@@ -55,16 +55,16 @@ export default async function AboutPage() {
   if (!p) {
     return (
       <div className="container-page pt-10 pb-(--section-gap-s) lg:pt-14">
-        <PageHead title="Hồ sơ" standfirst="Chưa có hồ sơ." />
+        <PageHead title="About" standfirst="No profile yet." />
       </div>
     )
   }
 
   const nowItems = (
     [
-      ['Đang học', p.now.learning],
-      ['Đang đọc', p.now.reading],
-      ['Đang làm', p.now.building],
+      ['Learning', p.now.learning],
+      ['Reading', p.now.reading],
+      ['Building', p.now.building],
     ] as const
   ).filter(([, items]) => items.length > 0)
   const hasIntro = !!(p.bio || p.cvUrl || p.socials.length > 0)
@@ -88,7 +88,7 @@ export default async function AboutPage() {
                     <Button asChild size="lg" className="h-11 px-5 text-base">
                       <a href={p.cvUrl} download>
                         <DownloadIcon aria-hidden="true" />
-                        Tải CV (PDF)
+                        Download CV (PDF)
                       </a>
                     </Button>
                   )}
@@ -107,10 +107,10 @@ export default async function AboutPage() {
           {nowItems.length > 0 && (
             <Card className={cn('gap-4', !hasIntro && 'max-w-xl')}>
               <CardHeader>
-                <CardTitle className="text-lg font-semibold">Bây giờ</CardTitle>
+                <CardTitle className="text-lg font-semibold">Now</CardTitle>
                 {p.now.updated && (
                   <CardDescription>
-                    Cập nhật <time dateTime={p.now.updated}>{p.now.updated}</time>
+                    Updated <time dateTime={p.now.updated}>{p.now.updated}</time>
                   </CardDescription>
                 )}
               </CardHeader>
@@ -130,7 +130,7 @@ export default async function AboutPage() {
 
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           {p.researchInterests.length > 0 && (
-            <Section id="interests" title="Hướng nghiên cứu" wide>
+            <Section id="interests" title="Research interests" wide>
               <ul className="flex flex-wrap gap-2">
                 {p.researchInterests.map((x) => (
                   <li key={x}>
@@ -144,7 +144,7 @@ export default async function AboutPage() {
           )}
 
           {p.education.length > 0 && (
-            <Section id="education" title="Học vấn">
+            <Section id="education" title="Education">
               <Timeline
                 items={p.education.map((e) => ({
                   key: `${e.school}-${e.start}`,
@@ -161,7 +161,7 @@ export default async function AboutPage() {
           )}
 
           {p.experience.length > 0 && (
-            <Section id="experience" title="Kinh nghiệm">
+            <Section id="experience" title="Experience">
               <Timeline
                 items={p.experience.map((e) => ({
                   key: `${e.org}-${e.start}`,
@@ -178,7 +178,7 @@ export default async function AboutPage() {
           )}
 
           {p.publications.length > 0 && (
-            <Section id="publications" title="Công bố" wide>
+            <Section id="publications" title="Publications" wide>
               <ol className={list}>
                 {p.publications.map((pub) => (
                   <li key={pub.title}>
@@ -191,7 +191,7 @@ export default async function AboutPage() {
           )}
 
           {p.skills.length > 0 && (
-            <Section id="skills" title="Kỹ năng">
+            <Section id="skills" title="Skills">
               <ul className={list}>
                 {p.skills.map((s) => (
                   <li key={s.name} className="flex items-center justify-between gap-4">
@@ -206,12 +206,12 @@ export default async function AboutPage() {
           )}
 
           {(p.goals.short.length > 0 || p.goals.long.length > 0) && (
-            <Section id="goals" title="Mục tiêu">
+            <Section id="goals" title="Goals">
               <div className="grid gap-6 sm:grid-cols-2">
                 {(
                   [
-                    ['Ngắn hạn', p.goals.short],
-                    ['Dài hạn', p.goals.long],
+                    ['Short term', p.goals.short],
+                    ['Long term', p.goals.long],
                   ] as const
                 )
                   .filter(([, gs]) => gs.length > 0)

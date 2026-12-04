@@ -1,8 +1,9 @@
 ---
-title: Tập thể dục
-name: Tập thể dục
+title: Exercise
+slug: tap-the-duc
+name: Exercise
 frequency: weekly
 startDate: 2026-12-01
 ---
 
-<!-- MẪU -->
+<!-- SAMPLE -->

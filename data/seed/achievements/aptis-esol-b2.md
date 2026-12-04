@@ -7,6 +7,6 @@ date: 2026-12-03
 issuer: British Council
 ---
 
-<!-- NHÁP: CV không ghi ngày cấp. Điền ngày thật (và link chứng chỉ nếu có) rồi bỏ draft. -->
+<!-- DRAFT: the CV has no issue date. Fill in the real date (and a certificate link if any), then remove draft. -->
 
-Chứng chỉ tiếng Anh Aptis ESOL trình độ B2 theo khung CEFR, do British Council cấp.
+Aptis ESOL English certificate at CEFR level B2, issued by the British Council.

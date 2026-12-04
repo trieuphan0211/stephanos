@@ -7,9 +7,9 @@ related: [low-rank-adaptation, embedding]
 aliases: ["fine-tuning"]
 ---
 
-Tận dụng mô hình đã học trên tác vụ hoặc dữ liệu lớn (tiền huấn luyện) cho tác vụ mới có ít dữ liệu.
+Reuses a model trained on a large task or dataset (pretraining) for a new task with little data.
 
-- **Trích đặc trưng**: giữ nguyên mô hình, chỉ huấn luyện lớp đầu ra.
-- **Fine-tune**: cập nhật toàn bộ hoặc một phần trọng số với learning rate nhỏ.
-- **Fine-tune tiết kiệm tham số**: [[low-rank-adaptation]], adapter, prompt tuning.
-- Rủi ro: quên kiến thức cũ (catastrophic forgetting) khi fine-tune quá mạnh.
+- **Feature extraction**: keep the model frozen and train only the output layer.
+- **Fine-tuning**: update all or part of the weights with a small learning rate.
+- **Parameter-efficient fine-tuning**: [[low-rank-adaptation]], adapters, prompt tuning.
+- Risk: forgetting old knowledge (catastrophic forgetting) when fine-tuning too aggressively.

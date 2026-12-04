@@ -21,18 +21,18 @@ bibtex: |
   }
 ---
 
-<!-- Ghi chú do Claude soạn từ bài báo: đọc bài gốc rồi sửa theo cách hiểu của mình. -->
+<!-- Notes drafted by Claude from the paper: read the original and revise them in your own words. -->
 
-## Tóm tắt 3 câu
+## Summary in three sentences
 
-Bài báo giới thiệu word2vec với hai kiến trúc đơn giản là CBOW và Skip-gram để học [[embedding]] cho từ từ kho văn bản lớn. Mô hình nông nên huấn luyện được trên hàng tỉ từ trong vài giờ. Vector học được giữ quan hệ ngữ nghĩa có thể làm phép tính, nổi tiếng nhất là vua − đàn ông + đàn bà ≈ nữ hoàng.
+The paper introduces word2vec, with two simple architectures, CBOW and Skip-gram, for learning word [[embedding]]s from large text corpora. The models are shallow, so they train on billions of words in a few hours. The learned vectors keep semantic relations that support arithmetic, most famously king − man + woman ≈ queen.
 
-## Ý tưởng chính
+## Key ideas
 
-- CBOW đoán từ ở giữa từ ngữ cảnh; Skip-gram đoán ngữ cảnh từ một từ.
-- Bộ dữ liệu kiểm tra quan hệ tương tự (analogy) về ngữ nghĩa và cú pháp.
+- CBOW predicts the middle word from its context; Skip-gram predicts the context from a word.
+- A test set of semantic and syntactic analogies.
 
-## Điểm hay – chưa ổn
+## Strengths and weaknesses
 
-- Hay: mở đầu cho làn sóng biểu diễn phân tán trong NLP.
-- Chưa ổn: mỗi từ chỉ một vector, không phân biệt nghĩa theo ngữ cảnh (vấn đề BERT giải quyết sau này).
+- Strength: kicked off the wave of distributed representations in NLP.
+- Weakness: one vector per word, so meanings are not distinguished by context (a problem BERT later solved).

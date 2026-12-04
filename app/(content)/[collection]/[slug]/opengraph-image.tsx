@@ -13,7 +13,7 @@ export default async function Image({ params }: { params: Promise<{ collection: 
   const e = isCollectionName(collection) ? await getVisibleEntry(collection, slug, 'public') : null
   return ogImage({
     kicker: e ? COLLECTIONS[e.collection].label : 'Stephanos',
-    title: e?.title ?? 'Sổ tay của Phan Ngọc Triệu',
-    footer: 'Phan Ngọc Triệu',
+    title: e?.title ?? "Phan Ngoc Trieu's notebook",
+    footer: 'Phan Ngoc Trieu',
   })
 }

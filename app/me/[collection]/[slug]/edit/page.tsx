@@ -14,7 +14,7 @@ import { getVisibleEntry } from '@/lib/visibility'
 
 // Sửa tại chỗ trong sổ tay riêng: cùng form với admin, lưu xong quay về trang đọc (/me/<c>/<slug>).
 
-export const metadata: Metadata = { title: 'Sửa' }
+export const metadata: Metadata = { title: 'Edit' }
 
 export default async function MeEdit({ params }: PageProps<'/me/[collection]/[slug]/edit'>) {
   const owner = await requireOwner()
@@ -28,7 +28,7 @@ export default async function MeEdit({ params }: PageProps<'/me/[collection]/[sl
       <Button asChild variant="ghost" size="sm" className="-ml-2.5 mb-2 text-muted-foreground">
         <Link href={back as Route}>
           <ArrowLeftIcon aria-hidden="true" />
-          Về trang đọc
+          Back to reading
         </Link>
       </Button>
       <PageHead title={e.title} />
@@ -51,11 +51,11 @@ export default async function MeEdit({ params }: PageProps<'/me/[collection]/[sl
         <input type="hidden" name="returnTo" value="me" />
         <details className="group">
           <summary className="w-fit cursor-pointer list-none rounded-md border border-destructive/50 px-3 py-2 text-sm text-destructive transition-colors hover:bg-destructive/10 group-open:mb-3">
-            Xóa mục này
+            Delete this entry
           </summary>
-          <p className="mb-3 text-sm text-muted-foreground">Xóa cả file .md trong storage. Không hoàn tác được.</p>
+          <p className="mb-3 text-sm text-muted-foreground">Also deletes the .md file in storage. This cannot be undone.</p>
           <Button type="submit" variant="destructive">
-            Xóa vĩnh viễn
+            Delete permanently
           </Button>
         </details>
       </form>

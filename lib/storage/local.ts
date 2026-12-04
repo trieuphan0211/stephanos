@@ -49,7 +49,7 @@ export const localBodyStore: BodyStore = {
 // Token upload local: HMAC(bucket/path + hạn) bằng BETTER_AUTH_SECRET, hạn 10 phút.
 function secret() {
   const s = process.env.BETTER_AUTH_SECRET
-  if (!s) throw new Error('Thiếu BETTER_AUTH_SECRET')
+  if (!s) throw new Error('BETTER_AUTH_SECRET is missing')
   return s
 }
 const sign = (bucket: Bucket, path: string, exp: number) =>

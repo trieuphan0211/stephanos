@@ -4,7 +4,7 @@ slug: deep-learning-goodfellow
 tags: [deep-learning]
 author: "Ian Goodfellow, Yoshua Bengio, Aaron Courville"
 status: to-read
-genre: Khoa học máy tính
+genre: Computer science
 ---
 
-Giáo trình nền tảng về deep learning (MIT Press, 2016), đọc miễn phí tại deeplearningbook.org.
+The foundational deep learning textbook (MIT Press, 2016), free to read at deeplearningbook.org.

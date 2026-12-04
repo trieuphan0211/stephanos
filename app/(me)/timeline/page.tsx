@@ -13,7 +13,7 @@ import { getVisible } from '@/lib/visibility'
 
 export const metadata: Metadata = {
   title: 'Timeline',
-  description: 'Các mốc đáng nhớ của Phan Ngọc Triệu: học tập, công việc, những chuyến đi và thành tích.',
+  description: "Phan Ngoc Trieu's milestones: study, work, trips and achievements.",
   alternates: { canonical: '/timeline' },
 }
 
@@ -42,11 +42,11 @@ export default async function TimelinePage() {
       <PageHead
         crumbs={[{ label: 'Stephanos', href: '/' }, { label: SECTION_LABEL.about }]}
         title="Timeline"
-        standfirst="Các mốc đáng nhớ, mới nhất ở trên. Bấm vào một năm để xem mọi thứ của năm đó."
-        count={items.length > 0 ? { value: items.length, unit: 'mốc' } : undefined}
+        standfirst="Milestones, newest first. Click a year to see everything from it."
+        count={items.length > 0 ? { value: items.length, unit: 'milestones' } : undefined}
       />
       {items.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border p-8 text-muted-foreground">Chưa có mốc nào.</p>
+        <p className="rounded-xl border border-dashed border-border p-8 text-muted-foreground">No milestones yet.</p>
       ) : (
         <TimelineView items={items} categories={categories} years={years} />
       )}

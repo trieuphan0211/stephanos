@@ -4,10 +4,10 @@ period: ""
 kind: weekly
 ---
 
-## Đã làm được
+## What went well
 
-## Chưa được
+## What did not
 
-## Học được gì
+## What I learned
 
-## Kỳ tới tập trung vào gì
+## Focus for next period

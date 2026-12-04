@@ -26,24 +26,24 @@ bibtex: |
   }
 ---
 
-<!-- Ghi chú do Claude soạn từ bài báo: đọc bài gốc rồi sửa theo cách hiểu của mình. -->
+<!-- Notes drafted by Claude from the paper: read the original and revise them in your own words. -->
 
-## Tóm tắt 3 câu
+## Summary in three sentences
 
-Bài báo đề xuất Transformer, kiến trúc sequence-to-sequence chỉ dựa trên cơ chế attention, bỏ hoàn toàn RNN và CNN. Nhờ [[self-attention]], mô hình xử lý song song toàn bộ chuỗi nên huấn luyện nhanh hơn nhiều. Transformer đạt kết quả tốt nhất thời điểm đó trên dịch máy WMT 2014 Anh–Đức và Anh–Pháp.
+The paper proposes the Transformer, a sequence-to-sequence architecture built only on attention, dropping RNNs and CNNs entirely. Thanks to [[self-attention]], the model processes the whole sequence in parallel, so it trains much faster. The Transformer set the state of the art at the time on WMT 2014 English–German and English–French translation.
 
-## Ý tưởng chính
+## Key ideas
 
-- [[self-attention]] dạng scaled dot-product, kết hợp [[multi-head-attention]].
-- [[positional-encoding]] dạng sin/cos để mô hình biết thứ tự token.
-- Mỗi lớp con bọc bởi [[residual-connection]] và [[layer-normalization]].
+- Scaled dot-product [[self-attention]], combined into [[multi-head-attention]].
+- Sine/cosine [[positional-encoding]] so the model knows token order.
+- Every sublayer is wrapped in a [[residual-connection]] and [[layer-normalization]].
 
-## Điểm hay – chưa ổn
+## Strengths and weaknesses
 
-- Hay: song song hóa tốt, đường truyền thông tin giữa hai token bất kỳ chỉ dài O(1).
-- Chưa ổn: chi phí O(n²) theo độ dài chuỗi.
+- Strength: parallelizes well, and the path between any two tokens has length O(1).
+- Weakness: O(n²) cost in sequence length.
 
-## Câu hỏi mở & ý tưởng nghiên cứu
+## Open questions and research ideas
 
-- Làm sao giảm chi phí O(n²) mà không mất chất lượng (attention thưa, tuyến tính, FlashAttention)?
-- Positional encoding cố định hay học được, cái nào tổng quát tốt hơn cho chuỗi dài hơn lúc huấn luyện?
+- How can the O(n²) cost be reduced without losing quality (sparse attention, linear attention, FlashAttention)?
+- Fixed or learned positional encoding: which generalizes better to sequences longer than those seen in training?

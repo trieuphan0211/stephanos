@@ -1,8 +1,9 @@
 ---
-title: Người bạn (MẪU)
-relationship: bạn
-howWeMet: (điền)
+title: A friend (SAMPLE)
+slug: nguoi-ban-mau
+relationship: friend
+howWeMet: (fill in)
 notes: ""
 ---
 
-<!-- MẪU: không lưu số điện thoại, địa chỉ hay giấy tờ tùy thân -->
+<!-- SAMPLE: never store phone numbers, addresses or ID documents -->

@@ -7,7 +7,7 @@ export function Wordmark() {
     <Link
       href="/"
       data-slot="wordmark"
-      aria-label="Stephanos, về trang chủ"
+      aria-label="Stephanos, home"
       className="inline-flex items-center gap-2 rounded-md text-foreground focus-visible:outline-offset-4"
     >
       <Mark size={32} className="shrink-0 text-foreground" />

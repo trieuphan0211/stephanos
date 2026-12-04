@@ -4,5 +4,5 @@ slug: distill
 tags: [research]
 url: https://distill.pub/
 category: research
-description: "Tạp chí ML với bài viết tương tác, giải thích trực quan (đã ngừng xuất bản bài mới nhưng kho bài vẫn rất giá trị)."
+description: "ML journal of interactive, visual explanations (no longer publishing, but the archive is still very valuable)."
 ---

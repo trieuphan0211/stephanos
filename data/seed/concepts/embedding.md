@@ -4,11 +4,11 @@ slug: embedding
 tags: [representation]
 field: ml
 related: [positional-encoding, contrastive-learning]
-aliases: ["vector nhúng"]
+aliases: ["vector embedding"]
 ---
 
-Ánh xạ đối tượng rời rạc (từ, token, sản phẩm, ảnh) thành vector thực $e \in \mathbb{R}^d$ sao cho những thứ giống nhau nằm gần nhau.
+Maps discrete objects (words, tokens, products, images) to real vectors $e \in \mathbb{R}^d$ so that similar things end up close together.
 
-- Lớp embedding là bảng tra $E \in \mathbb{R}^{|V| \times d}$, học cùng mô hình.
-- Độ tương đồng thường đo bằng cosine: $\cos(u, v) = \dfrac{u \cdot v}{\lVert u \rVert \lVert v \rVert}$.
-- Nền tảng của tìm kiếm ngữ nghĩa và [[retrieval-augmented-generation]]; [[contrastive-learning]] là một cách học embedding tốt.
+- An embedding layer is a lookup table $E \in \mathbb{R}^{|V| \times d}$ learned with the model.
+- Similarity is usually measured with cosine: $\cos(u, v) = \dfrac{u \cdot v}{\lVert u \rVert \lVert v \rVert}$.
+- The foundation of semantic search and [[retrieval-augmented-generation]]; [[contrastive-learning]] is a good way to learn embeddings.

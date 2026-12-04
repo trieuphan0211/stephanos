@@ -4,7 +4,7 @@ slug: thinking-fast-and-slow
 tags: [psychology]
 author: "Daniel Kahneman"
 status: to-read
-genre: Tâm lý học
+genre: Psychology
 ---
 
-Hai hệ thống tư duy (nhanh, trực giác và chậm, lý trí) và các thiên kiến nhận thức trong quyết định.
+Two systems of thinking (fast and intuitive, slow and deliberate) and the cognitive biases in our decisions.

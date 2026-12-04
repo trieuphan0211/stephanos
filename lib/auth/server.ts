@@ -12,7 +12,7 @@ import type { OwnerSession } from './owner'
 /** GitHub user ID (số) duy nhất được phép đăng nhập. */
 function ownerGithubId(): string {
   const id = process.env.OWNER_GITHUB_ID?.trim()
-  if (!id || !/^\d+$/.test(id)) throw new Error('Thiếu hoặc sai OWNER_GITHUB_ID (phải là ID số của GitHub)')
+  if (!id || !/^\d+$/.test(id)) throw new Error('OWNER_GITHUB_ID is missing or invalid (must be the numeric GitHub ID)')
   return id
 }
 
@@ -35,7 +35,7 @@ export const auth = betterAuth({
     validateUserInfo: ({ source }) => {
       const profileId = source.oauth?.profile?.id
       if (source.oauth?.providerId !== 'github' || String(profileId) !== ownerGithubId()) {
-        return { error: 'not_owner', errorDescription: 'Tài khoản này không được phép đăng nhập.' }
+        return { error: 'not_owner', errorDescription: 'This account is not allowed to sign in.' }
       }
     },
   },

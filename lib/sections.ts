@@ -5,9 +5,9 @@ export const SECTIONS = ['work', 'life', 'about'] as const
 export type Section = (typeof SECTIONS)[number]
 
 export const SECTION_LABEL: Record<Section, string> = {
-  work: 'Công việc & Học thuật',
-  life: 'Cuộc sống',
-  about: 'Về tôi',
+  work: 'Work & Research',
+  life: 'Life',
+  about: 'About me',
 }
 
 // Collection nào luôn private được khai báo trong lib/schemas/collections.ts (alwaysPrivate).
@@ -23,30 +23,30 @@ export type NavItem = {
 }
 
 export const NAV: readonly NavItem[] = [
-  { href: '/projects', label: 'Dự án', section: 'work' },
+  { href: '/projects', label: 'Projects', section: 'work' },
   { href: '/papers', label: 'Papers', section: 'work' },
-  { href: '/experiments', label: 'Thí nghiệm', section: 'work' },
-  { href: '/concepts', label: 'Khái niệm', section: 'work' },
-  { href: '/learning', label: 'Học tập', section: 'work' },
+  { href: '/experiments', label: 'Experiments', section: 'work' },
+  { href: '/concepts', label: 'Concepts', section: 'work' },
+  { href: '/learning', label: 'Learning', section: 'work' },
   { href: '/roadmap', label: 'Roadmap', section: 'work' },
   { href: '/blog', label: 'Blog', section: 'work' },
-  { href: '/masters', label: 'Thạc sĩ', section: 'work', private: true },
+  { href: '/masters', label: "Master's", section: 'work', private: true },
 
-  { href: '/life', label: 'Tổng quan', section: 'life' },
-  { href: '/goals', label: 'Mục tiêu', section: 'life' },
-  { href: '/habits', label: 'Thói quen', section: 'life', private: true },
-  { href: '/books', label: 'Sách', section: 'life' },
+  { href: '/life', label: 'Overview', section: 'life' },
+  { href: '/goals', label: 'Goals', section: 'life' },
+  { href: '/habits', label: 'Habits', section: 'life', private: true },
+  { href: '/books', label: 'Books', section: 'life' },
   { href: '/media', label: 'Media', section: 'life' },
-  { href: '/travel', label: 'Du lịch', section: 'life' },
+  { href: '/travel', label: 'Travel', section: 'life' },
   { href: '/bookmarks', label: 'Bookmarks', section: 'life' },
   { href: '/quotes', label: 'Quotes', section: 'life' },
-  { href: '/journal', label: 'Nhật ký', section: 'life', private: true },
-  { href: '/reviews', label: 'Tổng kết', section: 'life', private: true },
-  { href: '/people', label: 'Mọi người', section: 'life', private: true },
+  { href: '/journal', label: 'Journal', section: 'life', private: true },
+  { href: '/reviews', label: 'Reviews', section: 'life', private: true },
+  { href: '/people', label: 'People', section: 'life', private: true },
 
-  { href: '/about', label: 'Hồ sơ', section: 'about' },
+  { href: '/about', label: 'Profile', section: 'about' },
   { href: '/timeline', label: 'Timeline', section: 'about' },
-  { href: '/achievements', label: 'Thành tích', section: 'about' },
+  { href: '/achievements', label: 'Achievements', section: 'about' },
 ]
 
 /**

@@ -6,7 +6,7 @@ field: dl
 related: [self-attention]
 ---
 
-Thay vì một phép [[self-attention]] trên toàn bộ chiều $d$, chia thành $h$ "đầu", mỗi đầu chiếu $Q, K, V$ xuống chiều $d/h$ bằng ma trận riêng rồi tính attention độc lập:
+Instead of one [[self-attention]] over the full dimension $d$, split it into $h$ "heads"; each head projects $Q, K, V$ down to dimension $d/h$ with its own matrices and computes attention independently:
 
 $$
 \operatorname{MultiHead}(Q,K,V) = \operatorname{Concat}(\text{head}_1, \dots, \text{head}_h)\,W^O
@@ -16,5 +16,5 @@ $$
 \text{head}_i = \operatorname{Attention}(QW_i^Q,\; KW_i^K,\; VW_i^V)
 $$
 
-- Mỗi đầu có thể chú ý tới một kiểu quan hệ khác nhau (cú pháp, đồng tham chiếu, vị trí gần).
-- Tổng chi phí gần bằng một đầu với chiều đầy đủ.
+- Each head can attend to a different kind of relation (syntax, coreference, nearby positions).
+- The total cost is close to a single full-dimension head.

@@ -9,4 +9,4 @@ progress: 0
 roadmapNode: cv
 ---
 
-CNN, huấn luyện mạng sâu, phát hiện và phân đoạn đối tượng, mô hình sinh. Bài tập tự cài đặt backprop bằng NumPy.
+CNNs, training deep networks, object detection and segmentation, generative models. Assignments implement backprop by hand in NumPy.

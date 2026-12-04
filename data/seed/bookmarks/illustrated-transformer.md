@@ -4,5 +4,5 @@ slug: illustrated-transformer
 tags: [tutorial]
 url: https://jalammar.github.io/illustrated-transformer/
 category: tutorial
-description: "Jay Alammar giải thích Transformer bằng hình minh họa, dễ hiểu cho người mới."
+description: "Jay Alammar explains the Transformer with illustrations, easy for beginners."
 ---

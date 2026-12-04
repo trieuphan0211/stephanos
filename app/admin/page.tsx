@@ -17,7 +17,7 @@ import { countByStatus, isCollectionPublic } from '@/lib/visibility'
 // Collection luôn riêng tư không nằm ở đây (xem trong sổ tay riêng /me).
 
 const PUBLIC_ABLE = COLLECTION_NAMES.filter((c) => !COLLECTIONS[c].alwaysPrivate)
-const DAY = new Intl.DateTimeFormat('vi-VN', { day: 'numeric', month: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' })
+const DAY = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'short', timeZone: 'Asia/Ho_Chi_Minh' })
 
 function Recent({ id, title, rows, empty }: { id: string; title: string; rows: OwnerRecent[]; empty: string }) {
   return (
@@ -62,14 +62,14 @@ export default async function AdminHome() {
 
   return (
     <>
-      <AdminHead title="Tổng quan" description="Nội dung trang public: đang hiện cho khách, còn nháp, hay đang ẩn." />
+      <AdminHead title="Overview" description="Public site content: what visitors see, what is still a draft, and what is hidden." />
 
       <dl className="mb-6 grid gap-4 sm:grid-cols-3">
         {(
           [
-            ['public', 'Khách đang thấy'],
-            ['draft', 'Nháp'],
-            ['private', 'Ẩn (riêng tư)'],
+            ['public', 'Visible to visitors'],
+            ['draft', 'Drafts'],
+            ['private', 'Hidden (private)'],
           ] as const
         ).map(([k, label]) => (
           <Card key={k} className="gap-1 px-6 py-5">
@@ -80,8 +80,8 @@ export default async function AdminHome() {
       </dl>
 
       <div className="mb-6 grid gap-6 lg:grid-cols-2">
-        <Recent id="drafts" title="Nháp đang chờ" rows={drafts} empty="Không có bản nháp nào." />
-        <Recent id="edited" title="Sửa gần đây" rows={edited} empty="Chưa có mục nào." />
+        <Recent id="drafts" title="Pending drafts" rows={drafts} empty="No drafts." />
+        <Recent id="edited" title="Recently edited" rows={edited} empty="Nothing yet." />
       </div>
 
       <div className="grid gap-6">
@@ -99,9 +99,9 @@ export default async function AdminHome() {
                 <TableHeader>
                   <TableRow>
                     <TableHead className="pl-4">Collection</TableHead>
-                    <TableHead className="text-right">Khách thấy</TableHead>
-                    <TableHead className="text-right">Nháp</TableHead>
-                    <TableHead className="pr-4 text-right">Ẩn</TableHead>
+                    <TableHead className="text-right">Visible</TableHead>
+                    <TableHead className="text-right">Drafts</TableHead>
+                    <TableHead className="pr-4 text-right">Hidden</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -115,9 +115,9 @@ export default async function AdminHome() {
                               {COLLECTIONS[c].label}
                             </Link>
                             {!isCollectionPublic(c) ? (
-                              <Badge tone="draft">khu vực đang tắt</Badge>
+                              <Badge tone="draft">section off</Badge>
                             ) : (
-                              hidden.includes(c) && <Badge tone="draft">trang đang ẩn</Badge>
+                              hidden.includes(c) && <Badge tone="draft">page hidden</Badge>
                             )}
                           </span>
                         </TableHead>
@@ -139,8 +139,8 @@ export default async function AdminHome() {
               <h2 className="text-lg tracking-normal">Storage</h2>
             </CardTitle>
             <CardDescription>
-              Driver: <code className="rounded bg-muted px-1.5 py-0.5 text-foreground">{storageDriver()}</code>. Sửa file .md trực tiếp trong storage
-              xong thì bấm đồng bộ.
+              Driver: <code className="rounded bg-muted px-1.5 py-0.5 text-foreground">{storageDriver()}</code>. After editing .md files directly in storage,
+              press sync.
             </CardDescription>
           </CardHeader>
           <CardContent>

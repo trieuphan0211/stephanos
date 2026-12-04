@@ -14,7 +14,7 @@ export async function copyText(text: string): Promise<boolean> {
   }
 }
 
-export function CopyButton({ text, label = 'Sao chép' }: { text: string; label?: string }) {
+export function CopyButton({ text, label = 'Copy' }: { text: string; label?: string }) {
   const [state, setState] = useState<'idle' | 'done' | 'fail'>('idle')
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => () => clearTimeout(timer.current), [])
@@ -28,7 +28,7 @@ export function CopyButton({ text, label = 'Sao chép' }: { text: string; label?
   return (
     <Button type="button" variant="outline" size="sm" onClick={onClick}>
       {state === 'done' ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}
-      <span aria-live="polite">{state === 'done' ? 'Đã chép' : state === 'fail' ? 'Không chép được' : label}</span>
+      <span aria-live="polite">{state === 'done' ? 'Copied' : state === 'fail' ? 'Copy failed' : label}</span>
     </Button>
   )
 }

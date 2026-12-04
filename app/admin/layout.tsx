@@ -16,14 +16,14 @@ export const metadata: Metadata = {
 // Admin chỉ quản trị nội dung CÓ THỂ công khai: collection luôn riêng tư và log thói quen nằm ở sổ tay riêng (/me).
 const GROUPS: AdminNavGroup[] = [
   {
-    label: 'Quản trị',
+    label: 'Admin',
     items: [
-      { href: '/admin', label: 'Tổng quan' },
-      { href: '/admin/pages', label: 'Trang hiển thị' },
-      { href: '/admin/profile', label: 'Hồ sơ' },
+      { href: '/admin', label: 'Overview' },
+      { href: '/admin/pages', label: 'Visible pages' },
+      { href: '/admin/profile', label: 'Profile' },
       { href: '/admin/roadmap', label: 'Roadmap' },
       { href: '/admin/files', label: 'File' },
-      { href: '/me', label: 'Sổ tay của tôi' },
+      { href: '/me', label: 'My notebook' },
     ],
   },
   ...SECTIONS.map((s) => ({

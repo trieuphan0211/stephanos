@@ -89,7 +89,7 @@ export function EntryFacts({
     } else if (ENUM_FIELDS.has(key) && typeof raw === 'string') {
       value = labelOf(raw)
     } else if (key === 'rating' && typeof raw === 'number') {
-      value = `${raw} trên 5`
+      value = `${raw} out of 5`
     } else if (key === 'progress' && typeof raw === 'number') {
       value = <ProgressBar value={raw} label={fieldLabel(key)} />
     } else if (Array.isArray(raw)) {

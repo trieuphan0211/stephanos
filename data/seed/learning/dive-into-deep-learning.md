@@ -9,4 +9,4 @@ progress: 0
 roadmapNode: neural-networks
 ---
 
-Sách tương tác miễn phí, mỗi chương có code PyTorch chạy được: từ hồi quy tuyến tính tới CNN, RNN, attention và tối ưu.
+A free interactive book with runnable PyTorch code in every chapter: from linear regression to CNNs, RNNs, attention and optimization.

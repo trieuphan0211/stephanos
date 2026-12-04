@@ -44,9 +44,9 @@ export function ExperimentCompare({ entries }: { entries: EntrySummary[] }) {
     <section aria-labelledby="compare" className="mb-12 grid gap-6">
       <div className="grid gap-1">
         <h2 id="compare" className="text-2xl">
-          So sánh thí nghiệm
+          Compare experiments
         </h2>
-        {varying.length > 0 && <p className="text-muted-foreground">Khác nhau ở {varying.join(', ')}.</p>}
+        {varying.length > 0 && <p className="text-muted-foreground">Differs in {varying.join(', ')}.</p>}
       </div>
 
       <MetricChart rows={rows} metrics={metricNames} />
@@ -54,11 +54,11 @@ export function ExperimentCompare({ entries }: { entries: EntrySummary[] }) {
       {/* Cột tên thí nghiệm ghim bên trái: trên điện thoại cuộn ngang vẫn biết hàng nào là thí nghiệm nào. */}
       <div className="overflow-x-auto rounded-xl border border-border">
         <table className="w-full border-collapse text-left text-sm tabular-nums">
-          <caption className="sr-only">Metrics của từng thí nghiệm</caption>
+          <caption className="sr-only">Metrics per experiment</caption>
           <thead>
             <tr className="border-b border-border-strong">
               <th scope="col" className="sticky left-0 bg-background px-4 py-3 font-medium text-foreground">
-                Thí nghiệm
+                Experiment
               </th>
               {varying.map((k) => (
                 <th key={k} scope="col" className="px-4 py-3 font-medium whitespace-nowrap text-foreground">
@@ -71,7 +71,7 @@ export function ExperimentCompare({ entries }: { entries: EntrySummary[] }) {
                 </th>
               ))}
               <th scope="col" className="px-4 py-3 font-medium text-foreground">
-                Kết quả
+                Result
               </th>
             </tr>
           </thead>

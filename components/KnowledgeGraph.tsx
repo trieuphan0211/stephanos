@@ -51,11 +51,11 @@ export function KnowledgeGraph({ entries }: { entries: GraphNodeInput[] }) {
       </div>
       <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border px-4 py-3 text-xs text-muted-foreground">
         <span className="tabular-nums">
-          {entries.length} mục công khai, {tagCount} tag. Kéo để xoay, bấm một điểm để đọc.
+          {entries.length} public entries, {tagCount} tags. Drag to rotate, click a point to read it.
         </span>
         <Button type="button" variant="outline" size="sm" onClick={() => setChoice(!paused)} aria-pressed={paused} className="h-8">
           {paused ? <PlayIcon aria-hidden="true" /> : <PauseIcon aria-hidden="true" />}
-          {paused ? 'Xoay tiếp' : 'Dừng xoay'}
+          {paused ? 'Resume rotation' : 'Pause rotation'}
         </Button>
       </figcaption>
     </figure>

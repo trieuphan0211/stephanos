@@ -4,14 +4,14 @@ slug: positional-encoding
 tags: [transformer]
 field: dl
 related: [self-attention, embedding]
-aliases: ["mã hóa vị trí"]
+aliases: ["position embedding"]
 ---
 
-[[self-attention]] không phân biệt thứ tự, nên cộng thêm vào [[embedding]] của token một vector mã hóa vị trí. Transformer gốc dùng sin/cos với nhiều tần số:
+[[self-attention]] is order-agnostic, so a position vector is added to each token's [[embedding]]. The original Transformer uses sines and cosines at many frequencies:
 
 $$
 PE_{(pos,\,2i)} = \sin\!\left(\frac{pos}{10000^{2i/d}}\right),\qquad PE_{(pos,\,2i+1)} = \cos\!\left(\frac{pos}{10000^{2i/d}}\right)
 $$
 
-- Vị trí tương đối biểu diễn được bằng phép biến đổi tuyến tính của vị trí tuyệt đối.
-- Các lựa chọn khác: vector vị trí học được (BERT, ViT), RoPE (xoay $Q$ và $K$ theo vị trí), ALiBi (phạt attention theo khoảng cách).
+- Relative positions can be expressed as a linear transformation of absolute positions.
+- Alternatives: learned position vectors (BERT, ViT), RoPE (rotating $Q$ and $K$ by position), ALiBi (penalizing attention by distance).

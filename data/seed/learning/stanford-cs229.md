@@ -9,4 +9,4 @@ progress: 0
 roadmapNode: supervised
 ---
 
-Khóa ML cổ điển của Stanford: hồi quy, phân loại, SVM, học không giám sát, lý thuyết học. Nặng toán, có lecture notes chi tiết.
+Stanford's classical ML course: regression, classification, SVMs, unsupervised learning, learning theory. Math-heavy, with detailed lecture notes.

@@ -1,21 +1,22 @@
 ---
 title: Stephanos
+slug: stephanos
 tags: [nextjs, postgres, personal-knowledge]
 status: doing
 tech: [Next.js, TypeScript, PostgreSQL, Drizzle, Supabase, Tailwind CSS, shadcn/ui]
 startDate: 2026-12-03
 ---
 
-Sổ tay cá nhân lưu công việc, học thuật và cuộc sống. "Stephanos" là gốc Hy Lạp của tên Stephen, nghĩa là *vòng nguyệt quế*.
+A personal notebook for work, research and life. "Stephanos" is the Greek root of the name Stephen and means *laurel wreath*.
 
-## Làm gì
+## What it does
 
-- Ghi chú đọc paper, khái niệm kiểu Zettelkasten (có backlinks), nhật ký thí nghiệm ML có bảng so sánh và biểu đồ.
-- Sửa mọi thứ online qua trang `/admin`, chỉ chủ sổ tay đăng nhập được (GitHub OAuth).
-- Nội dung riêng tư được lọc ở server: khách không bao giờ nhận được HTML hay dữ liệu của mục private.
+- Paper notes, Zettelkasten-style concepts (with backlinks), and ML experiment logs with comparison tables and charts.
+- Everything is editable online through `/admin`; only the owner can sign in (GitHub OAuth).
+- Private content is filtered on the server: visitors never receive the HTML or data of a private entry.
 
-## Kiến trúc
+## Architecture
 
-- Next.js App Router với Cache Components; trang công khai được cache theo tag, trang của chủ luôn động.
-- PostgreSQL (Neon) qua Drizzle lưu metadata; thân bài Markdown là file `.md` trên Supabase Storage.
-- Markdown thuần (không MDX) render bằng unified: KaTeX, Shiki, Mermaid.
+- Next.js App Router with Cache Components; public pages are cached by tag, owner pages are always dynamic.
+- PostgreSQL (Neon) through Drizzle stores metadata; Markdown bodies are `.md` files in Supabase Storage.
+- Plain Markdown (no MDX) rendered with unified: KaTeX, Shiki, Mermaid.

@@ -23,20 +23,20 @@ import { entryHref } from '@/lib/entry-href'
 const SECTION_META: Record<Section, { icon: typeof BriefcaseIcon; desc: string }> = {
   work: {
     icon: BriefcaseIcon,
-    desc: 'Dự án, papers, thí nghiệm, khái niệm và những gì đang học.',
+    desc: 'Projects, papers, experiments, concepts and what I am learning.',
   },
   life: {
     icon: LeafIcon,
-    desc: 'Mục tiêu, sách, phim, những chuyến đi và câu muốn nhớ.',
+    desc: 'Goals, books, films, trips and lines worth remembering.',
   },
-  about: { icon: UserIcon, desc: 'Hồ sơ, các mốc thời gian và thành tích.' },
+  about: { icon: UserIcon, desc: 'Profile, milestones and achievements.' },
 }
 
 /** Ba con số thật ở hero (chỉ hiện collection đang công khai và có ít nhất 1 mục). */
 const STATS: { c: CollectionName; label: string }[] = [
   { c: 'papers', label: 'papers' }, // đếm mọi paper công khai, kể cả chưa đọc
-  { c: 'concepts', label: 'khái niệm' },
-  { c: 'experiments', label: 'thí nghiệm' },
+  { c: 'concepts', label: 'concepts' },
+  { c: 'experiments', label: 'experiments' },
 ]
 
 type NowRow = { label: string; content: React.ReactNode }
@@ -105,24 +105,24 @@ export default async function HomePage() {
   const doing = projects.filter((p) => p.data.status === 'doing').slice(0, 3)
   if (doing.length)
     work.push({
-      label: 'Dự án đang làm',
+      label: 'Current project',
       content: <EntryLinks items={doing} />,
     })
   const reading = papers.filter((p) => p.data.status === 'reading').slice(0, 3)
   if (reading.length)
     work.push({
-      label: 'Paper đang đọc',
+      label: 'Reading now',
       content: <EntryLinks items={reading} />,
     })
   if (experiments[0])
     work.push({
-      label: 'Thí nghiệm gần nhất',
+      label: 'Latest experiment',
       content: <EntryLinks items={[experiments[0]]} />,
     })
   const post = blog.find((b) => b.data.kind === 'post')
   if (post)
     work.push({
-      label: 'Bài blog mới',
+      label: 'Latest post',
       content: <EntryLinks items={[post]} />,
     })
   const rp = sumProgress(roadmap)
@@ -133,9 +133,9 @@ export default async function HomePage() {
         <Link
           href={'/roadmap' as Route}
           className="inline-flex py-1 no-underline"
-          aria-label={`Roadmap: ${rp.percent}% hoàn thành, ${rp.done} trên ${rp.total} mục`}
+          aria-label={`Roadmap: ${rp.percent}% complete, ${rp.done} of ${rp.total} items`}
         >
-          <ProgressBar value={rp.percent} label="Tiến độ roadmap" />
+          <ProgressBar value={rp.percent} label="Roadmap progress" />
         </Link>
       ),
     })
@@ -147,7 +147,7 @@ export default async function HomePage() {
   // Trang chủ chỉ TÓM TẮT (một dòng mỗi mục, không thanh tiến độ): chi tiết nằm ở /life, /goals, /books.
   if (g.goals.length) {
     life.push({
-      label: `Mục tiêu ${g.year}`,
+      label: `Goals ${g.year}`,
       content: (
         <ul className="grid">
           {g.goals.slice(0, 3).map((x) => {
@@ -168,16 +168,16 @@ export default async function HomePage() {
   const b = booksNow(books, 3)
   if (b.items.length)
     life.push({
-      label: 'Sách',
+      label: 'Books',
       content: (
         <Link href={'/books' as Route} className="inline-block py-1 text-foreground">
-          {b.items.length} cuốn {b.label.toLowerCase()}
+          {b.items.length} {b.items.length === 1 ? 'book' : 'books'}, {b.label.toLowerCase()}
         </Link>
       ),
     })
   if (travel[0])
     life.push({
-      label: 'Chuyến đi gần nhất',
+      label: 'Latest trip',
       content: <EntryLinks items={[travel[0]]} />,
     })
   const papersPublic = isCollectionPublic('papers')
@@ -198,20 +198,20 @@ export default async function HomePage() {
         <div aria-hidden="true" className="dot-grid absolute inset-0 -z-10" />
         <div className="container-page grid min-h-[calc(100dvh-4rem)] grid-cols-1 content-center items-center gap-12 py-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:py-20">
           <div className="grid justify-items-start gap-6">
-            <h1 className="max-w-[14ch] text-display leading-[1.02]">Sổ tay nghiên cứu AI của Triệu</h1>
+            <h1 className="max-w-[14ch] text-display leading-[1.02]">Trieu’s AI research notebook</h1>
             <p className="max-w-[40ch] text-lead text-muted-foreground">
-              Papers, thí nghiệm, khái niệm và cuộc sống, ghi lại từng ngày trên đường tới thạc sĩ AI.
+              Papers, experiments, concepts and life, written down day by day on the way to a master’s in AI.
             </p>
             {(papersPublic || aboutPublic) && (
               <div className="flex flex-wrap gap-3">
                 {papersPublic && (
                   <Button asChild size="lg" className="h-11 px-6 text-base">
-                    <Link href={'/papers' as Route}>Xem papers</Link>
+                    <Link href={'/papers' as Route}>Browse papers</Link>
                   </Button>
                 )}
                 {aboutPublic && (
                   <Button asChild size="lg" variant="outline" className="h-11 px-6 text-base">
-                    <Link href={'/about' as Route}>Xem hồ sơ</Link>
+                    <Link href={'/about' as Route}>View profile</Link>
                   </Button>
                 )}
               </div>
@@ -242,8 +242,8 @@ export default async function HomePage() {
       {(work.length > 0 || life.length > 0) && (
         <section aria-labelledby="now" className="container-page py-(--section-gap-s)">
           <div className="mb-8 grid gap-2">
-            <h2 id="now">Đang diễn ra</h2>
-            <p className="text-muted-foreground">Những gì đang làm, đang đọc và đang hướng tới.</p>
+            <h2 id="now">Right now</h2>
+            <p className="text-muted-foreground">What I am building, reading and working toward.</p>
           </div>
           <div className="grid gap-4 lg:grid-cols-2">
             {work.length > 0 && (
@@ -251,7 +251,7 @@ export default async function HomePage() {
                 id="now-work"
                 title={SECTION_LABEL.work}
                 href={roadmapPublic ? '/roadmap' : '/projects'}
-                more={roadmapPublic ? 'Xem roadmap' : 'Mọi dự án'}
+                more={roadmapPublic ? 'See the roadmap' : 'All projects'}
                 rows={work}
               />
             )}
@@ -260,7 +260,7 @@ export default async function HomePage() {
                 id="now-life"
                 title={SECTION_LABEL.life}
                 href={lifePublic ? '/life' : '/goals'}
-                more={lifePublic ? 'Xem tổng quan' : 'Mọi mục tiêu'}
+                more={lifePublic ? 'See the overview' : 'All goals'}
                 rows={life}
               />
             )}
@@ -273,8 +273,8 @@ export default async function HomePage() {
           {/* Có khối "Đang diễn ra" phía trên thì kẻ một đường chia, để hai phần không dính vào nhau. */}
           <div className="container-page">
             <div className="mb-8 grid gap-2">
-              <h2 id="recent">Mới cập nhật</h2>
-              <p className="text-muted-foreground">Những ghi chép vừa được thêm hoặc sửa.</p>
+              <h2 id="recent">Recently updated</h2>
+              <p className="text-muted-foreground">Notes that were just added or edited.</p>
             </div>
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {recent.map((e) => (
@@ -313,8 +313,8 @@ export default async function HomePage() {
       <section aria-labelledby="sections" className="border-t border-border bg-card/30 py-(--section-gap-s)">
         <div className="container-page">
           <div className="mb-8 grid gap-2">
-            <h2 id="sections">Ba phần của sổ tay</h2>
-            <p className="text-muted-foreground">Công việc, cuộc sống và chính tôi, mỗi phần một góc.</p>
+            <h2 id="sections">Three parts of the notebook</h2>
+            <p className="text-muted-foreground">Work, life and me, one corner each.</p>
           </div>
           <div className="grid gap-4 lg:grid-cols-3">
             {SECTIONS.filter((s) => nav[s].length > 0).map((s) => {
@@ -341,7 +341,7 @@ export default async function HomePage() {
                               className="-mx-2 flex items-center justify-between gap-3 rounded-md px-2 py-2 text-sm text-foreground transition-colors hover:bg-muted"
                             >
                               <span>{item.label}</span>
-                              {n !== undefined && <span className="text-xs text-muted-foreground tabular-nums">{n} mục</span>}
+                              {n !== undefined && <span className="text-xs text-muted-foreground tabular-nums">{n} items</span>}
                             </Link>
                           </li>
                         )

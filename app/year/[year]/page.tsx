@@ -32,10 +32,10 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<'/year/[year]'>): Promise<Metadata> {
   const y = parseYear((await params).year)
-  if (!y) return { title: 'Không tìm thấy' }
+  if (!y) return { title: 'Not found' }
   return {
     title: `Stephanos ${y}`,
-    description: `Năm ${y} của Phan Ngọc Triệu: dự án, việc học, sách, những chuyến đi và các mốc đáng nhớ.`,
+    description: `Phan Ngoc Trieu's ${y}: projects, study, books, trips and milestones.`,
     alternates: { canonical: `/year/${y}` },
   }
 }
@@ -61,8 +61,8 @@ export default async function YearPage({ params }: PageProps<'/year/[year]'>) {
           { label: 'Timeline', href: '/timeline' },
         ]}
         title={`Stephanos ${y}`}
-        standfirst={`Mọi thứ được ghi lại trong năm ${y}, cũ nhất ở trên.`}
-        count={{ value: list.length, unit: 'mục' }}
+        standfirst={`Everything recorded in ${y}, oldest first.`}
+        count={{ value: list.length, unit: 'items' }}
       />
 
       <dl className="mb-12 flex flex-wrap gap-x-10 gap-y-4 border-y border-border py-6">
@@ -101,7 +101,7 @@ export default async function YearPage({ params }: PageProps<'/year/[year]'>) {
       </div>
 
       {(newer || older) && (
-        <nav aria-label="Các năm khác" className="mt-14 flex flex-wrap justify-between gap-3 border-t border-border pt-6">
+        <nav aria-label="Other years" className="mt-14 flex flex-wrap justify-between gap-3 border-t border-border pt-6">
           {older ? (
             <Button asChild variant="outline">
               <Link href={`/year/${older}` as Route}>

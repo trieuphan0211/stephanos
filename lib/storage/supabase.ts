@@ -21,15 +21,15 @@ export function supabaseAdmin(): SupabaseClient {
   if (client) return client
   const url = process.env.SUPABASE_URL
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
-  if (!url || !key) throw new Error('Thiếu SUPABASE_URL hoặc SUPABASE_SERVICE_ROLE_KEY')
-  if (key.startsWith('sb_publishable_')) throw new Error('SUPABASE_SERVICE_ROLE_KEY phải là secret key (sb_secret_...), không phải publishable key')
+  if (!url || !key) throw new Error('SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is missing')
+  if (key.startsWith('sb_publishable_')) throw new Error('SUPABASE_SERVICE_ROLE_KEY must be a secret key (sb_secret_...), not a publishable key')
   client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } })
   return client
 }
 
 const unwrap = <T>(r: { data: T | null; error: unknown }, what: string): T => {
   if (r.error) throw new Error(`Supabase ${what}: ${(r.error as Error).message ?? String(r.error)}`)
-  if (r.data === null) throw new Error(`Supabase ${what}: không có dữ liệu trả về`)
+  if (r.data === null) throw new Error(`Supabase ${what}: no data returned`)
   return r.data
 }
 

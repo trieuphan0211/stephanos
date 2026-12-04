@@ -9,7 +9,7 @@ export function parseMarkdownFile(text: string): { frontmatter: Record<string, u
   const m = FRONTMATTER.exec(text.replace(/^﻿/, ''))
   if (!m) return { frontmatter: {}, body: text }
   const fm = parse(m[1] ?? '') as unknown
-  if (fm !== null && (typeof fm !== 'object' || Array.isArray(fm))) throw new Error('Frontmatter phải là một object YAML')
+  if (fm !== null && (typeof fm !== 'object' || Array.isArray(fm))) throw new Error('Frontmatter must be a YAML object')
   return { frontmatter: (fm ?? {}) as Record<string, unknown>, body: (m[2] ?? '').replace(/^\r?\n/, '') }
 }
 

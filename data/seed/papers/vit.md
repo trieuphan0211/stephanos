@@ -22,18 +22,18 @@ bibtex: |
   }
 ---
 
-<!-- Ghi chú do Claude soạn từ bài báo: đọc bài gốc rồi sửa theo cách hiểu của mình. -->
+<!-- Notes drafted by Claude from the paper: read the original and revise them in your own words. -->
 
-## Tóm tắt 3 câu
+## Summary in three sentences
 
-Vision Transformer (ViT) cắt ảnh thành các ô 16×16, chiếu mỗi ô thành một vector rồi đưa chuỗi đó vào encoder Transformer gần như nguyên bản. Thiếu các giả định của CNN (tính cục bộ, bất biến tịnh tiến) nên ViT kém CNN khi dữ liệu ít. Khi tiền huấn luyện trên dữ liệu rất lớn (JFT-300M), ViT vượt các CNN mạnh nhất với chi phí tính toán thấp hơn.
+The Vision Transformer (ViT) cuts an image into 16×16 patches, projects each patch to a vector and feeds the sequence into an almost unmodified Transformer encoder. Lacking the inductive biases of CNNs (locality, translation equivariance), ViT underperforms CNNs on small data. Pretrained on very large data (JFT-300M), ViT beats the strongest CNNs at lower compute cost.
 
-## Ý tưởng chính
+## Key ideas
 
-- Token [CLS] để phân loại, [[positional-encoding]] học được cho từng ô.
-- [[self-attention]] cho mỗi ô nhìn toàn ảnh ngay từ lớp đầu.
+- A [CLS] token for classification and a learned [[positional-encoding]] per patch.
+- [[self-attention]] lets every patch see the whole image from the first layer.
 
-## Điểm hay – chưa ổn
+## Strengths and weaknesses
 
-- Hay: hợp nhất kiến trúc cho ảnh và văn bản, mở đường cho mô hình đa phương thức.
-- Chưa ổn: rất cần dữ liệu; các bản sau (DeiT, Swin) mới giải quyết phần nào.
+- Strength: unifies the architecture for images and text, paving the way for multimodal models.
+- Weakness: very data-hungry; later versions (DeiT, Swin) partly address this.

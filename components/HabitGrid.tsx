@@ -5,7 +5,8 @@ import { cn } from '@/lib/utils'
 // Đậm hơn = làm được nhiều thói quen hơn trong ngày. Server Component, không cần JS.
 // Chỉ owner thấy: nơi gọi phải có OwnerSession (dữ liệu habits luôn private).
 
-const WEEKDAYS = ['T2', '', 'T4', '', 'T6', '', 'CN']
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const WEEKDAYS = ['Mon', '', 'Wed', '', 'Fri', '', 'Sun']
 
 /** Bậc màu 0–4 theo tỉ lệ thói quen đã làm trong ngày. */
 const LEVEL = ['bg-muted', 'bg-brand/30', 'bg-brand/55', 'bg-brand/80', 'bg-brand']
@@ -40,7 +41,7 @@ export function HabitGrid({ counts, habits, today, weeks = 26 }: { counts: Recor
   const months = cols.map((col, i) => {
     const m = col[0]!.day.slice(5, 7)
     const prev = i > 0 ? cols[i - 1]![0]!.day.slice(5, 7) : null
-    return m !== prev ? `Th${Number(m)}` : ''
+    return m !== prev ? MONTHS[Number(m) - 1]! : ''
   })
 
   return (
@@ -67,7 +68,7 @@ export function HabitGrid({ counts, habits, today, weeks = 26 }: { counts: Recor
             {cols.flat().map((c) => (
               <li
                 key={c.day}
-                title={c.future ? undefined : `${c.day}: ${c.count}/${habits} thói quen`}
+                title={c.future ? undefined : `${c.day}: ${c.count}/${habits} habits`}
                 className={cn('size-3 rounded-[3px]', c.future ? 'bg-transparent' : LEVEL[levelOf(c.count, habits)])}
               />
             ))}
@@ -76,14 +77,14 @@ export function HabitGrid({ counts, habits, today, weeks = 26 }: { counts: Recor
       </div>
       <figcaption className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
         <span>
-          {active} ngày có làm ít nhất một thói quen trong {weeks} tuần.
+          {active} days with at least one habit done in {weeks} weeks.
         </span>
         <span className="flex items-center gap-1.5 text-xs" aria-hidden="true">
-          Ít
+          Less
           {LEVEL.map((l) => (
             <span key={l} className={cn('size-3 rounded-[3px]', l)} />
           ))}
-          Nhiều
+          More
         </span>
       </figcaption>
     </figure>

@@ -8,8 +8,8 @@ export * from './types'
 /** STORAGE_DRIVER=local (mặc định khi dev) | supabase (bắt buộc trên Vercel). */
 export function storageDriver(): 'local' | 'supabase' {
   const d = process.env.STORAGE_DRIVER ?? 'local'
-  if (d !== 'local' && d !== 'supabase') throw new Error(`STORAGE_DRIVER không hợp lệ: ${d}`)
-  if (d === 'local' && process.env.VERCEL) throw new Error('Trên Vercel phải dùng STORAGE_DRIVER=supabase')
+  if (d !== 'local' && d !== 'supabase') throw new Error(`Invalid STORAGE_DRIVER: ${d}`)
+  if (d === 'local' && process.env.VERCEL) throw new Error('On Vercel, STORAGE_DRIVER must be supabase')
   return d
 }
 

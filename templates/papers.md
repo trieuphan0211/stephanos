@@ -7,10 +7,10 @@ status: to-read
 topics: []
 ---
 
-## Tóm tắt 3 câu
+## Summary in three sentences
 
-## Ý tưởng chính
+## Key ideas
 
-## Điểm hay – chưa ổn
+## Strengths and weaknesses
 
-## Câu hỏi mở & ý tưởng nghiên cứu
+## Open questions and research ideas

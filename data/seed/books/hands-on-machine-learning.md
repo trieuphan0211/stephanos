@@ -4,7 +4,7 @@ slug: hands-on-machine-learning
 tags: [ml, practice]
 author: "Aurélien Géron"
 status: to-read
-genre: Khoa học máy tính
+genre: Computer science
 ---
 
-Sách thực hành ML và deep learning với ví dụ code đầy đủ (O’Reilly).
+A hands-on ML and deep learning book with complete code examples (O’Reilly).

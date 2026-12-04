@@ -9,4 +9,4 @@ progress: 0
 roadmapNode: nlp
 ---
 
-Word vectors, RNN, attention, Transformer, tiền huấn luyện và LLM. Có video bài giảng và bài tập.
+Word vectors, RNNs, attention, Transformers, pretraining and LLMs. Lecture videos and assignments included.

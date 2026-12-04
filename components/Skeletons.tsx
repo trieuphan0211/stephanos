@@ -10,7 +10,7 @@ export function Bone({ className }: { className?: string }) {
 function Status({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     <div role="status" aria-live="polite" className={cn('min-h-[70dvh]', className)}>
-      <span className="sr-only">Đang tải…</span>
+      <span className="sr-only">Loading…</span>
       {children}
     </div>
   )

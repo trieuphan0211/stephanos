@@ -94,36 +94,36 @@ export function EntryForm(p: EntryFormProps) {
         </Alert>
       )}
 
-      <Group title="Chung">
-        <FieldRow id="f-title" label="Tiêu đề *">
+      <Group title="General">
+        <FieldRow id="f-title" label="Title *">
           <Input id="f-title" name="title" defaultValue={p.common.title} required className={control} />
         </FieldRow>
         <div className="grid gap-5 sm:grid-cols-2">
-          <FieldRow id="f-slug" label="Slug" hint="bỏ trống để tự sinh">
+          <FieldRow id="f-slug" label="Slug" hint="leave empty to generate">
             <Input id="f-slug" name="slug" defaultValue={p.common.slug} pattern="[a-z0-9]+(-[a-z0-9]+)*" className={control} />
           </FieldRow>
-          <FieldRow id="f-tags" label="Tags" hint="cách nhau bằng dấu phẩy">
+          <FieldRow id="f-tags" label="Tags" hint="comma separated">
             <Input id="f-tags" name="tags" defaultValue={p.common.tags} className={control} />
           </FieldRow>
         </div>
         <div className="flex flex-wrap gap-x-8 gap-y-3">
           {p.alwaysPrivate ? (
             <p className="flex items-center gap-2 text-sm text-foreground">
-              <Badge tone="private">riêng tư</Badge> Collection này luôn private: khách không bao giờ thấy.
+              <Badge tone="private">private</Badge> This collection is always private: visitors never see it.
             </p>
           ) : (
             <CheckRow id="f-private" name="private" defaultChecked={p.common.private}>
-              Riêng tư (khách không thấy)
+              Private (hidden from visitors)
             </CheckRow>
           )}
           <CheckRow id="f-draft" name="draft" defaultChecked={p.common.draft}>
-            Bản nháp
+            Draft
           </CheckRow>
         </div>
       </Group>
 
       {p.specs.length > 0 && (
-        <Group title="Thông tin">
+        <Group title="Details">
           {p.specs.map((s) => (
             <Field key={s.name} spec={s} value={p.values[s.name] ?? ''} />
           ))}
@@ -131,7 +131,7 @@ export function EntryForm(p: EntryFormProps) {
       )}
 
       <Group
-        title="Thân bài (Markdown)"
+        title="Body (Markdown)"
         action={
           <Button
             type="button"
@@ -142,15 +142,15 @@ export function EntryForm(p: EntryFormProps) {
             disabled={previewing}
           >
             {preview === null ? <EyeIcon aria-hidden="true" /> : <PencilIcon aria-hidden="true" />}
-            {preview === null ? (previewing ? 'Đang render…' : 'Xem trước') : 'Sửa tiếp'}
+            {preview === null ? (previewing ? 'Rendering…' : 'Preview') : 'Keep editing'}
           </Button>
         }
       >
-        <p className="-mt-2 text-xs text-muted-foreground">Công thức KaTeX: $…$ hoặc $$…$$. Liên kết concept: [[slug]]</p>
+        <p className="-mt-2 text-xs text-muted-foreground">KaTeX: $…$ or $$…$$. Concept link: [[slug]]</p>
         {/* Giữ textarea trong DOM khi xem trước để form vẫn gửi đi thân bài */}
         <Textarea
           name="body"
-          aria-label="Thân bài"
+          aria-label="Body"
           value={body}
           onChange={(e) => setBody(e.target.value)}
           rows={22}
@@ -171,7 +171,7 @@ export function EntryForm(p: EntryFormProps) {
       <div className="sticky bottom-4 z-10 flex justify-end">
         <Button type="submit" size="lg" disabled={saving} className="h-11 px-6 text-base shadow-lg shadow-umbra/20">
           <SaveIcon aria-hidden="true" />
-          {saving ? 'Đang lưu…' : 'Lưu'}
+          {saving ? 'Saving…' : 'Save'}
         </Button>
       </div>
     </form>
@@ -182,7 +182,7 @@ function Field({ spec, value }: { spec: FieldSpec; value: string }) {
   const name = `d.${spec.name}`
   const id = `f-d-${spec.name}`
   const label = `${spec.name}${spec.required ? ' *' : ''}`
-  const hint = spec.kind === 'list' ? 'mỗi dòng một mục' : spec.kind === 'yaml' ? 'YAML' : undefined
+  const hint = spec.kind === 'list' ? 'one item per line' : spec.kind === 'yaml' ? 'YAML' : undefined
   switch (spec.kind) {
     case 'checkbox':
       return (
@@ -194,7 +194,7 @@ function Field({ spec, value }: { spec: FieldSpec; value: string }) {
       return (
         <FieldRow id={id} label={label}>
           <NativeSelect id={id} name={name} defaultValue={value} required={spec.required} className="w-full [&_select]:h-10">
-            {!spec.required && <NativeSelectOption value="">(không)</NativeSelectOption>}
+            {!spec.required && <NativeSelectOption value="">(none)</NativeSelectOption>}
             {spec.options?.map((o) => (
               <NativeSelectOption key={o}>{o}</NativeSelectOption>
             ))}

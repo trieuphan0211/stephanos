@@ -23,22 +23,22 @@ bibtex: |
   }
 ---
 
-<!-- Ghi chú do Claude soạn từ bài báo: đọc bài gốc rồi sửa theo cách hiểu của mình. -->
+<!-- Notes drafted by Claude from the paper: read the original and revise them in your own words. -->
 
-## Tóm tắt 3 câu
+## Summary in three sentences
 
-GPT-3 là mô hình ngôn ngữ Transformer decoder 175 tỉ tham số, huấn luyện chỉ để đoán token tiếp theo. Khi đủ lớn, mô hình làm được nhiều tác vụ chỉ nhờ vài ví dụ đặt trong prompt, không cần cập nhật trọng số: đó là [[in-context-learning]]. Hiệu năng few-shot tăng đều theo kích thước mô hình, có tác vụ gần bằng mô hình fine-tune.
+GPT-3 is a 175-billion-parameter Transformer decoder language model trained only to predict the next token. Once large enough, the model can do many tasks from just a few examples in the prompt, without any weight updates: this is [[in-context-learning]]. Few-shot performance grows steadily with model size, and on some tasks approaches fine-tuned models.
 
-## Ý tưởng chính
+## Key ideas
 
-- So sánh zero-shot, one-shot và few-shot trên hàng chục bộ đánh giá.
-- Mở rộng quy mô (dữ liệu, tham số, tính toán) là động lực chính.
+- Compares zero-shot, one-shot and few-shot across dozens of benchmarks.
+- Scale (data, parameters, compute) is the main driver.
 
-## Điểm hay – chưa ổn
+## Strengths and weaknesses
 
-- Hay: mở ra cách dùng mô hình bằng prompt thay vì fine-tune.
-- Chưa ổn: lặp lại, bịa thông tin, thiên kiến từ dữ liệu; chi phí huấn luyện rất lớn.
+- Strength: opened up using models through prompts instead of fine-tuning.
+- Weakness: repetition, hallucination and bias from the data; very expensive to train.
 
-## Câu hỏi mở & ý tưởng nghiên cứu
+## Open questions and research ideas
 
-- Vì sao in-context learning xuất hiện khi mô hình đủ lớn? Mô hình đang "học" hay chỉ nhận ra tác vụ đã thấy?
+- Why does in-context learning emerge at scale? Is the model "learning", or recognizing tasks it has already seen?

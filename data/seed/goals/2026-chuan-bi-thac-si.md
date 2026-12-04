@@ -1,15 +1,15 @@
 ---
-title: Chuẩn bị hồ sơ thạc sĩ AI
+title: Prepare my master's in AI application
 slug: chuan-bi-ho-so-thac-si-ai
 tags: [masters]
 period: "2026"
 area: study
 keyResults:
-  - text: Chọn danh sách chương trình phù hợp
+  - text: Shortlist suitable programs
     progress: 0
-  - text: Hoàn thành Statement of Purpose
+  - text: Finish the Statement of Purpose
     progress: 0
 status: in-progress
 ---
 
-Chuẩn bị nộp hồ sơ thạc sĩ AI: chọn chương trình, viết Statement of Purpose, chuẩn bị chứng chỉ tiếng Anh và thư giới thiệu.
+Getting ready to apply for a master's in AI: choose programs, write the Statement of Purpose, prepare English certificates and recommendation letters.

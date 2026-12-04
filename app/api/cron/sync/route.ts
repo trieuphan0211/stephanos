@@ -10,7 +10,7 @@ import { COLLECTION_NAMES } from '@/lib/schemas/collections'
  */
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET
-  if (!secret) return new NextResponse('Cron chưa được cấu hình', { status: 503 })
+  if (!secret) return new NextResponse('Cron is not configured', { status: 503 })
   const got = Buffer.from(req.headers.get('authorization') ?? '')
   const want = Buffer.from(`Bearer ${secret}`)
   if (got.length !== want.length || !timingSafeEqual(got, want)) return new NextResponse('Unauthorized', { status: 401 })

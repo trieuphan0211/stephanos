@@ -4,5 +4,5 @@ slug: connected-papers
 tags: [research]
 url: https://www.connectedpapers.com/
 category: research
-description: "Vẽ đồ thị các paper liên quan tới một paper gốc, giúp khảo sát một chủ đề mới."
+description: "Draws a graph of papers related to a seed paper, handy for surveying a new topic."
 ---

@@ -6,7 +6,7 @@ import { YamlForm } from '@/components/admin/YamlForm'
 import { requireOwner } from '@/lib/auth/server'
 import { getProfile } from '@/lib/profile'
 
-export const metadata: Metadata = { title: 'Hồ sơ' }
+export const metadata: Metadata = { title: 'Profile' }
 
 export default async function AdminProfile() {
   await requireOwner()
@@ -14,11 +14,11 @@ export default async function AdminProfile() {
   return (
     <>
       <AdminHead
-        title="Hồ sơ"
+        title="Profile"
         description={
           <>
-            Sửa dạng YAML. Trường hợp lệ: xem <code className="rounded bg-muted px-1 py-0.5 text-foreground">lib/schemas/profile.ts</code>. Không lưu
-            số điện thoại, địa chỉ, giấy tờ tùy thân hay tài khoản ngân hàng.
+            Edit as YAML. Valid fields: see <code className="rounded bg-muted px-1 py-0.5 text-foreground">lib/schemas/profile.ts</code>. Never store
+            phone numbers, addresses, ID documents or bank accounts.
           </>
         }
       />

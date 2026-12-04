@@ -5,7 +5,7 @@ import { Mark } from '@/components/Mark'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
-export const metadata: Metadata = { title: 'Đăng nhập', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: 'Sign in', robots: { index: false, follow: false } }
 
 export default function LoginPage({ searchParams }: PageProps<'/login'>) {
   return (
@@ -14,9 +14,9 @@ export default function LoginPage({ searchParams }: PageProps<'/login'>) {
         <CardHeader className="justify-items-center gap-3 text-center">
           <Mark size={48} className="text-foreground" />
           <CardTitle>
-            <h1 className="text-2xl">Đăng nhập</h1>
+            <h1 className="text-2xl">Sign in</h1>
           </CardTitle>
-          <CardDescription>Khu vực quản trị chỉ dành cho chủ sổ tay.</CardDescription>
+          <CardDescription>The admin area is for the notebook owner only.</CardDescription>
         </CardHeader>
         <CardContent>
           <Suspense fallback={<SignInButton />}>
@@ -37,7 +37,7 @@ async function LoginBody({ searchParams }: { searchParams: PageProps<'/login'>['
       {error && (
         <Alert variant="destructive">
           <AlertDescription>
-            Không đăng nhập được ({error}). Chỉ tài khoản GitHub của chủ sổ tay mới được phép.
+            Sign-in failed ({error}). Only the owner’s GitHub account is allowed.
           </AlertDescription>
         </Alert>
       )}

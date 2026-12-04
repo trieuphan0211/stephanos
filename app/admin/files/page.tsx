@@ -28,11 +28,11 @@ export default async function AdminFiles() {
   )
   return (
     <>
-      <AdminHead title="File" description="Ảnh và PDF dùng trong bài viết. File private chỉ mở qua link có hạn cho chủ sổ tay." />
+      <AdminHead title="File" description="Images and PDFs used in posts. Private files open only through expiring links for the owner." />
       <UploadForm folders={['misc', 'cv', ...COLLECTION_NAMES]} />
-      <h2 className="mt-12 mb-4 text-xl tracking-tight">Đã tải lên</h2>
+      <h2 className="mt-12 mb-4 text-xl tracking-tight">Uploaded</h2>
       {items.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border p-8 text-muted-foreground">Chưa có file nào.</p>
+        <p className="rounded-xl border border-dashed border-border p-8 text-muted-foreground">No files yet.</p>
       ) : (
         <Card className="py-2">
           <Table>
@@ -40,10 +40,10 @@ export default async function AdminFiles() {
               <TableRow>
                 <TableHead className="pl-4">File</TableHead>
                 <TableHead>Bucket</TableHead>
-                <TableHead className="text-right">Dung lượng</TableHead>
-                <TableHead>Đường dẫn để dán</TableHead>
+                <TableHead className="text-right">Size</TableHead>
+                <TableHead>Path to paste</TableHead>
                 <TableHead className="pr-4">
-                  <span className="sr-only">Thao tác</span>
+                  <span className="sr-only">Actions</span>
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -55,7 +55,7 @@ export default async function AdminFiles() {
                       {f.path}
                     </a>
                   </TableCell>
-                  <TableCell>{f.bucket === 'private' ? <Badge tone="private">riêng tư</Badge> : <Badge>công khai</Badge>}</TableCell>
+                  <TableCell>{f.bucket === 'private' ? <Badge tone="private">private</Badge> : <Badge>public</Badge>}</TableCell>
                   <TableCell className="text-right tabular-nums">{(f.size / 1024).toFixed(0)} KB</TableCell>
                   <TableCell>
                     <code className="rounded bg-muted px-1.5 py-0.5 text-xs text-foreground">{f.href}</code>
@@ -65,7 +65,7 @@ export default async function AdminFiles() {
                       <input type="hidden" name="id" value={f.id} />
                       <Button type="submit" variant="ghost" size="sm" className="text-destructive hover:bg-destructive/10 hover:text-destructive">
                         <Trash2Icon aria-hidden="true" />
-                        Xóa
+                        Delete
                       </Button>
                     </form>
                   </TableCell>

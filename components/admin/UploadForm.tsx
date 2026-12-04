@@ -21,26 +21,26 @@ export function UploadForm({ folders }: { folders: string[] }) {
     e.preventDefault()
     const form = new FormData(e.currentTarget)
     const file = form.get('file')
-    if (!(file instanceof File) || file.size === 0) return setStatus('Chưa chọn file')
+    if (!(file instanceof File) || file.size === 0) return setStatus('No file selected')
     const bucket = form.get('bucket') as Bucket
     const folder = String(form.get('folder'))
     setBusy(true)
     try {
-      setStatus('Đang xin URL upload…')
+      setStatus('Requesting upload URL…')
       const up = await createUploadAction({ bucket, folder, filename: file.name, mime: file.type, size: file.size })
-      setStatus('Đang tải lên…')
+      setStatus('Uploading…')
       const res = await fetch(up.url, {
         method: 'PUT',
         body: file,
         headers: { 'content-type': file.type, ...up.headers },
       })
-      if (!res.ok) throw new Error(`Upload thất bại (${res.status})`)
+      if (!res.ok) throw new Error(`Upload failed (${res.status})`)
       await confirmUploadAction({ bucket, path: up.path, mime: file.type })
-      setStatus(`Đã tải lên: ${up.path}`)
+      setStatus(`Uploaded: ${up.path}`)
       e.currentTarget?.reset()
       router.refresh()
     } catch (err) {
-      setStatus(`Lỗi: ${err instanceof Error ? err.message : String(err)}`)
+      setStatus(`Error: ${err instanceof Error ? err.message : String(err)}`)
     } finally {
       setBusy(false)
     }
@@ -50,14 +50,14 @@ export function UploadForm({ folders }: { folders: string[] }) {
     <Card className="max-w-[52rem] gap-5">
       <CardHeader>
         <CardTitle>
-          <h2 className="text-base font-semibold tracking-normal">Tải file lên</h2>
+          <h2 className="text-base font-semibold tracking-normal">Upload a file</h2>
         </CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={onSubmit} className="grid gap-5">
           <div className="grid gap-2">
             <Label htmlFor="up-file">
-              File <span className="text-xs font-normal text-muted-foreground">ảnh hoặc PDF, tối đa 50 MB</span>
+              File <span className="text-xs font-normal text-muted-foreground">image or PDF, up to 50 MB</span>
             </Label>
             <Input id="up-file" type="file" name="file" accept="image/*,application/pdf" required className="h-10 py-1.5" />
           </div>
@@ -65,12 +65,12 @@ export function UploadForm({ folders }: { folders: string[] }) {
             <div className="grid gap-2">
               <Label htmlFor="up-bucket">Bucket</Label>
               <NativeSelect id="up-bucket" name="bucket" defaultValue="public" className="w-full [&_select]:h-10">
-                <NativeSelectOption value="public">public (ai cũng xem được)</NativeSelectOption>
-                <NativeSelectOption value="private">private (chỉ owner)</NativeSelectOption>
+                <NativeSelectOption value="public">public (anyone can view)</NativeSelectOption>
+                <NativeSelectOption value="private">private (owner only)</NativeSelectOption>
               </NativeSelect>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="up-folder">Thư mục</Label>
+              <Label htmlFor="up-folder">Folder</Label>
               <NativeSelect id="up-folder" name="folder" defaultValue="misc" className="w-full [&_select]:h-10">
                 {folders.map((f) => (
                   <NativeSelectOption key={f}>{f}</NativeSelectOption>
@@ -81,7 +81,7 @@ export function UploadForm({ folders }: { folders: string[] }) {
           <div className="flex flex-wrap items-center gap-4">
             <Button type="submit" disabled={busy} className="h-10 px-4">
               <UploadIcon aria-hidden="true" />
-              Tải lên
+              Upload
             </Button>
             <p aria-live="polite" className="text-sm text-muted-foreground">
               {status}

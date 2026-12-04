@@ -13,7 +13,7 @@ import { requireOwner } from '@/lib/auth/server'
 import { COLLECTIONS, isCollectionName } from '@/lib/schemas/collections'
 import { getEntryById, isEntryPublic } from '@/lib/visibility'
 
-export const metadata: Metadata = { title: 'Sửa' }
+export const metadata: Metadata = { title: 'Edit' }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -41,7 +41,7 @@ export default async function EditEntry({ params, searchParams }: PageProps<'/ad
               <Button asChild variant="ghost" size="sm" className="text-muted-foreground">
                 <Link href={`/${collection}/${entry.slug}` as Route}>
                   <ExternalLinkIcon aria-hidden="true" />
-                  Xem trang công khai
+                  View public page
                 </Link>
               </Button>
             )}
@@ -51,7 +51,7 @@ export default async function EditEntry({ params, searchParams }: PageProps<'/ad
       {saved && (
         <Alert role="status" className="mb-6 max-w-[52rem] border-brand/40 text-brand">
           <CheckIcon aria-hidden="true" />
-          <AlertDescription className="text-brand">Đã lưu.</AlertDescription>
+          <AlertDescription className="text-brand">Saved.</AlertDescription>
         </Alert>
       )}
       <EntryForm
@@ -69,9 +69,9 @@ export default async function EditEntry({ params, searchParams }: PageProps<'/ad
       <Card className="mt-10 max-w-[52rem] gap-4 border-destructive/40 ring-destructive/30">
         <CardHeader>
           <CardTitle>
-            <h2 className="text-lg tracking-normal text-destructive">Xóa mục này</h2>
+            <h2 className="text-lg tracking-normal text-destructive">Delete this entry</h2>
           </CardTitle>
-          <CardDescription>Xóa cả file .md trong storage. Không hoàn tác được.</CardDescription>
+          <CardDescription>Also deletes the .md file in storage. This cannot be undone.</CardDescription>
         </CardHeader>
         <CardContent>
           <form action={deleteEntryAction}>
@@ -79,10 +79,10 @@ export default async function EditEntry({ params, searchParams }: PageProps<'/ad
             <input type="hidden" name="id" value={entry.id} />
             <details className="group">
               <summary className="w-fit cursor-pointer list-none rounded-md border border-destructive/50 px-3 py-2 text-sm text-destructive transition-colors hover:bg-destructive/10 group-open:mb-3">
-                Tôi muốn xóa mục này
+                I want to delete this entry
               </summary>
               <Button type="submit" variant="destructive">
-                Xóa vĩnh viễn
+                Delete permanently
               </Button>
             </details>
           </form>

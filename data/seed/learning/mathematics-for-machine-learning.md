@@ -9,4 +9,4 @@ progress: 0
 roadmapNode: linear-algebra
 ---
 
-Sách miễn phí, nối toán nền tảng (đại số tuyến tính, giải tích vector, xác suất, tối ưu) với các mô hình ML cụ thể như hồi quy, PCA, SVM.
+A free book connecting the math foundations (linear algebra, vector calculus, probability, optimization) to concrete ML models such as regression, PCA and SVMs.
