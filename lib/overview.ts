@@ -34,9 +34,9 @@ export function goalProgress(g: EntrySummary<'goals'>): number | null {
 export function booksNow(books: EntrySummary<'books'>[], limit = 4) {
   const reading = books.filter((b) => b.data.status === 'reading')
   return reading.length
-    ? { label: 'Đang đọc', items: reading.slice(0, limit) }
+    ? { label: 'Reading now', items: reading.slice(0, limit) }
     : {
-        label: 'Muốn đọc',
+        label: 'Up next',
         items: books.filter((b) => b.data.status === 'to-read').slice(0, limit),
       }
 }

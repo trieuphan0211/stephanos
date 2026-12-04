@@ -22,7 +22,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<'/tags/[tag]'>): Promise<Metadata> {
   const tag = decode((await params).tag)
-  return { title: `#${tag}`, description: `Mọi nội dung gắn tag #${tag} trong sổ tay Stephanos.` }
+  return { title: `#${tag}`, description: `Everything tagged #${tag} in the Stephanos notebook.` }
 }
 
 export default async function TagPage({ params }: PageProps<'/tags/[tag]'>) {
@@ -37,7 +37,7 @@ export default async function TagPage({ params }: PageProps<'/tags/[tag]'>) {
           { label: 'Tags', href: '/tags' },
         ]}
         title={`#${tag}`}
-        count={{ value: entries.length, unit: 'mục' }}
+        count={{ value: entries.length, unit: 'items' }}
       />
       <div className="grid gap-14">
         {COLLECTION_NAMES.map((c) => {

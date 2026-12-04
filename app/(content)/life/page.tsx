@@ -20,8 +20,8 @@ import { getVisible, isCollectionPublic } from '@/lib/visibility'
 // ở server khi đúng owner đăng nhập, trong một <Suspense> riêng: khách nhận về rỗng.
 
 export const metadata: Metadata = {
-  title: 'Cuộc sống',
-  description: 'Tổng quan phần cuộc sống trong sổ tay Stephanos: mục tiêu, sách, phim, những chuyến đi.',
+  title: 'Life',
+  description: 'The life section of the Stephanos notebook at a glance: goals, books, films, trips.',
   alternates: { canonical: '/life' },
 }
 
@@ -41,17 +41,17 @@ async function OwnerHabits() {
       <CardHeader className="flex flex-wrap items-baseline justify-between gap-2">
         <div className="grid gap-1">
           <CardTitle id="habits" className="text-xl font-semibold">
-            Thói quen
+            Habits
           </CardTitle>
-          <CardDescription>Chỉ bạn thấy phần này. Đánh dấu trong sổ tay riêng.</CardDescription>
+          <CardDescription>Only you can see this. Check habits off in your private notebook.</CardDescription>
         </div>
         <Link href={'/me/habit-log' as Route} className="inline-block py-1 text-sm text-foreground">
-          Mở log thói quen
+          Open habit log
         </Link>
       </CardHeader>
       <CardContent>
         {habits.length === 0 ? (
-          <p className="text-muted-foreground">Chưa có thói quen nào.</p>
+          <p className="text-muted-foreground">No habits yet.</p>
         ) : (
           <HabitGrid counts={counts} habits={habits.length} today={today} weeks={HABIT_WEEKS} />
         )}
@@ -98,8 +98,8 @@ export default async function LifePage() {
     <div className="container-page pt-10 pb-(--section-gap-s) lg:pt-14">
       <PageHead
         crumbs={[{ label: 'Stephanos', href: '/' }, { label: SECTION_LABEL.life }]}
-        title="Cuộc sống"
-        standfirst="Mục tiêu, sách, phim và những chuyến đi, gom về một trang."
+        title="Life"
+        standfirst="Goals, books, films and trips, gathered on one page."
       />
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -110,7 +110,7 @@ export default async function LifePage() {
         </Suspense>
 
         {g.goals.length > 0 && (
-          <Block id="goals" title={`Mục tiêu ${g.year}`} href="/goals" more="Mọi mục tiêu">
+          <Block id="goals" title={`Goals ${g.year}`} href="/goals" more="All goals">
             <ul className={rows}>
               {g.goals.map((x) => {
                 const p = goalProgress(x)
@@ -122,7 +122,7 @@ export default async function LifePage() {
                       </Link>
                       <span className="shrink-0 text-sm text-muted-foreground">{labelOf(x.data.status)}</span>
                     </div>
-                    {p !== null && <ProgressBar value={p} label={`Tiến độ ${x.title}`} />}
+                    {p !== null && <ProgressBar value={p} label={`Progress: ${x.title}`} />}
                   </li>
                 )
               })}
@@ -131,7 +131,7 @@ export default async function LifePage() {
         )}
 
         {b.items.length > 0 && (
-          <Block id="books" title={`Sách ${b.label.toLowerCase()}`} href="/books" more="Tủ sách">
+          <Block id="books" title={`Books: ${b.label.toLowerCase()}`} href="/books" more="Bookshelf">
             <ul className={rows}>
               {b.items.map((x) => (
                 <li key={x.slug} className="grid gap-0.5">
@@ -146,7 +146,7 @@ export default async function LifePage() {
         )}
 
         {watching.length > 0 && (
-          <Block id="media" title="Đang xem, đang nghe" href="/media" more="Mọi media">
+          <Block id="media" title="Watching and listening" href="/media" more="All media">
             <ul className={rows}>
               {watching.map((x) => (
                 <li key={x.slug} className="flex items-baseline justify-between gap-3">
@@ -161,20 +161,20 @@ export default async function LifePage() {
         )}
 
         {trip && (
-          <Block id="trip" title="Chuyến đi gần nhất" href="/travel" more="Mọi chuyến đi">
+          <Block id="trip" title="Latest trip" href="/travel" more="All trips">
             <div className="grid gap-1">
               <Link href={`/travel/${trip.slug}` as Route} className="text-lg text-foreground">
                 {trip.title}
               </Link>
               <span className="text-sm text-muted-foreground tabular-nums">
-                {trip.data.place}, {trip.data.country}. {trip.data.startDate} đến {trip.data.endDate}
+                {trip.data.place}, {trip.data.country}. {trip.data.startDate} to {trip.data.endDate}
               </span>
             </div>
           </Block>
         )}
 
         {quote && (
-          <Block id="quote" title="Câu muốn nhớ" href="/quotes" more="Mọi câu">
+          <Block id="quote" title="A line to remember" href="/quotes" more="All quotes">
             <figure className="grid gap-2">
               <blockquote className="font-prose text-xl text-foreground italic">{quote.title}</blockquote>
               {quote.data.author && <figcaption className="text-sm text-muted-foreground">{quote.data.author}</figcaption>}

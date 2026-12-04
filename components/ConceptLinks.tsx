@@ -5,8 +5,8 @@ import { entryHref } from '@/lib/entry-href'
 import { COLLECTIONS } from '@/lib/schemas/collections'
 
 // Liên kết của một concept (kiểu Zettelkasten):
-//  - "Khái niệm liên quan": các concept ghi trong `related` của chính nó.
-//  - "Được nhắc tới ở": backlinks, tức các entry khác trỏ về concept này (tính bằng SQL, chỉ entry công khai).
+//  - "Related concepts": các concept ghi trong `related` của chính nó.
+//  - "Mentioned in": backlinks, tức các entry khác trỏ về concept này (tính bằng SQL, chỉ entry công khai).
 
 function LinkList({ items, showKind, base }: { items: EntryLink[]; showKind: boolean; base: string }) {
   return (
@@ -33,19 +33,19 @@ export function ConceptLinks({ related, backlinks, base = '' }: { related: Entry
       {related.length > 0 && (
         <section aria-labelledby="related" className="min-w-0">
           <h2 id="related" className="mb-4 text-2xl">
-            Khái niệm liên quan
+            Related concepts
           </h2>
           <LinkList items={related} showKind={false} base={base} />
         </section>
       )}
       <section aria-labelledby="backlinks" className="min-w-0">
         <h2 id="backlinks" className="mb-4 text-2xl">
-          Được nhắc tới ở
+          Mentioned in
         </h2>
         {backlinks.length > 0 ? (
           <LinkList items={backlinks} showKind base={base} />
         ) : (
-          <p className="text-muted-foreground">Chưa có ghi chú nào khác trỏ về khái niệm này.</p>
+          <p className="text-muted-foreground">No other notes link to this concept yet.</p>
         )}
       </section>
     </div>

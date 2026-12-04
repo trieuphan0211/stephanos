@@ -30,31 +30,31 @@ export function SyncButton() {
         }
       >
         <RefreshCwIcon aria-hidden="true" className={pending ? 'animate-spin' : undefined} />
-        {pending ? 'Đang đồng bộ…' : 'Đồng bộ từ storage'}
+        {pending ? 'Syncing…' : 'Sync from storage'}
       </Button>
       <div aria-live="polite" className="w-full">
         {error && (
           <Alert variant="destructive">
-            <AlertDescription>Lỗi: {error}</AlertDescription>
+            <AlertDescription>Error: {error}</AlertDescription>
           </Alert>
         )}
         {report && (
           <dl className="meta text-sm">
             <div>
-              <dt>Cập nhật</dt>
+              <dt>Updated</dt>
               <dd>{report.updated.length ? report.updated.join(', ') : '0'}</dd>
             </div>
             <div>
-              <dt>Tạo mới</dt>
+              <dt>Created</dt>
               <dd>{report.created.length ? report.created.join(', ') : '0'}</dd>
             </div>
             <div>
-              <dt>Thiếu file</dt>
+              <dt>Missing files</dt>
               <dd>{report.missing.length ? report.missing.join(', ') : '0'}</dd>
             </div>
             {report.errors.length > 0 && (
               <div>
-                <dt>Lỗi</dt>
+                <dt>Errors</dt>
                 <dd className="text-destructive">{report.errors.join('; ')}</dd>
               </div>
             )}

@@ -4,7 +4,7 @@ import { PageHead } from '@/components/PageHead'
 import { tagHref } from '@/components/TagList'
 import { publicTags } from '@/lib/public'
 
-export const metadata: Metadata = { title: 'Tags', description: 'Mọi tag trong sổ tay Stephanos.' }
+export const metadata: Metadata = { title: 'Tags', description: 'Every tag in the Stephanos notebook.' }
 
 /** Mọi tag công khai: lưới ô bấm được, mỗi ô một tag và số mục, nhiều nhất trước. */
 export default async function TagsPage() {
@@ -14,11 +14,11 @@ export default async function TagsPage() {
       <PageHead
         crumbs={[{ label: 'Stephanos', href: '/' }]}
         title="Tags"
-        standfirst="Chủ đề xuyên suốt các phần của sổ tay."
+        standfirst="Topics that run across the notebook."
         count={tags.length > 0 ? { value: tags.length, unit: 'tag' } : undefined}
       />
       {tags.length === 0 ? (
-        <p className="text-muted-foreground">Chưa có tag nào.</p>
+        <p className="text-muted-foreground">No tags yet.</p>
       ) : (
         <ul aria-label="Tags" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {tags.map(({ tag, count }) => (

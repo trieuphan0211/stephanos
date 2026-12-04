@@ -9,7 +9,7 @@ export function ProgressBar({ value, label }: { value: number; label?: string })
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={v}
-        aria-label={label ?? 'Tiến độ'}
+        aria-label={label ?? 'Progress'}
       >
         {/* Vẽ bằng transform (không animate width). */}
         <span className="absolute inset-0 origin-left rounded-full bg-brand" style={{ transform: `scaleX(${v / 100})` }} />

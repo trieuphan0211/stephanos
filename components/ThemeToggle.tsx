@@ -11,7 +11,7 @@ export function ThemeToggle() {
     <Button
       variant="ghost"
       size="icon"
-      aria-label="Đổi giao diện sáng hoặc tối"
+      aria-label="Toggle light or dark theme"
       onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
     >
       <SunIcon className="hidden size-4 dark:block" aria-hidden="true" />

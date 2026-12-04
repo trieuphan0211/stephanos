@@ -11,7 +11,7 @@ import { NAV, publicSections } from '@/lib/sections'
 for (const item of NAV) {
   const name = item.href.slice(1)
   if (name in COLLECTIONS && Boolean(item.private) !== COLLECTIONS[name as CollectionName].alwaysPrivate) {
-    throw new Error(`NAV "${item.href}" lệch cờ private so với COLLECTIONS`)
+    throw new Error(`NAV "${item.href}" private flag does not match COLLECTIONS`)
   }
 }
 

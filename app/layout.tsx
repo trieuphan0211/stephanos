@@ -25,9 +25,9 @@ const newsreader = Newsreader({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
   title: { default: 'Stephanos', template: '%s · Stephanos' },
-  description: 'Stephanos, sổ tay của Phan Ngọc Triệu: công việc, học thuật và cuộc sống.',
+  description: "Stephanos, Phan Ngoc Trieu's notebook: work, research and life.",
   alternates: { types: { 'application/rss+xml': [{ url: '/rss.xml', title: 'Stephanos: blog' }] } },
-  openGraph: { siteName: 'Stephanos', locale: 'vi_VN', type: 'website' },
+  openGraph: { siteName: 'Stephanos', locale: 'en_US', type: 'website' },
   twitter: { card: 'summary_large_image' },
 }
 
@@ -42,12 +42,12 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // suppressHydrationWarning: next-themes gắn class "dark" trước khi React hydrate.
-    <html lang="vi" suppressHydrationWarning className={`${mona.variable} ${newsreader.variable} overflow-x-clip`}>
+    <html lang="en" suppressHydrationWarning className={`${mona.variable} ${newsreader.variable} overflow-x-clip`}>
       <body className="flex min-h-dvh flex-col overflow-x-clip">
         <ThemeProvider>
           <TooltipProvider>
             <a href="#main" className="skip">
-              Bỏ qua menu
+              Skip to content
             </a>
             <SiteHeader />
             <main id="main" className="flex-1">

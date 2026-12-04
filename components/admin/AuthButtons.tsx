@@ -23,7 +23,7 @@ export function SignInButton({ next = '/admin' }: { next?: string }) {
       }}
     >
       <LogInIcon aria-hidden="true" />
-      {busy ? 'Đang chuyển tới GitHub…' : 'Đăng nhập bằng GitHub'}
+      {busy ? 'Redirecting to GitHub…' : 'Sign in with GitHub'}
     </Button>
   )
 }
@@ -42,7 +42,7 @@ export function SignOutButton({ className }: { className?: string }) {
       }}
     >
       <LogOutIcon aria-hidden="true" />
-      Đăng xuất
+      Sign out
     </Button>
   )
 }

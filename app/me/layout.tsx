@@ -8,7 +8,7 @@ import { MeNav } from '@/components/me/MeNav'
 // Bố cục như trang public (khổ rộng, không menu dọc) + thanh tab: đây là chỗ để DÙNG, không phải để quản trị.
 
 export const metadata: Metadata = {
-  title: { default: 'Sổ tay của tôi', template: '%s · Sổ tay của tôi' },
+  title: { default: 'My notebook', template: '%s · My notebook' },
   robots: { index: false, follow: false },
 }
 

@@ -67,7 +67,7 @@ export function HabitGrid({ counts, habits, today, weeks = 26 }: { counts: Recor
             {cols.flat().map((c) => (
               <li
                 key={c.day}
-                title={c.future ? undefined : `${c.day}: ${c.count}/${habits} thói quen`}
+                title={c.future ? undefined : `${c.day}: ${c.count}/${habits} habits`}
                 className={cn('size-3 rounded-[3px]', c.future ? 'bg-transparent' : LEVEL[levelOf(c.count, habits)])}
               />
             ))}
@@ -76,14 +76,14 @@ export function HabitGrid({ counts, habits, today, weeks = 26 }: { counts: Recor
       </div>
       <figcaption className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
         <span>
-          {active} ngày có làm ít nhất một thói quen trong {weeks} tuần.
+          {active} days with at least one habit done in {weeks} weeks.
         </span>
         <span className="flex items-center gap-1.5 text-xs" aria-hidden="true">
-          Ít
+          Less
           {LEVEL.map((l) => (
             <span key={l} className={cn('size-3 rounded-[3px]', l)} />
           ))}
-          Nhiều
+          More
         </span>
       </figcaption>
     </figure>

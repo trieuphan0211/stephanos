@@ -31,8 +31,8 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<'/[collection]/[slug]'>): Promise<Metadata> {
   const e = await load(params)
-  if (!e) return { title: 'Không tìm thấy' }
-  const description = summaryText(DISPLAY[e.collection].summary(e)) || `${COLLECTIONS[e.collection].label} trong sổ tay Stephanos.`
+  if (!e) return { title: 'Not found' }
+  const description = summaryText(DISPLAY[e.collection].summary(e)) || `${COLLECTIONS[e.collection].label} in the Stephanos notebook.`
   return {
     title: e.title,
     description,

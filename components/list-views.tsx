@@ -16,9 +16,9 @@ import { cn } from '@/lib/utils'
 type ViewProps = { items: ListItem[]; Heading: 'h2' | 'h3' }
 
 const FLAG_LABEL: Record<ListFlag, { text: string; tone: 'private' | 'draft' | 'neutral' }> = {
-  private: { text: 'riêng tư', tone: 'private' },
-  draft: { text: 'nháp', tone: 'draft' },
-  off: { text: 'khu vực đang tắt', tone: 'neutral' },
+  private: { text: 'private', tone: 'private' },
+  draft: { text: 'draft', tone: 'draft' },
+  off: { text: 'section off', tone: 'neutral' },
 }
 
 /** Nhãn riêng tư / nháp (chỉ sổ tay riêng và admin truyền flags). */
@@ -89,10 +89,10 @@ export function TableView({ items }: ViewProps) {
               Paper
             </th>
             <th scope="col" className="hidden px-3 py-2 font-medium sm:table-cell">
-              Năm
+              Year
             </th>
             <th scope="col" className="hidden px-3 py-2 font-medium md:table-cell">
-              Trạng thái
+              Status
             </th>
           </tr>
         </thead>
@@ -175,7 +175,7 @@ export function ProgressView({ items }: ViewProps) {
                 <span className="text-sm text-muted-foreground">{i.summary.slice(1).join(', ')}</span>
                 <Flags flags={i.flags} />
               </div>
-              <ProgressBar value={i.progress ?? 0} label={`Tiến độ ${i.title}`} />
+              <ProgressBar value={i.progress ?? 0} label={`Progress: ${i.title}`} />
             </li>
           ))}
         </ul>
@@ -304,14 +304,14 @@ export function LinksView({ items }: ViewProps) {
                   <a href={i.url} rel="noopener noreferrer" target="_blank" className="inline-flex items-center gap-1.5 py-1 text-foreground">
                     {i.title}
                     <ExternalLinkIcon aria-hidden="true" className="size-3.5 text-muted-foreground" />
-                    <span className="sr-only">(mở tab mới)</span>
+                    <span className="sr-only">(opens in a new tab)</span>
                   </a>
                 </H>
                 <span className="text-sm text-muted-foreground">{i.meta?.domain}</span>
                 <Flags flags={i.flags} />
                 {i.href && (
                   <Link href={i.href as Route} className="text-sm text-muted-foreground">
-                    Chi tiết
+                    Details
                   </Link>
                 )}
               </div>
@@ -343,7 +343,7 @@ export function QuotesView({ items }: ViewProps) {
               <Flags flags={i.flags} />
               {i.href && (
                 <Link href={i.href as Route} className="text-muted-foreground">
-                  Chi tiết
+                  Details
                 </Link>
               )}
             </figcaption>
@@ -382,7 +382,7 @@ export function BadgesView({ items, Heading }: ViewProps) {
                 target="_blank"
                 className="inline-flex w-fit items-center gap-1.5 py-1 text-sm text-foreground"
               >
-                Xác minh
+                Verify
                 <ExternalLinkIcon aria-hidden="true" className="size-3.5" />
               </a>
             )}

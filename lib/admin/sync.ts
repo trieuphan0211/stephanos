@@ -23,7 +23,7 @@ export async function syncFromStorage(): Promise<SyncReport> {
   for (const f of files) {
     const collection = f.path.split('/')[0] ?? ''
     if (!isCollectionName(collection)) {
-      report.errors.push(`${f.path}: thư mục không phải collection`)
+      report.errors.push(`${f.path}: folder is not a collection`)
       continue
     }
     const row = byPath.get(f.path)

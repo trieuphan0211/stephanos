@@ -31,7 +31,7 @@ export async function saveEntry(input: {
   const existing = input.id
     ? await db.query.entries.findFirst({ where: eq(entries.id, input.id), columns: { id: true, bodyPath: true } })
     : undefined
-  if (input.id && !existing) throw new Error('Entry không tồn tại')
+  if (input.id && !existing) throw new Error('Entry does not exist')
 
   // Không cho trùng slug với entry KHÁC trong cùng collection.
   const clash = await db.query.entries.findFirst({
@@ -42,7 +42,7 @@ export async function saveEntry(input: {
     ),
     columns: { id: true },
   })
-  if (input.id && clash) throw new Error(`Slug "${slug}" đã được dùng trong ${input.collection}`)
+  if (input.id && clash) throw new Error(`Slug "${slug}" is already used in ${input.collection}`)
 
   // Frontmatter lưu vào file: trường chung trước, rồi data (thứ tự dễ đọc khi mở file).
   const { slug: _s, ...commonRest } = v.common

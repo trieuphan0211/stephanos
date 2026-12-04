@@ -87,7 +87,7 @@ export const mastersData = z.strictObject({
 })
 
 export const goalData = z.strictObject({
-  period: z.string().regex(/^\d{4}(-(Q[1-4]|\d{2}))?$/, 'Dạng "2026", "2026-Q4" hoặc "2026-12"'),
+  period: z.string().regex(/^\d{4}(-(Q[1-4]|\d{2}))?$/, 'Use "2026", "2026-Q4" or "2026-12"'),
   area: z.enum(['career', 'study', 'health', 'finance', 'relationship', 'personal']),
   keyResults: z.array(z.strictObject({ text: z.string(), progress: percent })).default([]),
   status: z.enum(['not-started', 'in-progress', 'done', 'dropped']),
@@ -185,27 +185,27 @@ const def = <S extends z.ZodType>(d: Def<S>) => d
 const yearStart = (y: number | string) => `${String(y).slice(0, 4)}-01-01`
 
 export const COLLECTIONS = {
-  projects: def({ label: 'Dự án', section: 'work', alwaysPrivate: false, schema: projectData, date: (d) => d.startDate }),
+  projects: def({ label: 'Projects', section: 'work', alwaysPrivate: false, schema: projectData, date: (d) => d.startDate }),
   papers: def({ label: 'Papers', section: 'work', alwaysPrivate: false, schema: paperData, date: (d) => yearStart(d.year) }),
-  experiments: def({ label: 'Thí nghiệm', section: 'work', alwaysPrivate: false, schema: experimentData, date: (d) => d.date }),
-  concepts: def({ label: 'Khái niệm', section: 'work', alwaysPrivate: false, schema: conceptData, date: () => undefined }),
-  learning: def({ label: 'Học tập', section: 'work', alwaysPrivate: false, schema: learningData, date: () => undefined }),
+  experiments: def({ label: 'Experiments', section: 'work', alwaysPrivate: false, schema: experimentData, date: (d) => d.date }),
+  concepts: def({ label: 'Concepts', section: 'work', alwaysPrivate: false, schema: conceptData, date: () => undefined }),
+  learning: def({ label: 'Learning', section: 'work', alwaysPrivate: false, schema: learningData, date: () => undefined }),
   blog: def({ label: 'Blog', section: 'work', alwaysPrivate: false, schema: blogData, date: (d) => d.pubDate }),
-  masters: def({ label: 'Thạc sĩ', section: 'work', alwaysPrivate: true, schema: mastersData, date: (d) => d.deadline }),
+  masters: def({ label: "Master's", section: 'work', alwaysPrivate: true, schema: mastersData, date: (d) => d.deadline }),
 
-  goals: def({ label: 'Mục tiêu', section: 'life', alwaysPrivate: false, schema: goalData, date: (d) => yearStart(d.period) }),
-  habits: def({ label: 'Thói quen', section: 'life', alwaysPrivate: true, schema: habitData, date: (d) => d.startDate }),
-  books: def({ label: 'Sách', section: 'life', alwaysPrivate: false, schema: bookData, date: (d) => d.finishedDate }),
+  goals: def({ label: 'Goals', section: 'life', alwaysPrivate: false, schema: goalData, date: (d) => yearStart(d.period) }),
+  habits: def({ label: 'Habits', section: 'life', alwaysPrivate: true, schema: habitData, date: (d) => d.startDate }),
+  books: def({ label: 'Books', section: 'life', alwaysPrivate: false, schema: bookData, date: (d) => d.finishedDate }),
   media: def({ label: 'Media', section: 'life', alwaysPrivate: false, schema: mediaData, date: (d) => d.date }),
-  travel: def({ label: 'Du lịch', section: 'life', alwaysPrivate: false, schema: travelData, date: (d) => d.startDate }),
+  travel: def({ label: 'Travel', section: 'life', alwaysPrivate: false, schema: travelData, date: (d) => d.startDate }),
   bookmarks: def({ label: 'Bookmarks', section: 'life', alwaysPrivate: false, schema: bookmarkData, date: () => undefined }),
   quotes: def({ label: 'Quotes', section: 'life', alwaysPrivate: false, schema: quoteData, date: () => undefined }),
-  journal: def({ label: 'Nhật ký', section: 'life', alwaysPrivate: true, schema: journalData, date: (d) => d.date }),
-  reviews: def({ label: 'Tổng kết', section: 'life', alwaysPrivate: true, schema: reviewData, date: () => undefined }),
-  people: def({ label: 'Mọi người', section: 'life', alwaysPrivate: true, schema: personData, date: () => undefined }),
+  journal: def({ label: 'Journal', section: 'life', alwaysPrivate: true, schema: journalData, date: (d) => d.date }),
+  reviews: def({ label: 'Reviews', section: 'life', alwaysPrivate: true, schema: reviewData, date: () => undefined }),
+  people: def({ label: 'People', section: 'life', alwaysPrivate: true, schema: personData, date: () => undefined }),
 
   timeline: def({ label: 'Timeline', section: 'about', alwaysPrivate: false, schema: timelineData, date: (d) => d.date }),
-  achievements: def({ label: 'Thành tích', section: 'about', alwaysPrivate: false, schema: achievementData, date: (d) => d.date }),
+  achievements: def({ label: 'Achievements', section: 'about', alwaysPrivate: false, schema: achievementData, date: (d) => d.date }),
 } as const
 
 export type CollectionName = keyof typeof COLLECTIONS
@@ -221,7 +221,7 @@ export const commonFields = z.strictObject({
   title: z.string().min(1),
   slug: z
     .string()
-    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'slug chỉ gồm a-z, 0-9 và dấu gạch ngang')
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'slug may only contain a-z, 0-9 and hyphens')
     .optional(),
   tags: z.array(z.string().min(1)).default([]),
   private: z.boolean().default(false),

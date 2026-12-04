@@ -10,7 +10,7 @@ import { renderTemplate } from '@/lib/templates'
 
 // Viết mục mới từ sổ tay riêng: form như admin (theo template), lưu xong mở trang đọc trong /me.
 
-export const metadata: Metadata = { title: 'Viết mục mới' }
+export const metadata: Metadata = { title: 'New entry' }
 
 export default async function MeNew({ params }: PageProps<'/me/[collection]/new'>) {
   await requireOwner()
@@ -20,7 +20,7 @@ export default async function MeNew({ params }: PageProps<'/me/[collection]/new'
   const common = commonFields.partial().safeParse({ tags: frontmatter.tags, private: frontmatter.private, draft: frontmatter.draft })
   return (
     <>
-      <PageHead title={`Viết mới: ${COLLECTIONS[collection].label}`} />
+      <PageHead title={`New entry: ${COLLECTIONS[collection].label}`} />
       <EntryForm
         {...formProps(collection, {
           tags: common.success ? common.data.tags : [],

@@ -73,14 +73,14 @@ export function sortForView(c: CollectionName, items: ListItem[]): ListItem[] {
     return i < 0 ? order.length : i
   }
   const v = viewFor(c)
-  if (v === 'index') return [...items].sort((a, b) => (a.group ?? '').localeCompare(b.group ?? '', 'vi') || a.title.localeCompare(b.title, 'vi'))
+  if (v === 'index') return [...items].sort((a, b) => (a.group ?? '').localeCompare(b.group ?? '', 'en') || a.title.localeCompare(b.title, 'en'))
   if (v === 'shelf' || v === 'links' || v === 'progress')
     return [...items].sort(
       (a, b) =>
         rank(a.group) - rank(b.group) ||
-        (a.group ?? '').localeCompare(b.group ?? '', 'vi') ||
+        (a.group ?? '').localeCompare(b.group ?? '', 'en') ||
         (v === 'progress' ? (b.progress ?? 0) - (a.progress ?? 0) : 0) ||
-        a.title.localeCompare(b.title, 'vi'),
+        a.title.localeCompare(b.title, 'en'),
     )
   return items
 }

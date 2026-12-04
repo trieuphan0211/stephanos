@@ -17,7 +17,7 @@ import { getVisible } from '@/lib/visibility'
 
 export async function generateMetadata({ params }: PageProps<'/me/[collection]'>): Promise<Metadata> {
   const { collection } = await params
-  return { title: isCollectionName(collection) ? COLLECTIONS[collection].label : 'Không tìm thấy' }
+  return { title: isCollectionName(collection) ? COLLECTIONS[collection].label : 'Not found' }
 }
 
 export default async function MeCollection({ params }: PageProps<'/me/[collection]'>) {
@@ -42,19 +42,19 @@ export default async function MeCollection({ params }: PageProps<'/me/[collectio
         <Button asChild className="h-10 px-4">
           <Link href={`${ME}/${c}/new` as Route}>
             <PlusIcon aria-hidden="true" />
-            Viết mục mới
+            New entry
           </Link>
         </Button>
       </div>
       <PageHead
-        crumbs={[{ label: 'Sổ tay của tôi', href: ME }]}
+        crumbs={[{ label: 'My notebook', href: ME }]}
         title={meta.label}
         standfirst={COLLECTION_INTRO[c]}
-        count={items.length > 0 ? { value: items.length, unit: 'mục' } : undefined}
+        count={items.length > 0 ? { value: items.length, unit: 'items' } : undefined}
       />
       {c === 'experiments' && <ExperimentCompare entries={list} />}
       {items.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border p-8 text-muted-foreground">Chưa có mục nào ở đây.</p>
+        <p className="rounded-xl border border-dashed border-border p-8 text-muted-foreground">Nothing here yet.</p>
       ) : (
         <EntryList items={items} facets={facetDefs(c, items)} countInHead view={viewFor(c)} />
       )}

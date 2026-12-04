@@ -48,8 +48,8 @@ export const profileSchema = z.object({
 export type Profile = z.infer<typeof profileSchema>
 
 export const SKILL_LEVEL_LABEL: Record<Profile['skills'][number]['level'], string> = {
-  basic: 'Cơ bản',
-  intermediate: 'Khá',
-  advanced: 'Tốt',
-  expert: 'Thành thạo',
+  basic: 'Basic',
+  intermediate: 'Intermediate',
+  advanced: 'Advanced',
+  expert: 'Expert',
 }

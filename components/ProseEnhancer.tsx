@@ -27,10 +27,10 @@ export function ProseEnhancer() {
       const btn = document.createElement('button')
       btn.type = 'button'
       btn.className = 'code-copy'
-      btn.textContent = 'Sao chép'
+      btn.textContent = 'Copy'
       btn.addEventListener('click', async () => {
-        btn.textContent = (await copyText(code.innerText)) ? 'Đã chép' : 'Không chép được'
-        setTimeout(() => (btn.textContent = 'Sao chép'), 2000)
+        btn.textContent = (await copyText(code.innerText)) ? 'Copied' : 'Copy failed'
+        setTimeout(() => (btn.textContent = 'Copy'), 2000)
       })
       // Bọc pre để nút không cuộn theo code khi dòng dài.
       const wrap = document.createElement('div')
@@ -88,7 +88,7 @@ export function ProseEnhancer() {
           pre.innerHTML = svg
           pre.dataset.rendered = ''
           pre.setAttribute('role', 'img')
-          pre.setAttribute('aria-label', 'Sơ đồ')
+          pre.setAttribute('aria-label', 'Diagram')
         } catch {
           // Cú pháp sai: giữ nguyên mã nguồn để vẫn đọc được.
           pre.textContent = source

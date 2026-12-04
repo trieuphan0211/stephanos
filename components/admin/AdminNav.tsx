@@ -21,7 +21,7 @@ export function AdminNav({
   groups,
   onPick,
   root = '/admin',
-  label = 'Quản trị',
+  label = 'Admin',
 }: {
   groups: AdminNavGroup[]
   onPick?: boolean
@@ -57,7 +57,7 @@ function NavList({ groups, pathname, closeOnPick, root, label }: NavProps & { pa
                   className="relative flex h-9 items-center justify-between gap-2 rounded-md px-3 text-sm text-foreground-2 transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:font-medium aria-[current=page]:text-foreground aria-[current=page]:before:absolute aria-[current=page]:before:inset-y-2 aria-[current=page]:before:left-0 aria-[current=page]:before:w-0.5 aria-[current=page]:before:rounded-full aria-[current=page]:before:bg-brand"
                 >
                   <span className="min-w-0 truncate">{i.label}</span>
-                  {i.private && <LockIcon role="img" aria-label="riêng tư" className="size-3.5 shrink-0 text-muted-foreground" />}
+                  {i.private && <LockIcon role="img" aria-label="private" className="size-3.5 shrink-0 text-muted-foreground" />}
                 </Link>
               )
               return <li key={i.href}>{closeOnPick ? <SheetClose asChild>{link}</SheetClose> : link}</li>
@@ -74,7 +74,7 @@ export function AdminMobileNav({
   groups,
   footer,
   root = '/admin',
-  label = 'Quản trị',
+  label = 'Admin',
 }: {
   groups: AdminNavGroup[]
   footer?: React.ReactNode

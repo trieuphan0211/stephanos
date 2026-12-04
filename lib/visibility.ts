@@ -37,7 +37,7 @@ type SummaryRow = Pick<EntryRow, keyof typeof summaryColumns>
 function toSummary<C extends CollectionName>(c: C, row: SummaryRow): EntrySummary<C> | null {
   const parsed = COLLECTIONS[c].schema.safeParse(row.data)
   if (!parsed.success) {
-    console.error(`[visibility] data không hợp lệ: ${c}/${row.slug}`, parsed.error.issues)
+    console.error(`[visibility] invalid data: ${c}/${row.slug}`, parsed.error.issues)
     return null
   }
   return { ...row, collection: c, data: parsed.data as EntryData<C> }

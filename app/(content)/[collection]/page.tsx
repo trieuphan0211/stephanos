@@ -30,10 +30,10 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<'/[collection]'>): Promise<Metadata> {
   const c = publicCollection((await params).collection)
-  if (!c) return { title: 'Không tìm thấy' }
+  if (!c) return { title: 'Not found' }
   return {
     title: COLLECTIONS[c].label,
-    description: `${COLLECTIONS[c].label}: ${SECTION_LABEL[COLLECTIONS[c].section]} trong sổ tay Stephanos của Phan Ngọc Triệu.`,
+    description: `${COLLECTIONS[c].label}: ${SECTION_LABEL[COLLECTIONS[c].section]} in Phan Ngoc Trieu's Stephanos notebook.`,
     alternates: { canonical: `/${c}` },
   }
 }
@@ -52,11 +52,11 @@ export default async function CollectionPage({ params }: PageProps<'/[collection
         crumbs={[{ label: 'Stephanos', href: '/' }, { label: SECTION_LABEL[COLLECTIONS[c].section] }]}
         title={COLLECTIONS[c].label}
         standfirst={COLLECTION_INTRO[c]}
-        count={items.length > 0 ? { value: items.length, unit: 'mục' } : undefined}
+        count={items.length > 0 ? { value: items.length, unit: 'items' } : undefined}
       />
       {c === 'experiments' && <ExperimentCompare entries={visible} />}
       {items.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border p-8 text-muted-foreground">Chưa có mục nào ở đây.</p>
+        <p className="rounded-xl border border-dashed border-border p-8 text-muted-foreground">Nothing here yet.</p>
       ) : (
         <EntryList items={items} facets={facetDefs(c, items)} countInHead view={viewFor(c)} />
       )}

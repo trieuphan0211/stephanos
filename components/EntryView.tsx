@@ -18,19 +18,19 @@ import type { CollectionName } from '@/lib/schemas/collections'
 // Component này KHÔNG tự đọc dữ liệu: trang gọi nó quyết định nguồn (public hay owner), nên không thể lộ nhầm.
 //
 // Bố cục theo CHỨC NĂNG của collection:
-//   paper      thẻ Trích dẫn (tác giả, nơi công bố, arXiv/PDF/Code, Copy BibTeX) thay cho thẻ Thông tin
-//   article    blog: khổ đọc dài, không có cột Thông tin
+//   paper      thẻ Cite (tác giả, nơi công bố, arXiv/PDF/Code, Copy BibTeX) thay cho thẻ Details
+//   article    blog: khổ đọc dài, không có cột Details
 //   experiment bảng chỉ số nổi bật ngay dưới tiêu đề, rồi ghi chép
 //   goal       tiến độ chung + kết quả then chốt lên đầu
 //   shelf      sách, media: "bìa" chữ và thông tin bên trái, cảm nhận bên phải
-//   aside      còn lại (dự án, khái niệm, học tập, du lịch...): thân bài + thẻ Thông tin bên phải
+//   aside      còn lại (dự án, khái niệm, học tập, du lịch...): thân bài + thẻ Details bên phải
 
 export type EntryViewProps = {
   entry: Entry
   /** HTML đã render và lọc (renderPublicMarkdown hoặc renderOwnerMarkdown). */
   html: string
   crumbs: { label: string; href?: string }[]
-  /** Slug được phép link theo collection đích (bảng "Thông tin"). */
+  /** Slug được phép link theo collection đích (bảng "Details"). */
   refs: Partial<Record<CollectionName, string[]>>
   /** Concept: [liên quan, backlinks]. */
   concept: [EntryLink[], EntryLink[]] | null
@@ -81,7 +81,7 @@ export function EntryView(props: EntryViewProps) {
             <Card className="gap-4">
               <CardHeader>
                 <CardTitle id="cite" className="text-base font-semibold">
-                  Trích dẫn
+                  Cite
                 </CardTitle>
               </CardHeader>
               <CardContent className="grid gap-4">
@@ -103,7 +103,7 @@ export function EntryView(props: EntryViewProps) {
                     {data.bibtex && <CopyButton text={data.bibtex} label="Copy BibTeX" />}
                   </div>
                 )}
-                {data.topics?.length > 0 && <p className="text-sm text-muted-foreground">Chủ đề: {data.topics.join(', ')}</p>}
+                {data.topics?.length > 0 && <p className="text-sm text-muted-foreground">Topics: {data.topics.join(', ')}</p>}
                 {tags}
               </CardContent>
             </Card>
@@ -135,8 +135,8 @@ export function EntryView(props: EntryViewProps) {
           {toolbar}
           {head([data.period, labelOf(data.area), badge].filter(Boolean).join(', '), null)}
           <div className="mb-6 grid gap-2 sm:grid-cols-[minmax(0,1fr)_16rem] sm:items-center sm:gap-8">
-            <span className="text-sm text-muted-foreground">Tiến độ chung</span>
-            <ProgressBar value={avg} label="Tiến độ chung" />
+            <span className="text-sm text-muted-foreground">Overall progress</span>
+            <ProgressBar value={avg} label="Overall progress" />
           </div>
           {krs.length > 0 && (
             <ul className="grid gap-4 border-y border-border py-6">
@@ -186,9 +186,9 @@ export function EntryView(props: EntryViewProps) {
       {toolbar}
       {head(entryDescription(data))}
       {layout === 'experiment' && (
-        <section aria-label="Kết quả" className="mb-12 grid gap-6 border-y border-border py-6">
+        <section aria-label="Results" className="mb-12 grid gap-6 border-y border-border py-6">
           <p className="max-w-prose text-lead text-foreground">
-            <span className="text-muted-foreground">Giả thuyết: </span>
+            <span className="text-muted-foreground">Hypothesis: </span>
             {data.hypothesis}
           </p>
           {metrics.length > 0 && (
@@ -201,7 +201,7 @@ export function EntryView(props: EntryViewProps) {
               ))}
             </dl>
           )}
-          {badge && <p className="text-foreground-2">Kết luận: {badge}</p>}
+          {badge && <p className="text-foreground-2">Conclusion: {badge}</p>}
         </section>
       )}
       <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:gap-x-12">
@@ -214,7 +214,7 @@ export function EntryView(props: EntryViewProps) {
           <Card className="gap-4">
             <CardHeader>
               <CardTitle id="facts" className="text-base font-semibold">
-                Thông tin
+                Details
               </CardTitle>
             </CardHeader>
             <CardContent className="grid gap-6">

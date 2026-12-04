@@ -66,19 +66,19 @@ export function SearchBox() {
         variant="ghost"
         size="sm"
         className="gap-2 text-muted-foreground"
-        aria-label="Tìm kiếm (Ctrl+K)"
+        aria-label="Search (Ctrl+K)"
         onClick={() => {
           setMine(ownerArea())
           setOpen(true)
         }}
       >
         <SearchIcon aria-hidden="true" />
-        <span className="hidden xl:inline">Tìm</span>
+        <span className="hidden xl:inline">Search</span>
         <kbd className="hidden rounded border border-border px-1.5 font-sans text-xs xl:inline">Ctrl K</kbd>
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent aria-describedby={undefined}>
-          <DialogTitle className="sr-only">Tìm kiếm</DialogTitle>
+          <DialogTitle className="sr-only">Search</DialogTitle>
           <form
             role="search"
             onSubmit={(e) => {
@@ -89,14 +89,14 @@ export function SearchBox() {
             }}
           >
             <label className="relative block">
-              <span className="sr-only">Từ khóa</span>
+              <span className="sr-only">Keywords</span>
               <SearchIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 autoFocus
                 type="search"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder={mine ? 'Tìm trong sổ tay, cả mục riêng tư...' : 'Tìm papers, khái niệm, dự án...'}
+                placeholder={mine ? 'Search the notebook, private entries included...' : 'Search papers, concepts, projects...'}
                 className="h-11 pl-9 text-base"
                 aria-controls={listId}
               />
@@ -105,9 +105,9 @@ export function SearchBox() {
           {/* Ô trống thì không hiện kết quả cũ (suy ra lúc render, không cần reset state). */}
           <div id={listId} aria-live="polite" className="max-h-[50vh] overflow-y-auto">
             {!q.trim() || hits === null ? (
-              <DialogDescription>Gõ có dấu hay không dấu đều được. Enter để xem mọi kết quả.</DialogDescription>
+              <DialogDescription>Press Enter to see every result.</DialogDescription>
             ) : hits.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{loading ? 'Đang tìm...' : 'Không có kết quả.'}</p>
+              <p className="text-sm text-muted-foreground">{loading ? 'Searching...' : 'No results.'}</p>
             ) : (
               <ul className="grid gap-1">
                 {hits.map((h) => (

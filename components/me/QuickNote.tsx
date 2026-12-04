@@ -21,14 +21,14 @@ export function QuickNote() {
   return (
     <form ref={form} action={action} className="grid gap-3">
       <Label htmlFor="quick-note" className="text-base font-semibold">
-        Ghi nhanh
+        Quick note
       </Label>
       <Textarea
         ref={box}
         id="quick-note"
         name="text"
         rows={3}
-        placeholder="Một ý tưởng, một việc vừa học… Markdown được."
+        placeholder="An idea, something you just learned… Markdown works."
         aria-describedby="quick-note-help"
         className="min-h-24 text-base"
         onKeyDown={(e) => {
@@ -40,11 +40,11 @@ export function QuickNote() {
       />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p id="quick-note-help" role="status" className="text-sm text-muted-foreground">
-          {state?.error ?? (state?.ok ? 'Đã lưu vào Nhật ký.' : 'Ctrl+Enter để lưu vào Nhật ký, chỉ bạn thấy.')}
+          {state?.error ?? (state?.ok ? 'Saved to Journal.' : 'Ctrl+Enter saves to Journal, visible only to you.')}
         </p>
         <Button type="submit" disabled={saving} className="h-10 px-4">
           <SendIcon aria-hidden="true" />
-          {saving ? 'Đang lưu…' : 'Lưu'}
+          {saving ? 'Saving…' : 'Save'}
         </Button>
       </div>
     </form>

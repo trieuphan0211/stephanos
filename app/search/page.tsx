@@ -12,18 +12,18 @@ import { entryHref } from '@/lib/entry-href'
 // /search?q=...: trang kết quả, chạy được cả khi không có JavaScript (form GET thường).
 // Hộp tìm trên đầu trang dùng /api/search để gợi ý ngay khi gõ.
 
-export const metadata: Metadata = { title: 'Tìm kiếm', robots: { index: false, follow: true } }
+export const metadata: Metadata = { title: 'Search', robots: { index: false, follow: true } }
 
 function SearchForm({ q = '' }: { q?: string }) {
   return (
     <form action="/search" role="search" className="mb-10 flex max-w-2xl gap-2">
       <label htmlFor="q" className="sr-only">
-        Từ khóa
+        Keywords
       </label>
-      <Input id="q" name="q" type="search" defaultValue={q} placeholder="Tìm papers, khái niệm, dự án..." className="h-11 text-base" />
+      <Input id="q" name="q" type="search" defaultValue={q} placeholder="Search papers, concepts, projects..." className="h-11 text-base" />
       <Button type="submit" size="lg" className="h-11">
         <SearchIcon aria-hidden="true" />
-        Tìm
+        Search
       </Button>
     </form>
   )
@@ -36,7 +36,7 @@ async function Results({ searchParams }: { searchParams: PageProps<'/search'>['s
     return (
       <>
         <SearchForm />
-        <p className="text-muted-foreground">Gõ một từ khóa, vd “transformer” hoặc “chu ky so”.</p>
+        <p className="text-muted-foreground">Type a keyword, for example “transformer” or “attention”.</p>
       </>
     )
   const hits = await publicSearch(q, 50)
@@ -45,7 +45,7 @@ async function Results({ searchParams }: { searchParams: PageProps<'/search'>['s
       <SearchForm q={q} />
       <section aria-labelledby="results" className="grid gap-4">
         <h2 id="results" className="text-xl">
-          {hits.length ? `${hits.length} kết quả cho "${q}"` : `Không có kết quả cho "${q}"`}
+          {hits.length ? `${hits.length} results for "${q}"` : `No results for "${q}"`}
         </h2>
         {hits.length > 0 && (
           <ul className="grid divide-y divide-border border-y border-border">
@@ -69,8 +69,8 @@ export default function SearchPage({ searchParams }: PageProps<'/search'>) {
     <div className="container-page pt-10 pb-(--section-gap-s) lg:pt-14">
       <PageHead
         crumbs={[{ label: 'Stephanos', href: '/' }]}
-        title="Tìm kiếm"
-        standfirst="Tìm trong mọi ghi chép công khai, gõ có dấu hay không dấu đều được."
+        title="Search"
+        standfirst="Search every public note."
       />
 
       <Suspense fallback={<SearchForm />}>

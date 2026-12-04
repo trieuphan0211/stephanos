@@ -40,11 +40,11 @@ export function YamlForm({
           <AlertDescription className="text-brand">{state.issues.join(' ')}</AlertDescription>
         </Alert>
       )}
-      <Textarea name="yaml" aria-label="Nội dung YAML" defaultValue={initial} rows={rows} className="font-mono text-sm leading-relaxed" spellCheck={false} />
+      <Textarea name="yaml" aria-label="YAML content" defaultValue={initial} rows={rows} className="font-mono text-sm leading-relaxed" spellCheck={false} />
       <div className="sticky bottom-4 z-10 flex justify-end">
         <Button type="submit" size="lg" disabled={pending} className="h-11 px-6 text-base shadow-lg shadow-umbra/20">
           <SaveIcon aria-hidden="true" />
-          {pending ? 'Đang lưu…' : 'Lưu'}
+          {pending ? 'Saving…' : 'Save'}
         </Button>
       </div>
     </form>

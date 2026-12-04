@@ -332,7 +332,7 @@ export default function GraphScene({
         gl={{ antialias: true, alpha: true }}
         frameloop={!visible ? 'never' : spinning ? 'always' : 'demand'}
         onPointerMissed={() => hover(null)}
-        fallback={<p className="grid h-full place-items-center p-6 text-sm text-muted-foreground">Trình duyệt không hỗ trợ WebGL nên không vẽ được đồ thị 3D.</p>}
+        fallback={<p className="grid h-full place-items-center p-6 text-sm text-muted-foreground">This browser does not support WebGL, so the 3D graph cannot be drawn.</p>}
         aria-hidden="true"
       >
         <fog attach="fog" args={[pal.card, 2.3, 4.3]} />

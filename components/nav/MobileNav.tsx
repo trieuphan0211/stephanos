@@ -12,16 +12,16 @@ export function MobileNav({ groups }: { groups: NavGroup[] }) {
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Mở mục lục">
+        <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu">
           <MenuIcon />
         </Button>
       </SheetTrigger>
       <SheetContent side="right" className="w-[min(22rem,90vw)] overflow-y-auto">
         <SheetHeader>
-          <SheetTitle>Mục lục</SheetTitle>
-          <SheetDescription>Ba phần của sổ tay Stephanos.</SheetDescription>
+          <SheetTitle>Menu</SheetTitle>
+          <SheetDescription>The three parts of the Stephanos notebook.</SheetDescription>
         </SheetHeader>
-        <nav aria-label="Mục lục" className="grid gap-6 px-4 pb-8">
+        <nav aria-label="Menu" className="grid gap-6 px-4 pb-8">
           {groups.map((g) => (
             <div key={g.key} className="grid gap-1">
               <p className="px-2 text-xs font-medium text-muted-foreground">{g.label}</p>
