@@ -208,6 +208,18 @@ const MAX_UPLOAD = 50 * 1024 * 1024
 const ALLOWED_MIME = /^(image\/(png|jpeg|webp|gif|avif|svg\+xml)|application\/pdf)$/
 const bucketSchema = z.enum(['public', 'private'])
 
+// "2026-12-04, 09:30:15" (en-CA cho ngày dạng yyyy-mm-dd, h23 cho giờ 00-23).
+const UPLOAD_STAMP = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Ho_Chi_Minh',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hourCycle: 'h23',
+})
+
 export async function createUploadAction(input: {
   bucket: Bucket
   folder: string
@@ -223,7 +235,7 @@ export async function createUploadAction(input: {
     .parse(input.folder)
   if (!ALLOWED_MIME.test(input.mime)) throw new Error('Chỉ nhận ảnh (png, jpg, webp, gif, avif, svg) hoặc PDF')
   if (!(input.size > 0 && input.size <= MAX_UPLOAD)) throw new Error('File phải nhỏ hơn 50 MB')
-  // Đặt tên kiểu yyyy-mm-dd-ten-file.ext
+  // Đặt tên kiểu yyyy-mm-dd-hhmmss-ten-file.ext (giờ Việt Nam): tải lên cùng một file nhiều lần không ghi đè nhau.
   const dot = input.filename.lastIndexOf('.')
   const ext =
     dot > 0
@@ -233,7 +245,12 @@ export async function createUploadAction(input: {
           .replace(/[^a-z0-9]/g, '')
       : ''
   const base = slugify(dot > 0 ? input.filename.slice(0, dot) : input.filename) || 'file'
-  const path = `${folder}/${new Date().toISOString().slice(0, 10)}-${base}${ext ? `.${ext}` : ''}`
+  const stamp = UPLOAD_STAMP.format(new Date()).replace(', ', '-').replaceAll(':', '')
+  const name = (n: number) => `${folder}/${stamp}-${base}${n > 1 ? `-${n}` : ''}${ext ? `.${ext}` : ''}`
+  // Hiếm khi trùng cả giây: thêm -2, -3... cho tới khi có tên chưa dùng.
+  let n = 1
+  while (n < 20 && (await fileStore().stat(bucket, name(n)))) n++
+  const path = name(n)
   const { url, headers } = await fileStore().createUploadUrl(bucket, path)
   return { url, headers, path }
 }
