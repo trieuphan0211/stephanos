@@ -13,7 +13,7 @@ import { isCollectionPublic } from '@/lib/visibility-core'
 //    rồi mới chạy notFound(), nên phải chặn ở đây. Trang vẫn tự kiểm tra (lớp thứ hai).
 
 // Các route cấp đầu không phải collection. Thêm route mới ở app/ thì phải thêm tên vào đây.
-const KNOWN_ROOTS = new Set(['tags', 'year', 'about', 'life', 'roadmap', 'search', 'login'])
+const KNOWN_ROOTS = new Set(['tags', 'year', 'about', 'life', 'roadmap', 'search', 'login', 'apple-icon'])
 
 const notFound = (request: NextRequest) =>
   NextResponse.rewrite(new URL('/_not-found', request.url), {
@@ -76,5 +76,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Theo mẫu trong tài liệu Next: bỏ qua API, file tĩnh, tối ưu ảnh và file metadata.
-  matcher: ['/((?!api|_next/static|_next/image|favicon.ico|icon.svg|sitemap.xml|robots.txt|rss.xml).*)'],
+  matcher: ['/((?!api|_next/static|_next/image|favicon.ico|icon.svg|apple-icon|sitemap.xml|robots.txt|rss.xml).*)'],
 }
