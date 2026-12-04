@@ -44,12 +44,13 @@ export function renderOwnerMarkdown(body: string, _owner: OwnerSession): Promise
   return renderMarkdown(body, { linkBase: ME })
 }
 
-export type OwnerRecent = { collection: CollectionName; slug: string; title: string; private: boolean; draft: boolean; updatedAt: Date }
+export type OwnerRecent = { id: string; collection: CollectionName; slug: string; title: string; private: boolean; draft: boolean; updatedAt: Date }
 
 /** Mục vừa sửa gần nhất, mọi collection, kể cả riêng tư và nháp. */
 export async function ownerRecent(limit: number, _owner: OwnerSession): Promise<OwnerRecent[]> {
   const rows = await db
     .select({
+      id: entries.id,
       collection: entries.collection,
       slug: entries.slug,
       title: entries.title,

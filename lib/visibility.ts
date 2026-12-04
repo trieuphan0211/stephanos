@@ -76,7 +76,11 @@ async function publicOne<C extends CollectionName>(c: C, slug: string): Promise<
 // ── Owner (KHÔNG cache) ──────────────────────────────────────────────────────
 
 async function ownerList<C extends CollectionName>(c: C, _owner: OwnerSession): Promise<EntrySummary<C>[]> {
-  const rows = await db.select(summaryColumns).from(entries).where(eq(entries.collection, c)).orderBy(...orderBy)
+  const rows = await db
+    .select(summaryColumns)
+    .from(entries)
+    .where(eq(entries.collection, c))
+    .orderBy(...orderBy)
   return rows.map((r) => toSummary(c, r)).filter((e) => e !== null)
 }
 
@@ -103,8 +107,6 @@ export function getVisibleEntry<C extends CollectionName>(c: C, slug: string, vi
   return viewer === 'public' ? publicOne(c, slug) : ownerOne(c, slug, viewer)
 }
 
-
-
 /** (Owner) Một entry theo id, dùng cho trang sửa trong /admin. */
 export async function getEntryById(id: string, _owner: OwnerSession): Promise<Entry | null> {
   const [row] = await db
@@ -124,4 +126,20 @@ export async function countByCollection(_owner: OwnerSession): Promise<Record<st
     .from(entries)
     .groupBy(entries.collection)
   return Object.fromEntries(rows.map((r) => [r.c, r.n]))
+}
+
+/** (Owner) Số entry theo collection và trạng thái: công khai / nháp / riêng tư (nháp tính trước riêng tư). */
+export async function countByStatus(_owner: OwnerSession): Promise<Record<string, { public: number; draft: number; private: number }>> {
+  const rows = await db
+    .select({ c: entries.collection, p: entries.private, d: entries.draft, n: sql<number>`count(*)::int` })
+    .from(entries)
+    .groupBy(entries.collection, entries.private, entries.draft)
+  const out: Record<string, { public: number; draft: number; private: number }> = {}
+  for (const r of rows) {
+    const o = (out[r.c] ??= { public: 0, draft: 0, private: 0 })
+    if (r.d) o.draft += r.n
+    else if (r.p) o.private += r.n
+    else o.public += r.n
+  }
+  return out
 }

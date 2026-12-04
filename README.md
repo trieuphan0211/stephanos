@@ -80,17 +80,28 @@ Không cần Supabase khi dev: để `STORAGE_DRIVER=local`, file sẽ nằm tro
 
 ## Thêm và sửa nội dung
 
-Cách chính: đăng nhập ở `/login` bằng GitHub, vào **`/admin`**.
+Đăng nhập ở `/login` bằng GitHub. Khi đã đăng nhập, đầu trang có biểu tượng mở sổ tay riêng. Có hai khu vực:
 
-- **Tạo mới**: chọn collection, bấm "Tạo mới". Form sinh từ schema, phần thân viết Markdown và có xem trước.
-  Nội dung mẫu lấy từ `templates/<collection>.md`.
-- **Hồ sơ**, **Roadmap**, **Log thói quen**: có trang riêng trong admin.
+**Sổ tay riêng `/me`**: chỗ dùng hằng ngày, chỉ bạn thấy, đọc mọi mục (kể cả riêng tư, nháp) với giao diện như trang public.
+
+- **Hôm nay** (`/me`): ghi nhanh (Ctrl+Enter, lưu vào Nhật ký), nhật ký hôm nay, điểm danh thói quen, mục tiêu.
+- **Thói quen** (`/me/habit-log`): bảng 14 ngày và lưới 26 tuần. **Mọi mục** (`/me/all`): mọi collection.
+- Mỗi mục có nút **Sửa** ngay trên trang đọc (`/me/<collection>/<slug>/edit`); lưu xong quay về trang đọc.
+- Ctrl+K trong `/me` hoặc `/admin` tìm cả mục riêng tư.
+- Thạc sĩ, Thói quen, Nhật ký, Tổng kết, Mọi người luôn riêng tư nên chỉ quản lý ở đây.
+
+**Quản trị `/admin`**: quản lý nội dung trang public.
+
+- **Tổng quan**: số mục khách đang thấy, nháp, đang ẩn; nháp đang chờ và mục sửa gần đây.
+- **Danh sách collection**: bảng có ô Riêng tư / Nháp bật tắt ngay trên dòng, cột "Khách thấy".
+- **Tạo mới**: form sinh từ schema, thân viết Markdown và có xem trước. Mẫu lấy từ `templates/<collection>.md`.
+- **Hồ sơ**, **Roadmap**: có trang riêng.
 - **Tải file**: ảnh, PDF lên bucket public; chứng chỉ, giấy tờ lên bucket private (chỉ mở qua link có hạn 5 phút).
 - **Đồng bộ**: nếu sửa thẳng file `.md` trên dashboard Supabase, bấm "Đồng bộ" trong admin, hoặc chờ cron hằng ngày.
 
 Mỗi bài có hai cờ:
 
-- `private: true`: chỉ bạn thấy, có dấu 🔒 trong admin.
+- `private: true`: chỉ bạn thấy (trong `/me`).
 - `draft: true`: bản nháp, khách không thấy.
 
 Viết trong thân bài:
@@ -158,13 +169,13 @@ riêng tư nào lọt ra là báo lỗi.
 ## Cấu trúc thư mục
 
 ```
-app/            trang (public, /admin, /api), sitemap, robots, rss.xml, ảnh OG
+app/            trang (public, /me, /admin, /api), sitemap, robots, rss.xml, ảnh OG
 components/     component dùng chung, components/ui là shadcn/ui
 lib/            schema, quy tắc riêng tư, truy vấn, Markdown, storage, tìm kiếm
 db/             schema Drizzle và migrations
 data/           dữ liệu seed: profile.json, roadmap.yaml, habit-log.json, seed/<collection>/*.md
 templates/      file mẫu cho nút "Tạo mới"
 scripts/        seed, import, verify, check-private, backup, storage-setup
-proxy.ts        chặn /admin khi chưa đăng nhập, trả 404 thật cho nội dung không công khai
+proxy.ts        chặn /admin và /me khi chưa đăng nhập, trả 404 thật cho nội dung không công khai
 PLAN.md         kế hoạch gốc và các quyết định kiến trúc
 ```

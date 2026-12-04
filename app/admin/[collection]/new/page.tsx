@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
+import type { Route } from 'next'
 import { AdminHead } from '@/components/admin/AdminHead'
 import { EntryForm } from '@/components/admin/EntryForm'
 import { formProps } from '@/lib/admin/form-props'
@@ -14,6 +15,8 @@ export default async function NewEntry({ params }: PageProps<'/admin/[collection
   await requireOwner()
   const { collection } = await params
   if (!isCollectionName(collection)) notFound()
+  // Collection luôn riêng tư được viết trong sổ tay riêng.
+  if (COLLECTIONS[collection].alwaysPrivate) redirect(`/me/${collection}/new` as Route)
   const { frontmatter, body } = parseMarkdownFile(await renderTemplate(collection))
   const common = commonFields.partial().safeParse({
     tags: frontmatter.tags,

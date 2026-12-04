@@ -11,6 +11,8 @@ import { Input } from '@/components/ui/input'
 
 // Hộp tìm kiếm trên đầu trang: nút (hoặc ⌘K / Ctrl+K) mở hộp thoại, gõ là có gợi ý từ /api/search.
 // Enter mở trang /search đầy đủ. Không có JS: nút là link tới /search (xem phần render).
+// Ở /me và /admin (chủ sổ tay): tìm qua /api/me/search, gồm cả mục riêng tư; Enter mở /me/search.
+const ownerArea = () => /^\/(me|admin)(\/|$)/.test(window.location.pathname)
 
 type Hit = { href: string; title: string; kind: string }
 
@@ -22,12 +24,15 @@ export function SearchBox() {
   const router = useRouter()
   const listId = useId()
   const reqId = useRef(0)
+  // Đọc đường dẫn lúc mở hộp thoại (sự kiện của người dùng), không lúc render: không lệch server/client.
+  const [mine, setMine] = useState(false)
 
   // ⌘K / Ctrl+K để mở, ở mọi trang.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
+        setMine(ownerArea())
         setOpen((v) => !v)
       }
     }
@@ -43,7 +48,7 @@ export function SearchBox() {
     const t = setTimeout(async () => {
       setLoading(true)
       try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(term)}`)
+        const res = await fetch(`${ownerArea() ? '/api/me/search' : '/api/search'}?q=${encodeURIComponent(term)}`)
         const json = (await res.json()) as { hits: Hit[] }
         if (id === reqId.current) setHits(json.hits.slice(0, 8))
       } catch {
@@ -57,7 +62,16 @@ export function SearchBox() {
 
   return (
     <>
-      <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground" aria-label="Tìm kiếm (Ctrl+K)" onClick={() => setOpen(true)}>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="gap-2 text-muted-foreground"
+        aria-label="Tìm kiếm (Ctrl+K)"
+        onClick={() => {
+          setMine(ownerArea())
+          setOpen(true)
+        }}
+      >
         <SearchIcon aria-hidden="true" />
         <span className="hidden xl:inline">Tìm</span>
         <kbd className="hidden rounded border border-border px-1.5 font-sans text-xs xl:inline">Ctrl K</kbd>
@@ -71,7 +85,7 @@ export function SearchBox() {
               e.preventDefault()
               if (!q.trim()) return
               setOpen(false)
-              router.push(`/search?q=${encodeURIComponent(q.trim())}` as Route)
+              router.push(`${mine ? '/me/search' : '/search'}?q=${encodeURIComponent(q.trim())}` as Route)
             }}
           >
             <label className="relative block">
@@ -82,7 +96,7 @@ export function SearchBox() {
                 type="search"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Tìm papers, khái niệm, dự án..."
+                placeholder={mine ? 'Tìm trong sổ tay, cả mục riêng tư...' : 'Tìm papers, khái niệm, dự án...'}
                 className="h-11 pl-9 text-base"
                 aria-controls={listId}
               />

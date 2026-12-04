@@ -12,6 +12,7 @@ export const metadata: Metadata = {
 }
 
 // Menu admin là dữ liệu tĩnh (không đọc session), nên layout không cần Suspense cho phần này.
+// Admin chỉ quản trị nội dung CÓ THỂ công khai: collection luôn riêng tư và log thói quen nằm ở sổ tay riêng (/me).
 const GROUPS: AdminNavGroup[] = [
   {
     label: 'Quản trị',
@@ -19,16 +20,15 @@ const GROUPS: AdminNavGroup[] = [
       { href: '/admin', label: 'Tổng quan' },
       { href: '/admin/profile', label: 'Hồ sơ' },
       { href: '/admin/roadmap', label: 'Roadmap' },
-      { href: '/admin/habit-log', label: 'Log thói quen', private: true },
       { href: '/admin/files', label: 'File' },
+      { href: '/me', label: 'Sổ tay của tôi' },
     ],
   },
   ...SECTIONS.map((s) => ({
     label: SECTION_LABEL[s],
-    items: COLLECTION_NAMES.filter((c) => COLLECTIONS[c].section === s).map((c) => ({
+    items: COLLECTION_NAMES.filter((c) => COLLECTIONS[c].section === s && !COLLECTIONS[c].alwaysPrivate).map((c) => ({
       href: `/admin/${c}`,
       label: COLLECTIONS[c].label,
-      private: COLLECTIONS[c].alwaysPrivate,
     })),
   })),
 ]

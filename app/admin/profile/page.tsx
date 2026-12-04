@@ -17,9 +17,8 @@ export default async function AdminProfile() {
         title="Hồ sơ"
         description={
           <>
-            Sửa dạng YAML. Trường hợp lệ: xem{' '}
-            <code className="rounded bg-muted px-1 py-0.5 text-foreground">lib/schemas/profile.ts</code>. Không lưu số điện thoại,
-            địa chỉ, giấy tờ tùy thân hay tài khoản ngân hàng.
+            Sửa dạng YAML. Trường hợp lệ: xem <code className="rounded bg-muted px-1 py-0.5 text-foreground">lib/schemas/profile.ts</code>. Không lưu
+            số điện thoại, địa chỉ, giấy tờ tùy thân hay tài khoản ngân hàng.
           </>
         }
       />

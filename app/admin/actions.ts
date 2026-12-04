@@ -17,6 +17,7 @@ import { COLLECTIONS, isCollectionName, type CollectionName } from '@/lib/schema
 import { profileSchema } from '@/lib/schemas/profile'
 import { slugify } from '@/lib/slug'
 import { fileStore, type Bucket } from '@/lib/storage'
+import { getEntryById } from '@/lib/visibility'
 
 // MỌI action ở đây bắt đầu bằng requireOwner(): kiểm tra ở server, không dựa vào việc ẩn giao diện.
 
@@ -79,6 +80,34 @@ export async function deleteEntryAction(form: FormData): Promise<void> {
   await deleteEntry(id)
   invalidate(collection)
   redirect((form.get('returnTo') === 'me' ? `/me/${collection}` : `/admin/${collection}`) as Route)
+}
+
+/** Bật/tắt riêng tư hoặc nháp ngay trên danh sách admin: ghi lại cả file .md qua saveEntry. */
+export async function setVisibilityAction(id: string, field: 'private' | 'draft', value: boolean): Promise<FormState> {
+  const owner = await requireOwner()
+  try {
+    const e = await getEntryById(z.uuid().parse(id), owner)
+    if (!e) throw new Error('Entry không tồn tại')
+    const f = z.enum(['private', 'draft']).parse(field)
+    await saveEntry({
+      collection: e.collection,
+      id: e.id,
+      frontmatter: {
+        ...(e.data as Record<string, unknown>),
+        title: e.title,
+        slug: e.slug,
+        tags: e.tags,
+        private: e.private,
+        draft: e.draft,
+        [f]: value === true,
+      },
+      body: e.body,
+    })
+    invalidate(e.collection)
+    return undefined
+  } catch (err) {
+    return describeError(err)
+  }
 }
 
 export async function previewAction(body: string): Promise<string> {

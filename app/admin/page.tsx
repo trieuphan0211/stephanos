@@ -6,29 +6,80 @@ import { Badge } from '@/components/Badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { requireOwner } from '@/lib/auth/server'
+import { ownerRecent, type OwnerRecent } from '@/lib/owner'
 import { COLLECTIONS, COLLECTION_NAMES } from '@/lib/schemas/collections'
 import { SECTION_LABEL, SECTIONS } from '@/lib/sections'
 import { storageDriver } from '@/lib/storage'
-import { countByCollection, isCollectionPublic } from '@/lib/visibility'
+import { countByStatus, isCollectionPublic } from '@/lib/visibility'
+
+// Tổng quan QUẢN TRỊ PUBLIC: cái gì đang hiện cho khách, cái gì còn nháp hoặc đang ẩn.
+// Collection luôn riêng tư không nằm ở đây (xem trong sổ tay riêng /me).
+
+const PUBLIC_ABLE = COLLECTION_NAMES.filter((c) => !COLLECTIONS[c].alwaysPrivate)
+const DAY = new Intl.DateTimeFormat('vi-VN', { day: 'numeric', month: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' })
+
+function Recent({ id, title, rows, empty }: { id: string; title: string; rows: OwnerRecent[]; empty: string }) {
+  return (
+    <Card className="gap-4" role="region" aria-labelledby={id}>
+      <CardHeader>
+        <CardTitle id={id} className="text-base font-semibold">
+          {title}
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        {rows.length === 0 ? (
+          <p className="text-muted-foreground">{empty}</p>
+        ) : (
+          <ul className="grid divide-y divide-border [&>li]:py-2.5 [&>li:first-child]:pt-0 [&>li:last-child]:pb-0">
+            {rows.map((r) => (
+              <li key={r.id} className="flex items-baseline justify-between gap-4">
+                <Link href={`/admin/${r.collection}/${r.id}` as Route} className="min-w-0 truncate text-foreground">
+                  {r.title}
+                </Link>
+                <span className="shrink-0 text-sm text-muted-foreground">
+                  {COLLECTIONS[r.collection].label}, {DAY.format(r.updatedAt)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
 
 export default async function AdminHome() {
   const owner = await requireOwner()
-  const counts = await countByCollection(owner)
-  const total = (s: (typeof SECTIONS)[number]) =>
-    COLLECTION_NAMES.filter((c) => COLLECTIONS[c].section === s).reduce((n, c) => n + (counts[c] ?? 0), 0)
+  const [counts, recent] = await Promise.all([countByStatus(owner), ownerRecent(60, owner)])
+  const zero = { public: 0, draft: 0, private: 0 }
+  const sum = (k: keyof typeof zero) => PUBLIC_ABLE.reduce((n, c) => n + (isCollectionPublic(c) || k !== 'public' ? (counts[c] ?? zero)[k] : 0), 0)
+  const mine = recent.filter((r) => !COLLECTIONS[r.collection].alwaysPrivate)
+  const drafts = mine.filter((r) => r.draft).slice(0, 6)
+  const edited = mine.slice(0, 6)
+
   return (
     <>
-      <AdminHead title="Tổng quan" description="Số mục theo collection, kể cả mục riêng tư và bản nháp." />
+      <AdminHead title="Tổng quan" description="Nội dung trang public: đang hiện cho khách, còn nháp, hay đang ẩn." />
 
-      {/* Tổng số mục mỗi khu vực. */}
       <dl className="mb-6 grid gap-4 sm:grid-cols-3">
-        {SECTIONS.map((s) => (
-          <Card key={s} className="gap-1 px-6 py-5">
-            <dt className="text-sm text-muted-foreground">{SECTION_LABEL[s]}</dt>
-            <dd className="text-3xl font-semibold tracking-tight text-foreground tabular-nums">{total(s)}</dd>
+        {(
+          [
+            ['public', 'Khách đang thấy'],
+            ['draft', 'Nháp'],
+            ['private', 'Ẩn (riêng tư)'],
+          ] as const
+        ).map(([k, label]) => (
+          <Card key={k} className="gap-1 px-6 py-5">
+            <dt className="text-sm text-muted-foreground">{label}</dt>
+            <dd className="text-3xl font-semibold tracking-tight text-foreground tabular-nums">{sum(k)}</dd>
           </Card>
         ))}
       </dl>
+
+      <div className="mb-6 grid gap-6 lg:grid-cols-2">
+        <Recent id="drafts" title="Nháp đang chờ" rows={drafts} empty="Không có bản nháp nào." />
+        <Recent id="edited" title="Sửa gần đây" rows={edited} empty="Chưa có mục nào." />
+      </div>
 
       <div className="grid gap-6">
         {SECTIONS.map((section) => (
@@ -45,30 +96,30 @@ export default async function AdminHome() {
                 <TableHeader>
                   <TableRow>
                     <TableHead className="pl-4">Collection</TableHead>
-                    <TableHead>Hiển thị</TableHead>
-                    <TableHead className="pr-4 text-right">Số mục</TableHead>
+                    <TableHead className="text-right">Khách thấy</TableHead>
+                    <TableHead className="text-right">Nháp</TableHead>
+                    <TableHead className="pr-4 text-right">Ẩn</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {COLLECTION_NAMES.filter((c) => COLLECTIONS[c].section === section).map((c) => (
-                    <TableRow key={c}>
-                      <TableCell className="pl-4 font-medium">
-                        <Link href={`/admin/${c}` as Route} data-slot="table-link" className="text-foreground hover:text-brand">
-                          {COLLECTIONS[c].label}
-                        </Link>
-                      </TableCell>
-                      <TableCell>
-                        {COLLECTIONS[c].alwaysPrivate ? (
-                          <Badge tone="private">riêng tư</Badge>
-                        ) : isCollectionPublic(c) ? (
-                          <Badge>công khai</Badge>
-                        ) : (
-                          <Badge tone="draft">khu vực đang tắt</Badge>
-                        )}
-                      </TableCell>
-                      <TableCell className="pr-4 text-right tabular-nums">{counts[c] ?? 0}</TableCell>
-                    </TableRow>
-                  ))}
+                  {PUBLIC_ABLE.filter((c) => COLLECTIONS[c].section === section).map((c) => {
+                    const n = counts[c] ?? zero
+                    return (
+                      <TableRow key={c}>
+                        <TableHead scope="row" className="pl-4 font-medium">
+                          <span className="inline-flex items-center gap-2">
+                            <Link href={`/admin/${c}` as Route} data-slot="table-link" className="text-foreground hover:text-brand">
+                              {COLLECTIONS[c].label}
+                            </Link>
+                            {!isCollectionPublic(c) && <Badge tone="draft">khu vực đang tắt</Badge>}
+                          </span>
+                        </TableHead>
+                        <TableCell className="text-right tabular-nums">{isCollectionPublic(c) ? n.public : 0}</TableCell>
+                        <TableCell className="text-right text-muted-foreground tabular-nums">{n.draft}</TableCell>
+                        <TableCell className="pr-4 text-right text-muted-foreground tabular-nums">{n.private}</TableCell>
+                      </TableRow>
+                    )
+                  })}
                 </TableBody>
               </Table>
             </CardContent>
@@ -81,8 +132,8 @@ export default async function AdminHome() {
               <h2 className="text-lg tracking-normal">Storage</h2>
             </CardTitle>
             <CardDescription>
-              Driver: <code className="rounded bg-muted px-1.5 py-0.5 text-foreground">{storageDriver()}</code>. Sửa file .md trực tiếp
-              trong storage xong thì bấm đồng bộ.
+              Driver: <code className="rounded bg-muted px-1.5 py-0.5 text-foreground">{storageDriver()}</code>. Sửa file .md trực tiếp trong storage
+              xong thì bấm đồng bộ.
             </CardDescription>
           </CardHeader>
           <CardContent>

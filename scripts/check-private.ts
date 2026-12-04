@@ -172,7 +172,17 @@ for (const r of noDetail) {
 }
 
 // Sổ tay riêng (/me): khách (không cookie) phải bị chuyển sang /login, không nhận nội dung nào.
-const meUrls = ['/me', '/me/journal', '/me/masters', ...hidden.slice(0, 10).map((r) => `/me/${r.collection}/${r.slug}`)]
+const meUrls = [
+  '/me',
+  '/me/journal',
+  '/me/masters',
+  '/me/habit-log',
+  '/me/all',
+  '/me/search?q=a',
+  '/me/journal/new',
+  ...hidden.slice(0, 10).map((r) => `/me/${r.collection}/${r.slug}`),
+  ...hidden.slice(0, 3).map((r) => `/me/${r.collection}/${r.slug}/edit`),
+]
 for (const path of meUrls) {
   const res = await fetch(BASE + path, { redirect: 'manual' })
   const loc = res.headers.get('location') ?? ''
@@ -180,6 +190,14 @@ for (const path of meUrls) {
     problems.push(`${path}: khách phải bị chuyển sang /login, nhận ${res.status}`)
   const body = await res.text()
   for (const [needle, label] of forbidden) if (body.includes(needle)) problems.push(`${path} chứa "${needle}" của ${label}`)
+}
+
+// Tìm kiếm của chủ sổ tay: khách phải nhận 404, không có kết quả nào.
+for (const r of hidden.slice(0, 5)) {
+  const res = await fetch(`${BASE}/api/me/search?q=${encodeURIComponent(r.title)}`)
+  if (res.status !== 404) problems.push(`/api/me/search: khách phải nhận 404, nhận ${res.status}`)
+  const body = await res.text()
+  if (body.includes(r.slug)) problems.push(`/api/me/search lộ ${r.collection}/${r.slug}`)
 }
 
 // Sitemap, RSS, robots: chứa chuỗi cấm là lỗi. Sitemap còn phải liệt kê mọi entry công khai.
