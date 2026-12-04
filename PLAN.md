@@ -30,7 +30,7 @@ stephanos/
 ├── app/
 │   ├── (work)/        projects, papers, experiments, concepts, learning, roadmap, blog, masters
 │   ├── (life)/        life, goals, habits, books, media, travel, bookmarks, quotes, journal, reviews, people
-│   ├── (me)/          about, timeline, achievements
+│   ├── (about)/       about, timeline, achievements
 │   ├── tags/[tag]/
 │   ├── year/[year]/
 │   ├── rss.xml/route.ts   (force-static)

@@ -30,7 +30,7 @@ bibtex: |
 
 ## Summary in three sentences
 
-The paper proposes the Transformer, a sequence-to-sequence architecture built only on attention, dropping RNNs and CNNs entirely. Thanks to [[self-attention]], the model processes the whole sequence in parallel, so it trains much faster. The Transformer set the state of the art at the time on WMT 2014 English–German and English–French translation.
+The paper proposes the Transformer, a sequence-to-sequence architecture built only on attention, dropping RNNs and CNNs entirely. Thanks to [[self-attention]], the model processes the whole sequence in parallel, so it trains much faster. The Transformer set the state of the art at the time on WMT 2014 English-German and English-French translation.
 
 ## Key ideas
 

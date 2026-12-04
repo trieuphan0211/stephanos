@@ -86,7 +86,7 @@ export function AdminMobileNav({
       <SheetTrigger asChild>
         <Button variant="outline" className="h-10 lg:hidden">
           <PanelLeftIcon aria-hidden="true" />
-          Menu {label.toLowerCase()}
+          {label} menu
         </Button>
       </SheetTrigger>
       <SheetContent side="left" className="w-72 gap-0 overflow-y-auto">
