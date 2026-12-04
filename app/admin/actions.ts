@@ -7,9 +7,10 @@ import type { Route } from 'next'
 import { parse } from 'yaml'
 import { z } from 'zod'
 import { db } from '@/db'
-import { files, habitLogs, profile, roadmapNodes } from '@/db/schema'
+import { files, habitLogs, hiddenPages, profile, roadmapNodes } from '@/db/schema'
 import { fieldSpecs, fromFormValue } from '@/lib/admin/fields'
 import { syncFromStorage, type SyncReport } from '@/lib/admin/sync'
+import { isPageKey } from '@/lib/pages'
 import { requireOwner } from '@/lib/auth/server'
 import { deleteEntry, saveEntry } from '@/lib/entries/write'
 import { renderMarkdown } from '@/lib/markdown/render'
@@ -107,6 +108,21 @@ export async function setVisibilityAction(id: string, field: 'private' | 'draft'
     return undefined
   } catch (err) {
     return describeError(err)
+  }
+}
+
+/** Ẩn / hiện một trang public cho khách (/admin/pages). Xóa cache trang và mọi danh sách public. */
+export async function setPageHiddenAction(page: string, hidden: boolean): Promise<FormState> {
+  await requireOwner()
+  try {
+    if (!isPageKey(page)) throw new Error('Trang không hợp lệ')
+    if (hidden) await db.insert(hiddenPages).values({ page }).onConflictDoNothing()
+    else await db.delete(hiddenPages).where(eq(hiddenPages.page, page))
+    updateTag('pages')
+    updateTag('entries')
+    return undefined
+  } catch (e) {
+    return describeError(e)
   }
 }
 

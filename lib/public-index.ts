@@ -1,11 +1,11 @@
 import { db } from '@/db'
-import { entries } from '@/db/schema'
+import { entries, hiddenPages } from '@/db/schema'
 import { publicEntryWhere } from '@/lib/visibility-core'
 
 // Chỉ mục nhỏ các đường dẫn CÔNG KHAI, cho proxy.ts trả 404 thật (trước khi streaming bắt đầu).
 // Cache trong bộ nhớ, TTL 60s. Trễ không gây lộ dữ liệu: trang vẫn tự kiểm tra và chỉ đọc nhánh public.
 
-type Index = { entries: Set<string>; tags: Set<string>; years: Set<string>; at: number }
+type Index = { entries: Set<string>; tags: Set<string>; years: Set<string>; hidden: Set<string>; at: number }
 const TTL = 60_000
 let current: Index | undefined
 let inflight: Promise<Index> | undefined
@@ -15,7 +15,8 @@ async function load(): Promise<Index> {
     .select({ c: entries.collection, s: entries.slug, tags: entries.tags, date: entries.date })
     .from(entries)
     .where(publicEntryWhere())
-  const idx: Index = { entries: new Set(), tags: new Set(), years: new Set(), at: Date.now() }
+  const hidden = await db.select({ page: hiddenPages.page }).from(hiddenPages)
+  const idx: Index = { entries: new Set(), tags: new Set(), years: new Set(), hidden: new Set(hidden.map((h) => h.page)), at: Date.now() }
   for (const r of rows) {
     idx.entries.add(`${r.c}/${r.s}`)
     for (const t of r.tags) idx.tags.add(t)

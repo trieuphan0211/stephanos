@@ -1,5 +1,5 @@
 import { and, eq, inArray, sql, type SQL } from 'drizzle-orm'
-import { entries } from '@/db/schema'
+import { entries, hiddenPages } from '@/db/schema'
 import type { EntrySummary } from '@/lib/entries/types'
 import { COLLECTIONS, type CollectionName } from '@/lib/schemas/collections'
 import { NAV, publicSections } from '@/lib/sections'
@@ -21,11 +21,19 @@ export function isCollectionPublic(c: CollectionName): boolean {
   return !def.alwaysPrivate && publicSections().includes(def.section)
 }
 
-/** Điều kiện SQL cho entry công khai. Dùng lại ở mọi truy vấn public (tags, year, search, sitemap...). */
+/**
+ * Điều kiện SQL cho entry công khai. Dùng lại ở mọi truy vấn public (tags, year, search, sitemap...).
+ * Collection bị ẩn ở /admin/pages (bảng hidden_pages) bị loại ngay trong SQL, nên mọi nơi tự khớp.
+ */
 export function publicEntryWhere(): SQL {
   const allowed = (Object.keys(COLLECTIONS) as CollectionName[]).filter(isCollectionPublic)
   if (allowed.length === 0) return sql`false`
-  return and(inArray(entries.collection, allowed), eq(entries.private, false), eq(entries.draft, false))!
+  return and(
+    inArray(entries.collection, allowed),
+    eq(entries.private, false),
+    eq(entries.draft, false),
+    sql`${entries.collection} not in (select ${hiddenPages.page} from ${hiddenPages})`,
+  )!
 }
 
 /** Entry có công khai không (dùng cho script kiểm tra và hiển thị 🔒). */

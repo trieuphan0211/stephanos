@@ -1,10 +1,12 @@
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import { DownloadIcon } from 'lucide-react'
 import { PageHead } from '@/components/PageHead'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
+import { isPageShown } from '@/lib/pages'
 import { getProfile } from '@/lib/profile'
 import { SKILL_LEVEL_LABEL } from '@/lib/schemas/profile'
 
@@ -35,10 +37,7 @@ function Timeline({ items }: { items: { key: string; title: React.ReactNode; whe
     <ol className="grid gap-6 border-l border-border pl-6">
       {items.map((i) => (
         <li key={i.key} className="relative grid gap-1">
-          <span
-            aria-hidden="true"
-            className="absolute top-2 -left-[calc(1.5rem+4.5px)] size-2 rounded-full bg-brand ring-4 ring-card"
-          />
+          <span aria-hidden="true" className="absolute top-2 -left-[calc(1.5rem+4.5px)] size-2 rounded-full bg-brand ring-4 ring-card" />
           <span className="text-foreground">{i.title}</span>
           <span className="text-sm text-muted-foreground tabular-nums">{i.when}</span>
           {i.note && <span className="text-sm">{i.note}</span>}
@@ -51,6 +50,7 @@ function Timeline({ items }: { items: { key: string; title: React.ReactNode; whe
 const list = 'grid divide-y divide-border [&>li]:py-2.5 [&>li:first-child]:pt-0 [&>li:last-child]:pb-0'
 
 export default async function AboutPage() {
+  if (!(await isPageShown('about'))) notFound()
   const p = await getProfile()
   if (!p) {
     return (
@@ -182,8 +182,8 @@ export default async function AboutPage() {
               <ol className={list}>
                 {p.publications.map((pub) => (
                   <li key={pub.title}>
-                    {pub.authors.join(', ')}. {pub.url ? <a href={pub.url}>{pub.title}</a> : pub.title}.{' '}
-                    {pub.venue && <em>{pub.venue}</em>} {pub.year}.
+                    {pub.authors.join(', ')}. {pub.url ? <a href={pub.url}>{pub.title}</a> : pub.title}. {pub.venue && <em>{pub.venue}</em>}{' '}
+                    {pub.year}.
                   </li>
                 ))}
               </ol>

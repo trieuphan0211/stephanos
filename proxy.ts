@@ -47,6 +47,9 @@ export async function proxy(request: NextRequest) {
   const segs = path.split('/').filter(Boolean).map(decode)
   const [first, second, third] = segs
 
+  // Trang bị ẩn ở /admin/pages (collection hoặc trang tĩnh như /roadmap, /about): 404 thật cho khách.
+  if (first && (await publicIndex()).hidden.has(first)) return notFound(request)
+
   if (first && isCollectionName(first)) {
     // Đoạn thứ 3 chỉ được là ảnh chia sẻ của entry (opengraph-image, Next có thể thêm hậu tố).
     const ogImage = segs.length === 3 && third!.startsWith('opengraph-image')

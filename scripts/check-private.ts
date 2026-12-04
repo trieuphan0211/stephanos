@@ -14,7 +14,7 @@ try {
 } catch {}
 
 const { db, closeDb } = await import('../db')
-const { entries, files } = await import('../db/schema')
+const { entries, files, hiddenPages } = await import('../db/schema')
 const { eq } = await import('drizzle-orm')
 const { COLLECTION_NAMES } = await import('../lib/schemas/collections')
 const { isCollectionPublic, isEntryPublic } = await import('../lib/visibility-core')
@@ -36,12 +36,15 @@ const rows = await db
   })
   .from(entries)
 const privateFiles = await db.select({ id: files.id }).from(files).where(eq(files.bucket, 'private'))
+// Trang bị ẩn ở /admin/pages: mục của nó tính là ẩn, đường dẫn trang phải 404.
+const hiddenPageList = (await db.select({ page: hiddenPages.page }).from(hiddenPages)).map((r) => r.page)
 await closeDb()
 
 type Row = (typeof rows)[number] & { collection: (typeof COLLECTION_NAMES)[number] }
 const all = rows.map((r) => ({ ...r, collection: r.c as Row['collection'] }))
-const hidden = all.filter((r) => !isEntryPublic(r))
-const visible = all.filter((r) => isEntryPublic(r))
+const reaches = (r: Row) => isEntryPublic(r) && !hiddenPageList.includes(r.collection)
+const hidden = all.filter((r) => !reaches(r))
+const visible = all.filter((r) => reaches(r))
 
 // Chuỗi cấm: đường dẫn /collection/slug và tiêu đề (bản thường + bản escape HTML/JSON) của entry ẩn.
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -90,6 +93,7 @@ const mustBe404 = [
   '/year/abc',
   ...(publicSections().includes('life') ? [] : ['/life']),
   ...COLLECTION_NAMES.filter((c) => !isCollectionPublic(c)).map((c) => `/${c}`),
+  ...hiddenPageList.map((p) => `/${p}`),
   ...hidden.map((r) => `/${r.collection}/${r.slug}`),
   ...hiddenOnlyTags.map((t) => `/tags/${encodeURIComponent(t)}`),
 ]
@@ -207,6 +211,7 @@ for (const path of ['/sitemap.xml', '/rss.xml', '/robots.txt']) {
   const body = await res.text()
   for (const [needle, label] of forbidden) if (body.includes(needle)) problems.push(`${path} chứa "${needle}" của ${label}`)
   if (path === '/sitemap.xml') {
+    for (const p of hiddenPageList) if (body.includes(`/${p}<`) || body.includes(`/${p}/`)) problems.push(`sitemap còn trang đang ẩn /${p}`)
     for (const r of visible.filter((x) => hasDetail(x.collection)))
       if (!body.includes(`/${r.collection}/${r.slug}<`)) problems.push(`sitemap thiếu /${r.collection}/${r.slug}`)
   }

@@ -11,6 +11,7 @@ import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, Tabl
 import { requireOwner } from '@/lib/auth/server'
 import { entryHref } from '@/lib/entry-href'
 import { ME } from '@/lib/me-nav'
+import { isPageShown } from '@/lib/pages'
 import { COLLECTIONS, isCollectionName } from '@/lib/schemas/collections'
 import { getVisible, isCollectionPublic, isEntryPublic } from '@/lib/visibility'
 
@@ -36,15 +37,17 @@ export default async function AdminCollection({ params }: PageProps<'/admin/[col
   const meta = COLLECTIONS[c]
   if (meta.alwaysPrivate) redirect(`${ME}/${c}` as Route)
   const sectionOff = !isCollectionPublic(c)
-  const list = await getVisible(c, owner)
-  const shown = list.filter(isEntryPublic).length
+  const [list, pageShown] = await Promise.all([getVisible(c, owner), isPageShown(c)])
+  // Trang bị ẩn ở /admin/pages: không mục nào tới được khách.
+  const visible = (e: Parameters<typeof isEntryPublic>[0]) => pageShown && isEntryPublic(e)
+  const shown = list.filter(visible).length
 
   return (
     <>
       <AdminHead
         title={meta.label}
         description={sectionOff ? undefined : `${shown} trên ${list.length} mục đang hiện cho khách.`}
-        badges={sectionOff ? <Badge tone="draft">khu vực đang tắt</Badge> : undefined}
+        badges={sectionOff ? <Badge tone="draft">khu vực đang tắt</Badge> : !pageShown ? <Badge tone="draft">trang đang ẩn</Badge> : undefined}
         actions={
           <Button asChild className="h-10 px-4">
             <Link href={`/admin/${c}/new` as Route}>
@@ -77,7 +80,7 @@ export default async function AdminCollection({ params }: PageProps<'/admin/[col
             </TableHeader>
             <TableBody>
               {list.map((e) => {
-                const pub = isEntryPublic(e)
+                const pub = visible(e)
                 return (
                   <TableRow key={e.id}>
                     <TableHead scope="row" className="max-w-[28rem] min-w-40 pl-4 font-medium whitespace-normal text-foreground">

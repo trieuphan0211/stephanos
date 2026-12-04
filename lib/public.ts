@@ -8,6 +8,7 @@ import { renderMarkdown } from '@/lib/markdown/render'
 import { COLLECTIONS, isCollectionName, type CollectionName, type EntryData } from '@/lib/schemas/collections'
 import { navFor, type NavItem, type Section } from '@/lib/sections'
 import { publicEntryWhere } from '@/lib/visibility'
+import { hiddenPageKeys } from '@/lib/pages'
 
 // Truy vấn PUBLIC dùng chung (có cache). Mọi hàm ở đây chỉ dùng publicEntryWhere().
 
@@ -297,11 +298,12 @@ export async function publicSitemapEntries(): Promise<{ collection: CollectionNa
 
 /** Menu công khai, bỏ các collection chưa có mục công khai nào (khách bấm vào chỉ thấy trang trống). */
 export async function publicNav(): Promise<Record<Section, NavItem[]>> {
-  const counts = await publicCounts()
+  const [counts, hidden] = await Promise.all([publicCounts(), hiddenPageKeys()])
   const nav = navFor('public')
+  // Bỏ trang bị ẩn ở /admin/pages và collection chưa có mục công khai nào.
   const empty = (href: string) => {
     const c = href.slice(1)
-    return isCollectionName(c) && !counts[c]
+    return hidden.includes(c) || (isCollectionName(c) && !counts[c])
   }
   return {
     work: nav.work.filter((i) => !empty(i.href)),

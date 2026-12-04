@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { requireOwner } from '@/lib/auth/server'
 import { ownerRecent, type OwnerRecent } from '@/lib/owner'
+import { hiddenPageKeys } from '@/lib/pages'
 import { COLLECTIONS, COLLECTION_NAMES } from '@/lib/schemas/collections'
 import { SECTION_LABEL, SECTIONS } from '@/lib/sections'
 import { storageDriver } from '@/lib/storage'
@@ -50,9 +51,11 @@ function Recent({ id, title, rows, empty }: { id: string; title: string; rows: O
 
 export default async function AdminHome() {
   const owner = await requireOwner()
-  const [counts, recent] = await Promise.all([countByStatus(owner), ownerRecent(60, owner)])
+  const [counts, recent, hidden] = await Promise.all([countByStatus(owner), ownerRecent(60, owner), hiddenPageKeys()])
+  // Khách thấy được: khu vực bật trong env và trang không bị ẩn ở /admin/pages.
+  const reachable = (c: (typeof PUBLIC_ABLE)[number]) => isCollectionPublic(c) && !hidden.includes(c)
   const zero = { public: 0, draft: 0, private: 0 }
-  const sum = (k: keyof typeof zero) => PUBLIC_ABLE.reduce((n, c) => n + (isCollectionPublic(c) || k !== 'public' ? (counts[c] ?? zero)[k] : 0), 0)
+  const sum = (k: keyof typeof zero) => PUBLIC_ABLE.reduce((n, c) => n + (reachable(c) || k !== 'public' ? (counts[c] ?? zero)[k] : 0), 0)
   const mine = recent.filter((r) => !COLLECTIONS[r.collection].alwaysPrivate)
   const drafts = mine.filter((r) => r.draft).slice(0, 6)
   const edited = mine.slice(0, 6)
@@ -111,10 +114,14 @@ export default async function AdminHome() {
                             <Link href={`/admin/${c}` as Route} data-slot="table-link" className="text-foreground hover:text-brand">
                               {COLLECTIONS[c].label}
                             </Link>
-                            {!isCollectionPublic(c) && <Badge tone="draft">khu vực đang tắt</Badge>}
+                            {!isCollectionPublic(c) ? (
+                              <Badge tone="draft">khu vực đang tắt</Badge>
+                            ) : (
+                              hidden.includes(c) && <Badge tone="draft">trang đang ẩn</Badge>
+                            )}
                           </span>
                         </TableHead>
-                        <TableCell className="text-right tabular-nums">{isCollectionPublic(c) ? n.public : 0}</TableCell>
+                        <TableCell className="text-right tabular-nums">{reachable(c) ? n.public : 0}</TableCell>
                         <TableCell className="text-right text-muted-foreground tabular-nums">{n.draft}</TableCell>
                         <TableCell className="pr-4 text-right text-muted-foreground tabular-nums">{n.private}</TableCell>
                       </TableRow>

@@ -11,7 +11,8 @@ import { getOwner } from '@/lib/auth/server'
 import { labelOf } from '@/lib/display'
 import { habitCountsSince, isoDay } from '@/lib/habits'
 import { booksNow, currentGoals, goalProgress } from '@/lib/overview'
-import { publicSections, SECTION_LABEL } from '@/lib/sections'
+import { isPageShown } from '@/lib/pages'
+import { SECTION_LABEL } from '@/lib/sections'
 import { getVisible, isCollectionPublic } from '@/lib/visibility'
 
 // Tổng quan phần Cuộc sống: mục tiêu năm, sách, media, chuyến đi gần nhất, một câu muốn nhớ.
@@ -78,7 +79,7 @@ function Block({ id, title, href, more, children }: { id: string; title: string;
 const rows = 'grid divide-y divide-border [&>li]:py-3 [&>li:first-child]:pt-0 [&>li:last-child]:pb-0'
 
 export default async function LifePage() {
-  if (!publicSections().includes('life')) notFound()
+  if (!(await isPageShown('life'))) notFound()
   const pub = (c: Parameters<typeof isCollectionPublic>[0]) => isCollectionPublic(c)
   const [goals, books, media, travel, quotes] = await Promise.all([
     pub('goals') ? getVisible('goals', 'public') : [],

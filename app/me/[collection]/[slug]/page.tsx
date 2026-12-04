@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { requireOwner } from '@/lib/auth/server'
 import { REFERENCES } from '@/lib/display'
 import { ME } from '@/lib/me-nav'
+import { isPageShown } from '@/lib/pages'
 import { ownerBacklinks, ownerSlugs, ownerTitles, renderOwnerMarkdown } from '@/lib/owner'
 import { COLLECTIONS, isCollectionName, type CollectionName } from '@/lib/schemas/collections'
 import { getVisibleEntry, isCollectionPublic, isEntryPublic } from '@/lib/visibility'
@@ -38,7 +39,7 @@ export default async function MeEntry({ params }: PageProps<'/me/[collection]/[s
       ? Promise.all([ownerTitles('concepts', (data.related as string[] | undefined) ?? [], owner), ownerBacklinks(e.slug, owner)])
       : null,
   ])
-  const isPublic = isEntryPublic(e)
+  const isPublic = isEntryPublic(e) && (await isPageShown(c))
 
   const toolbar = (
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border px-4 py-3">
@@ -49,7 +50,9 @@ export default async function MeEntry({ params }: PageProps<'/me/[collection]/[s
           <>
             {(e.private || COLLECTIONS[c].alwaysPrivate) && <Badge tone="private">riêng tư</Badge>}
             {e.draft && <Badge tone="draft">nháp</Badge>}
-            {!e.private && !e.draft && !COLLECTIONS[c].alwaysPrivate && !isCollectionPublic(c) && <Badge tone="draft">khu vực đang tắt</Badge>}
+            {!e.private && !e.draft && !COLLECTIONS[c].alwaysPrivate && (
+              <Badge tone="draft">{isCollectionPublic(c) ? 'trang đang ẩn' : 'khu vực đang tắt'}</Badge>
+            )}
           </>
         )}
         <span>{isPublic ? 'Khách cũng đọc được mục này.' : 'Chỉ bạn thấy mục này.'}</span>

@@ -5,7 +5,8 @@ import { TimelineView, type TimelineItem } from '@/components/TimelineView'
 import { labelOf } from '@/lib/display'
 import { publicYears } from '@/lib/public'
 import { SECTION_LABEL } from '@/lib/sections'
-import { getVisible, isCollectionPublic } from '@/lib/visibility'
+import { isPageShown } from '@/lib/pages'
+import { getVisible } from '@/lib/visibility'
 
 // /timeline: dòng thời gian dọc (route tĩnh này được ưu tiên hơn /[collection]).
 // Năm có trang "Stephanos [năm]" thì tiêu đề năm là link tới /year/[năm].
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
 const CATEGORIES = ['education', 'work', 'personal', 'travel', 'achievement'] as const
 
 export default async function TimelinePage() {
-  if (!isCollectionPublic('timeline')) notFound()
+  if (!(await isPageShown('timeline'))) notFound()
   const [entries, years] = await Promise.all([getVisible('timeline', 'public'), publicYears()])
   // getVisible trả mới nhất trước: timeline đọc từ mới tới cũ.
   const items: TimelineItem[] = entries.map((e) => ({

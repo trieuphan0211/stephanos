@@ -93,6 +93,8 @@ Không cần Supabase khi dev: để `STORAGE_DRIVER=local`, file sẽ nằm tro
 **Quản trị `/admin`**: quản lý nội dung trang public.
 
 - **Tổng quan**: số mục khách đang thấy, nháp, đang ẩn; nháp đang chờ và mục sửa gần đây.
+- **Trang hiển thị** (`/admin/pages`): chọn trang public nào khách được vào xem. Trang bị ẩn biến khỏi menu, sitemap,
+  tìm kiếm, đường dẫn trả 404; nội dung vẫn còn trong `/me`. Khu vực tắt bằng `NEXT_PUBLIC_SECTIONS` thì không bật lại được ở đây.
 - **Danh sách collection**: bảng có ô Riêng tư / Nháp bật tắt ngay trên dòng, cột "Khách thấy".
 - **Tạo mới**: form sinh từ schema, thân viết Markdown và có xem trước. Mẫu lấy từ `templates/<collection>.md`.
 - **Hồ sơ**, **Roadmap**: có trang riêng.

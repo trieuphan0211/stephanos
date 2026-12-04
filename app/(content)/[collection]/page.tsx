@@ -7,6 +7,7 @@ import { COLLECTION_INTRO } from '@/lib/collection-intro'
 import { facetDefs, sortForView, toListItem, viewFor } from '@/lib/list-items'
 import { COLLECTION_NAMES, COLLECTIONS, isCollectionName, type CollectionName } from '@/lib/schemas/collections'
 import { SECTION_LABEL } from '@/lib/sections'
+import { isPageShown } from '@/lib/pages'
 import { getVisible, isCollectionPublic } from '@/lib/visibility'
 
 // Trang danh sách dùng chung cho mọi collection CÔNG KHAI.
@@ -39,7 +40,7 @@ export async function generateMetadata({ params }: PageProps<'/[collection]'>): 
 
 export default async function CollectionPage({ params }: PageProps<'/[collection]'>) {
   const c = publicCollection((await params).collection)
-  if (!c) notFound()
+  if (!c || !(await isPageShown(c))) notFound()
   const visible = await getVisible(c, 'public')
   const items = sortForView(
     c,

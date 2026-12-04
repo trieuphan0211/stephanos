@@ -30,6 +30,15 @@ const timestamps = {
 const inList = (values: readonly string[]) => sql.raw(values.map((v) => `'${v}'`).join(', '))
 
 // Hồ sơ cá nhân: luôn chỉ có MỘT dòng (id = 1). Nội dung là JSON, validate bằng Zod (lib/schemas/profile.ts).
+/**
+ * Trang public đang bị ẩn khỏi khách (bật/tắt ở /admin/pages). Khóa = đoạn đầu URL: "papers", "roadmap", "about"...
+ * Collection có trong bảng này bị publicEntryWhere() loại hẳn (tags, năm, tìm kiếm, sitemap cũng không thấy).
+ */
+export const hiddenPages = pgTable('hidden_pages', {
+  page: text('page').primaryKey(),
+  hiddenAt: timestamp('hidden_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
 export const profile = pgTable(
   'profile',
   {
@@ -53,7 +62,10 @@ export const entries = pgTable(
     collection: text('collection').notNull(),
     slug: text('slug').notNull(),
     title: text('title').notNull(),
-    tags: text('tags').array().notNull().default(sql`'{}'::text[]`),
+    tags: text('tags')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
     private: boolean('private').notNull().default(false),
     draft: boolean('draft').notNull().default(false),
     date: date('date', { mode: 'string' }),
@@ -83,7 +95,9 @@ export const roadmapNodes = pgTable(
     id: text('id').primaryKey(),
     title: text('title').notNull(),
     parentId: text('parent_id').references((): AnyPgColumn => roadmapNodes.id, { onDelete: 'set null' }),
-    status: text('status', { enum: ['todo', 'learning', 'done'] }).notNull().default('todo'),
+    status: text('status', { enum: ['todo', 'learning', 'done'] })
+      .notNull()
+      .default('todo'),
     position: integer('position').notNull().default(0),
   },
   (t) => [check('roadmap_status_ck', sql`${t.status} in ('todo', 'learning', 'done')`)],
@@ -111,10 +125,7 @@ export const files = pgTable(
     size: integer('size').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [
-    uniqueIndex('files_bucket_path_uq').on(t.bucket, t.path),
-    check('files_bucket_ck', sql`${t.bucket} in ('public', 'private')`),
-  ],
+  (t) => [uniqueIndex('files_bucket_path_uq').on(t.bucket, t.path), check('files_bucket_ck', sql`${t.bucket} in ('public', 'private')`)],
 )
 
 export type EntryRow = typeof entries.$inferSelect

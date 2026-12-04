@@ -10,7 +10,8 @@ import { labelOf } from '@/lib/display'
 import { publicRoadmapLinks, type LinkedEntry } from '@/lib/public'
 import { getRoadmap, progressOf, sumProgress, type RoadmapNode } from '@/lib/roadmap'
 import { COLLECTIONS } from '@/lib/schemas/collections'
-import { publicSections, SECTION_LABEL } from '@/lib/sections'
+import { isPageShown } from '@/lib/pages'
+import { SECTION_LABEL } from '@/lib/sections'
 import { cn } from '@/lib/utils'
 import { entryHref } from '@/lib/entry-href'
 
@@ -57,7 +58,7 @@ function Linked({ items }: { items: LinkedEntry[] }) {
 }
 
 export default async function RoadmapPage() {
-  if (!publicSections().includes('work')) notFound()
+  if (!(await isPageShown('roadmap'))) notFound()
   const roots = await getRoadmap()
   const ids = roots.flatMap(function all(n): string[] {
     return [n.id, ...n.children.flatMap(all)]

@@ -18,6 +18,7 @@ const GROUPS: AdminNavGroup[] = [
     label: 'Quản trị',
     items: [
       { href: '/admin', label: 'Tổng quan' },
+      { href: '/admin/pages', label: 'Trang hiển thị' },
       { href: '/admin/profile', label: 'Hồ sơ' },
       { href: '/admin/roadmap', label: 'Roadmap' },
       { href: '/admin/files', label: 'File' },
