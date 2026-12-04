@@ -65,7 +65,7 @@ export async function saveEntryAction(_prev: FormState, form: FormData): Promise
     const body = String(form.get('body') ?? '').replace(/\r\n/g, '\n')
     const saved = await saveEntry({ collection, frontmatter: fm, body, id })
     invalidate(collection)
-    target = `/admin/${collection}/${saved.id}?saved=1`
+    target = form.get('returnTo') === 'me' ? `/me/${collection}/${saved.slug}` : `/admin/${collection}/${saved.id}?saved=1`
   } catch (e) {
     return describeError(e)
   }
@@ -78,7 +78,7 @@ export async function deleteEntryAction(form: FormData): Promise<void> {
   const id = z.uuid().parse(form.get('id'))
   await deleteEntry(id)
   invalidate(collection)
-  redirect(`/admin/${collection}` as Route)
+  redirect((form.get('returnTo') === 'me' ? `/me/${collection}` : `/admin/${collection}`) as Route)
 }
 
 export async function previewAction(body: string): Promise<string> {
@@ -148,7 +148,10 @@ export async function saveRoadmapAction(_prev: FormState, form: FormData): Promi
 export async function toggleHabitAction(date: string, habitSlug: string, done: boolean): Promise<void> {
   await requireOwner()
   const d = z.iso.date().parse(date)
-  const s = z.string().regex(/^[a-z0-9-]+$/).parse(habitSlug)
+  const s = z
+    .string()
+    .regex(/^[a-z0-9-]+$/)
+    .parse(habitSlug)
   if (done) await db.insert(habitLogs).values({ date: d, habitSlug: s }).onConflictDoNothing()
   else await db.delete(habitLogs).where(and(eq(habitLogs.date, d), eq(habitLogs.habitSlug, s)))
   updateTag('habits')
@@ -169,12 +172,21 @@ export async function createUploadAction(input: {
 }): Promise<{ url: string; headers: Record<string, string>; path: string }> {
   await requireOwner()
   const bucket = bucketSchema.parse(input.bucket)
-  const folder = z.string().regex(/^[a-z0-9-]+$/).parse(input.folder)
+  const folder = z
+    .string()
+    .regex(/^[a-z0-9-]+$/)
+    .parse(input.folder)
   if (!ALLOWED_MIME.test(input.mime)) throw new Error('Chỉ nhận ảnh (png, jpg, webp, gif, avif, svg) hoặc PDF')
   if (!(input.size > 0 && input.size <= MAX_UPLOAD)) throw new Error('File phải nhỏ hơn 50 MB')
   // Đặt tên kiểu yyyy-mm-dd-ten-file.ext
   const dot = input.filename.lastIndexOf('.')
-  const ext = dot > 0 ? input.filename.slice(dot + 1).toLowerCase().replace(/[^a-z0-9]/g, '') : ''
+  const ext =
+    dot > 0
+      ? input.filename
+          .slice(dot + 1)
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, '')
+      : ''
   const base = slugify(dot > 0 ? input.filename.slice(0, dot) : input.filename) || 'file'
   const path = `${folder}/${new Date().toISOString().slice(0, 10)}-${base}${ext ? `.${ext}` : ''}`
   const { url, headers } = await fileStore().createUploadUrl(bucket, path)

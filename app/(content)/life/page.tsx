@@ -42,9 +42,9 @@ async function OwnerHabits() {
           <CardTitle id="habits" className="text-xl font-semibold">
             Thói quen
           </CardTitle>
-          <CardDescription>Chỉ bạn thấy phần này. Đánh dấu trong trang quản trị.</CardDescription>
+          <CardDescription>Chỉ bạn thấy phần này. Đánh dấu trong sổ tay riêng.</CardDescription>
         </div>
-        <Link href={'/admin/habit-log' as Route} className="inline-block py-1 text-sm text-foreground">
+        <Link href={'/me/habit-log' as Route} className="inline-block py-1 text-sm text-foreground">
           Mở log thói quen
         </Link>
       </CardHeader>

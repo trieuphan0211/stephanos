@@ -40,7 +40,7 @@ export default async function MeCollection({ params }: PageProps<'/me/[collectio
     <>
       <div className="mb-2 flex justify-end">
         <Button asChild className="h-10 px-4">
-          <Link href={`/admin/${c}/new` as Route}>
+          <Link href={`${ME}/${c}/new` as Route}>
             <PlusIcon aria-hidden="true" />
             Viết mục mới
           </Link>

@@ -62,7 +62,7 @@ export function HabitGrid({ counts, habits, today, weeks = 26 }: { counts: Recor
               </span>
             ))}
           </div>
-          {/* Lưới chỉ để nhìn; trình đọc màn hình nhận câu tóm tắt ở figcaption (chi tiết từng ngày ở bảng /admin/habit-log). */}
+          {/* Lưới chỉ để nhìn; trình đọc màn hình nhận câu tóm tắt ở figcaption (chi tiết từng ngày ở bảng /me/habit-log). */}
           <ol className="grid grid-flow-col grid-rows-7 gap-[3px]" aria-hidden="true">
             {cols.flat().map((c) => (
               <li

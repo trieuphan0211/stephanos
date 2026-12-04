@@ -64,7 +64,7 @@ export default async function MeEntry({ params }: PageProps<'/me/[collection]/[s
           </Button>
         )}
         <Button asChild size="sm">
-          <Link href={`/admin/${c}/${e.id}` as Route}>
+          <Link href={`${ME}/${c}/${e.slug}/edit` as Route}>
             <PencilIcon aria-hidden="true" />
             Sửa
           </Link>

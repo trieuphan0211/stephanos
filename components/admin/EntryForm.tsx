@@ -22,6 +22,8 @@ export type EntryFormProps = {
   values: Record<string, string>
   body: string
   alwaysPrivate: boolean
+  /** 'me': lưu xong quay về trang đọc trong sổ tay riêng thay vì form admin. */
+  returnTo?: 'me'
 }
 
 /** Nhóm trường: một Card có tiêu đề (không card lồng card). */
@@ -75,6 +77,7 @@ export function EntryForm(p: EntryFormProps) {
     <form action={action} className="grid max-w-[52rem] gap-6">
       <input type="hidden" name="collection" value={p.collection} />
       {p.id && <input type="hidden" name="id" value={p.id} />}
+      {p.returnTo && <input type="hidden" name="returnTo" value={p.returnTo} />}
 
       {state?.error && (
         <Alert variant="destructive">
@@ -135,9 +138,7 @@ export function EntryForm(p: EntryFormProps) {
             variant="outline"
             size="sm"
             className="h-8"
-            onClick={() =>
-              preview === null ? startPreview(async () => setPreview(await previewAction(body))) : setPreview(null)
-            }
+            onClick={() => (preview === null ? startPreview(async () => setPreview(await previewAction(body))) : setPreview(null))}
             disabled={previewing}
           >
             {preview === null ? <EyeIcon aria-hidden="true" /> : <PencilIcon aria-hidden="true" />}
@@ -159,7 +160,10 @@ export function EntryForm(p: EntryFormProps) {
         />
         {preview !== null && (
           // HTML do pipeline server render (đã bỏ raw HTML và URL nguy hiểm).
-          <div className="prose max-w-none overflow-x-auto rounded-lg border border-border bg-background p-6" dangerouslySetInnerHTML={{ __html: preview }} />
+          <div
+            className="prose max-w-none overflow-x-auto rounded-lg border border-border bg-background p-6"
+            dangerouslySetInnerHTML={{ __html: preview }}
+          />
         )}
       </Group>
 
