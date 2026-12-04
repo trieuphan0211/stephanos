@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
+import { PanelsSkeleton } from '@/components/Skeletons'
 import { MeNav } from '@/components/me/MeNav'
 
 // SỔ TAY RIÊNG (/me): chỗ đọc và ghi mọi thứ của chủ sổ tay, kể cả nội dung riêng tư.
@@ -17,7 +18,7 @@ export default function MeLayout({ children }: LayoutProps<'/me'>) {
       <MeNav />
       <div className="pt-10">
         {/* Trang /me đọc session (request-time) nên phải nằm trong Suspense khi bật Cache Components. */}
-        <Suspense fallback={<p className="text-muted-foreground">Đang tải…</p>}>{children}</Suspense>
+        <Suspense fallback={<PanelsSkeleton crumbs={false} />}>{children}</Suspense>
       </div>
     </div>
   )

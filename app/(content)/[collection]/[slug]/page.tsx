@@ -9,7 +9,8 @@ import { getVisibleEntry, isCollectionPublic } from '@/lib/visibility'
 
 // Trang chi tiết dùng chung. Chỉ đọc qua nhánh 'public' → entry private/nháp trả 404.
 
-// Entry private/nháp/không tồn tại phải trả 404 THẬT (check:private dựa vào đó); <Suspense> sẽ biến nó thành 200.
+// Entry private/nháp/không tồn tại: proxy.ts trả 404 THẬT trước khi stream (check:private dựa vào đó);
+// notFound() ở đây là lớp hai. loading.tsx cạnh trang hiện khung tải khi điều hướng.
 export const instant = false
 
 async function load(params: PageProps<'/[collection]/[slug]'>['params']) {

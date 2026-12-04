@@ -13,8 +13,8 @@ import { getVisible, isCollectionPublic } from '@/lib/visibility'
 // Trang danh sách dùng chung cho mọi collection CÔNG KHAI.
 // Collection luôn private / khu vực bị tắt → 404 (không render gì).
 
-// Cả trang phụ thuộc `params.collection`, và collection lạ phải trả 404 THẬT (check:private dựa vào đó).
-// Bọc trong <Suspense> sẽ biến 404 thành 200 khi stream, nên cho phép điều hướng chờ thay vì App Shell chung.
+// 404 THẬT (check:private dựa vào đó) do proxy.ts trả trước khi stream; notFound() ở đây là lớp hai.
+// loading.tsx cạnh trang hiện khung tải khi điều hướng.
 export const instant = false
 
 function publicCollection(name: string): CollectionName | null {
