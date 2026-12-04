@@ -9,4 +9,4 @@ progress: 0
 roadmapNode: transformers
 ---
 
-Dùng thư viện Transformers, Datasets, Tokenizers: fine-tune mô hình, xây pipeline, các chương mới về fine-tune LLM và mô hình suy luận.
+Working with the Transformers, Datasets and Tokenizers libraries: fine-tuning models, building pipelines, plus new chapters on fine-tuning LLMs and reasoning models.

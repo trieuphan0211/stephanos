@@ -10,8 +10,8 @@ metrics: {}
 result: inconclusive
 ---
 
-## Thiết lập
+## Setup
 
-## Kết quả
+## Results
 
-## Nhận xét
+## Discussion

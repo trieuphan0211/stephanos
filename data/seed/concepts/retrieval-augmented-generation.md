@@ -7,17 +7,17 @@ related: [embedding, in-context-learning]
 aliases: ["RAG"]
 ---
 
-Trước khi sinh câu trả lời, tìm các đoạn tài liệu liên quan rồi đưa chúng vào ngữ cảnh của mô hình.
+Before generating an answer, retrieve relevant passages and put them into the model's context.
 
 ```mermaid
 graph LR
-  Q[Câu hỏi] --> E[Embedding câu hỏi]
-  E --> R[Tìm đoạn gần nhất]
-  D[(Kho tài liệu đã nhúng)] --> R
-  R --> P[Prompt gồm câu hỏi và các đoạn]
-  P --> G[LLM sinh câu trả lời]
+  Q[Question] --> E[Embed the question]
+  E --> R[Find nearest passages]
+  D[(Embedded document store)] --> R
+  R --> P[Prompt with question and passages]
+  P --> G[LLM generates the answer]
 ```
 
-- Cập nhật kiến thức bằng cách cập nhật kho tài liệu, không phải huấn luyện lại.
-- Truy xuất bằng [[embedding]] (tìm kiếm vector), từ khóa (BM25) hoặc kết hợp cả hai.
-- Chất lượng phụ thuộc cách cắt tài liệu, bộ truy xuất và sắp xếp lại kết quả.
+- Knowledge is updated by updating the document store, not by retraining.
+- Retrieval uses [[embedding]] (vector search), keywords (BM25) or a hybrid of both.
+- Quality depends on how documents are chunked, the retriever, and reranking.

@@ -8,7 +8,7 @@ startDate: 2023-09-01
 endDate: 2024-04-30
 ---
 
-Ứng dụng ký số tài liệu.
+A digital document signing application.
 
-- **Workflow Builder:** tải tài liệu lên và kéo-thả để cấu hình vị trí chữ ký.
-- **Kiểm tra chữ ký:** trong trình xem tài liệu, kiểm tra và hiển thị theo thời gian thực tính xác thực và toàn vẹn mật mã của chữ ký điện tử đã ký.
+- **Workflow Builder:** upload documents and drag and drop to configure signature positions.
+- **Signature verification:** inside the document viewer, checks and shows in real time the authenticity and cryptographic integrity of signed electronic signatures.

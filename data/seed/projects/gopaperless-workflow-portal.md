@@ -7,9 +7,9 @@ tech: [React, Java, Spring Boot, REST, Token-based Authentication]
 startDate: 2024-08-01
 ---
 
-Cổng quản lý luồng ký tài liệu điện tử.
+A portal for managing electronic document signing workflows.
 
-- **API Gateway và điều phối dịch vụ:** thiết kế tầng định tuyến API (Backend for Frontend) bằng Java và Spring Boot, chuyển an toàn yêu cầu từ client tới các microservice nội bộ (Core Signing, User Management).
-- **Tích hợp nhiều cách ký:** USB Token (ký phía client), Remote Signing (ký trên cloud) và ký tự động bằng Internal Server Signing.
-- **Ký với tư cách khách:** người ngoài không có tài khoản vẫn xem và ký tài liệu qua link xác thực có thời hạn.
-- **Giao diện:** trình xem tài liệu và kéo-thả để đặt vị trí chữ ký, cấu hình luồng ký bằng React.
+- **API gateway and service orchestration:** designed the API routing layer (Backend for Frontend) in Java and Spring Boot, securely forwarding client requests to internal microservices (Core Signing, User Management).
+- **Multiple signing methods:** USB Token (client-side signing), Remote Signing (cloud signing) and automatic Internal Server Signing.
+- **Guest signing:** outside parties without an account can view and sign documents through expiring authenticated links.
+- **UI:** a document viewer with drag-and-drop signature placement and signing workflow configuration in React.

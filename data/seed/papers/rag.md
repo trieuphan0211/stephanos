@@ -23,22 +23,22 @@ bibtex: |
   }
 ---
 
-<!-- Ghi chú do Claude soạn từ bài báo: đọc bài gốc rồi sửa theo cách hiểu của mình. -->
+<!-- Notes drafted by Claude from the paper: read the original and revise them in your own words. -->
 
-## Tóm tắt 3 câu
+## Summary in three sentences
 
-Kiến thức trong tham số của mô hình khó cập nhật và khó kiểm chứng. [[retrieval-augmented-generation]] ghép một bộ truy xuất dày đặc (DPR) tìm đoạn văn liên quan trong Wikipedia với một mô hình sinh (BART) viết câu trả lời dựa trên các đoạn đó. Cách này đạt kết quả tốt nhất trên các bộ hỏi đáp mở và câu trả lời ít bịa hơn.
+Knowledge stored in a model's parameters is hard to update and hard to verify. [[retrieval-augmented-generation]] pairs a dense retriever (DPR) that finds relevant Wikipedia passages with a generator (BART) that writes the answer from those passages. It set the state of the art on open-domain question answering and hallucinates less.
 
-## Ý tưởng chính
+## Key ideas
 
-- Truy xuất bằng tích vô hướng giữa [[embedding]] câu hỏi và đoạn văn.
-- Hai biến thể: dùng cùng các đoạn cho cả câu trả lời, hoặc đổi đoạn theo từng token.
+- Retrieval by dot product between question and passage [[embedding]]s.
+- Two variants: the same passages for the whole answer, or different passages per token.
 
-## Điểm hay – chưa ổn
+## Strengths and weaknesses
 
-- Hay: cập nhật kiến thức chỉ bằng thay chỉ mục tài liệu; trích được nguồn.
-- Chưa ổn: chất lượng phụ thuộc bộ truy xuất; tài liệu sai thì câu trả lời sai.
+- Strength: knowledge is updated just by swapping the document index; sources can be cited.
+- Weakness: quality depends on the retriever; wrong documents lead to wrong answers.
 
-## Câu hỏi mở & ý tưởng nghiên cứu
+## Open questions and research ideas
 
-- Có thể dùng chính Stephanos làm kho tài liệu để thử một hệ RAG nhỏ cho ghi chú cá nhân.
+- Stephanos itself could serve as the document store for a small RAG system over personal notes.

@@ -1,32 +1,32 @@
 # MẪU: cây kỹ năng AI ban đầu (dữ liệu seed). Sau khi seed, sửa trong /admin.
 # Thứ tự trong file = thứ tự hiển thị. Trạng thái: todo | learning | done
 - id: math
-  title: Toán nền tảng
+  title: Math foundations
   status: todo
   children:
-    - { id: linear-algebra, title: Đại số tuyến tính, status: todo }
-    - { id: calculus, title: Giải tích, status: todo }
-    - { id: probability, title: Xác suất & thống kê, status: todo }
-    - { id: optimization, title: Tối ưu, status: todo }
+    - { id: linear-algebra, title: Linear algebra, status: todo }
+    - { id: calculus, title: Calculus, status: todo }
+    - { id: probability, title: Probability & statistics, status: todo }
+    - { id: optimization, title: Optimization, status: todo }
 - id: classical-ml
-  title: ML cổ điển
+  title: Classical ML
   status: todo
   children:
-    - { id: supervised, title: Học có giám sát, status: todo }
-    - { id: unsupervised, title: Học không giám sát, status: todo }
-    - { id: evaluation, title: Đánh giá mô hình, status: todo }
+    - { id: supervised, title: Supervised learning, status: todo }
+    - { id: unsupervised, title: Unsupervised learning, status: todo }
+    - { id: evaluation, title: Model evaluation, status: todo }
 - id: deep-learning
-  title: Deep Learning
+  title: Deep learning
   status: todo
   children:
-    - { id: neural-networks, title: Mạng nơ-ron & backprop, status: todo }
-    - { id: cnn, title: CNN, status: todo }
-    - { id: sequence-models, title: RNN & mô hình chuỗi, status: todo }
-    - { id: transformers, title: Transformer, status: todo }
+    - { id: neural-networks, title: Neural networks & backprop, status: todo }
+    - { id: cnn, title: CNNs, status: todo }
+    - { id: sequence-models, title: RNNs & sequence models, status: todo }
+    - { id: transformers, title: Transformers, status: todo }
 - id: specialization
-  title: Chuyên ngành
+  title: Specialization
   status: todo
   children:
-    - { id: nlp, title: Xử lý ngôn ngữ tự nhiên, status: todo }
-    - { id: cv, title: Thị giác máy tính, status: todo }
-    - { id: rl, title: Học tăng cường, status: todo }
+    - { id: nlp, title: Natural language processing, status: todo }
+    - { id: cv, title: Computer vision, status: todo }
+    - { id: rl, title: Reinforcement learning, status: todo }

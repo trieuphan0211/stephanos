@@ -46,12 +46,12 @@ export default async function AdminPages() {
                 <Table aria-labelledby={`p-${s}`} className="table-fixed">
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="pl-4">Trang</TableHead>
+                      <TableHead className="pl-4">Page</TableHead>
                       <TableHead className="hidden w-36 sm:table-cell">Path</TableHead>
                       <TableHead className="w-24 text-right whitespace-normal sm:w-36">Visible items</TableHead>
                       <TableHead className="w-24 text-center whitespace-normal sm:w-36">Show to visitors</TableHead>
                       <TableHead className="w-14 pr-4 text-right">
-                        <span className="sr-only">Xem</span>
+                        <span className="sr-only">View</span>
                       </TableHead>
                     </TableRow>
                   </TableHeader>

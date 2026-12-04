@@ -9,4 +9,4 @@ professors: []
 status: researching
 ---
 
-## Ghi chú
+## Notes

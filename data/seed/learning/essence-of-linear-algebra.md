@@ -9,4 +9,4 @@ progress: 0
 roadmapNode: linear-algebra
 ---
 
-Chuỗi video hoạt hình giải thích trực quan vector, ma trận như phép biến đổi, định thức, trị riêng. Nên xem trước khi đọc sách toán.
+An animated video series that builds intuition for vectors, matrices as transformations, determinants and eigenvalues. Worth watching before any math textbook.

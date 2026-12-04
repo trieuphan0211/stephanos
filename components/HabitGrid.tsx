@@ -5,7 +5,8 @@ import { cn } from '@/lib/utils'
 // Đậm hơn = làm được nhiều thói quen hơn trong ngày. Server Component, không cần JS.
 // Chỉ owner thấy: nơi gọi phải có OwnerSession (dữ liệu habits luôn private).
 
-const WEEKDAYS = ['T2', '', 'T4', '', 'T6', '', 'CN']
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const WEEKDAYS = ['Mon', '', 'Wed', '', 'Fri', '', 'Sun']
 
 /** Bậc màu 0–4 theo tỉ lệ thói quen đã làm trong ngày. */
 const LEVEL = ['bg-muted', 'bg-brand/30', 'bg-brand/55', 'bg-brand/80', 'bg-brand']
@@ -40,7 +41,7 @@ export function HabitGrid({ counts, habits, today, weeks = 26 }: { counts: Recor
   const months = cols.map((col, i) => {
     const m = col[0]!.day.slice(5, 7)
     const prev = i > 0 ? cols[i - 1]![0]!.day.slice(5, 7) : null
-    return m !== prev ? `Th${Number(m)}` : ''
+    return m !== prev ? MONTHS[Number(m) - 1]! : ''
   })
 
   return (

@@ -90,7 +90,7 @@ export default async function RoadmapPage() {
                         <span className="text-muted-foreground tabular-nums">{i + 1}.</span> {root.title}
                       </CardTitle>
                       <span className="text-sm text-muted-foreground tabular-nums">
-                        {p.done}/{p.total} xong
+                        {p.done}/{p.total} done
                         {p.learning > 0 ? `, ${p.learning} in progress` : ''}
                       </span>
                     </div>

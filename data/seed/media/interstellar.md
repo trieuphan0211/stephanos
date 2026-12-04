@@ -1,9 +1,10 @@
 ---
 draft: true
 title: Interstellar
+slug: interstellar
 tags: [sci-fi]
 kind: movie
 status: planned
 ---
 
-<!-- MẪU: thay bằng cảm nhận thật -->
+<!-- SAMPLE: replace with your own thoughts -->

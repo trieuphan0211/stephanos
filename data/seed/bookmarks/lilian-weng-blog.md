@@ -4,5 +4,5 @@ slug: lilian-weng-blog
 tags: [blog]
 url: https://lilianweng.github.io/
 category: blog
-description: "Blog của Lilian Weng: các bài tổng quan sâu về attention, diffusion, RLHF, agent."
+description: "Lilian Weng's blog: in-depth surveys of attention, diffusion, RLHF and agents."
 ---

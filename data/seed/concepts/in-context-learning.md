@@ -7,8 +7,8 @@ related: [rlhf]
 aliases: ["few-shot prompting"]
 ---
 
-Khả năng của mô hình ngôn ngữ lớn làm một tác vụ mới chỉ từ mô tả và vài ví dụ đặt trong prompt, **không cập nhật trọng số**.
+The ability of large language models to perform a new task from just a description and a few examples in the prompt, **without updating any weights**.
 
-- Zero-shot: chỉ có mô tả; few-shot: thêm vài cặp ví dụ vào đầu vào.
-- Xuất hiện rõ khi mô hình đủ lớn (GPT-3); nhạy với thứ tự và cách chọn ví dụ.
-- Chain-of-thought: cho ví dụ có các bước suy luận giúp mô hình giải bài nhiều bước tốt hơn.
+- Zero-shot: only the description; few-shot: a few example pairs added to the input.
+- Emerges clearly once models are large enough (GPT-3); sensitive to the order and choice of examples.
+- Chain-of-thought: examples that show reasoning steps help the model solve multi-step problems.

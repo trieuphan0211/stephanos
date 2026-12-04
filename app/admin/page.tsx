@@ -101,7 +101,7 @@ export default async function AdminHome() {
                     <TableHead className="pl-4">Collection</TableHead>
                     <TableHead className="text-right">Visible</TableHead>
                     <TableHead className="text-right">Drafts</TableHead>
-                    <TableHead className="pr-4 text-right">Ẩn</TableHead>
+                    <TableHead className="pr-4 text-right">Hidden</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

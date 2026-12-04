@@ -21,21 +21,21 @@ bibtex: |
   }
 ---
 
-<!-- Ghi chú do Claude soạn từ bài báo: đọc bài gốc rồi sửa theo cách hiểu của mình. -->
+<!-- Notes drafted by Claude from the paper: read the original and revise them in your own words. -->
 
-## Tóm tắt 3 câu
+## Summary in three sentences
 
-[[diffusion-model]] thêm nhiễu Gauss vào ảnh qua nhiều bước cho tới khi thành nhiễu thuần, rồi học quá trình ngược để khử nhiễu từng bước. Bài báo cho thấy chỉ cần huấn luyện mạng dự đoán phần nhiễu đã thêm, với một hàm mất mát bình phương đơn giản. Chất lượng ảnh sinh trên CIFAR-10 và LSUN cạnh tranh với GAN mà huấn luyện ổn định hơn.
+A [[diffusion-model]] adds Gaussian noise to an image over many steps until it is pure noise, then learns the reverse process to denoise step by step. The paper shows it is enough to train a network to predict the added noise with a simple squared loss. Sample quality on CIFAR-10 and LSUN rivals GANs, with more stable training.
 
-## Ý tưởng chính
+## Key ideas
 
 $$
 \mathcal{L} = \mathbb{E}_{x_0, \epsilon, t}\left[\lVert \epsilon - \epsilon_\theta(\sqrt{\bar\alpha_t}\,x_0 + \sqrt{1-\bar\alpha_t}\,\epsilon,\; t) \rVert^2\right]
 $$
 
-- Mạng khử nhiễu là U-Net nhận thêm bước thời gian $t$.
+- The denoiser is a U-Net that also takes the timestep $t$.
 
-## Điểm hay – chưa ổn
+## Strengths and weaknesses
 
-- Hay: huấn luyện ổn định, đa dạng mẫu; là nền của Stable Diffusion và các mô hình sinh ảnh sau này.
-- Chưa ổn: sinh ảnh chậm vì cần khoảng 1000 bước (DDIM và các phương pháp sau rút ngắn).
+- Strength: stable training and diverse samples; the basis of Stable Diffusion and later image generators.
+- Weakness: slow sampling, about 1000 steps (DDIM and later methods shorten this).

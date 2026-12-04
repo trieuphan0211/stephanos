@@ -7,13 +7,13 @@ related: [transfer-learning]
 aliases: ["LoRA"]
 ---
 
-Đóng băng trọng số gốc $W_0$ và chỉ học phần cập nhật dạng tích hai ma trận hạng thấp:
+Freezes the original weights $W_0$ and learns only an update expressed as the product of two low-rank matrices:
 
 $$
 h = W_0 x + \frac{\alpha}{r} B A x,\qquad B \in \mathbb{R}^{d\times r},\; A \in \mathbb{R}^{r\times k}
 $$
 
-- $B$ khởi tạo bằng 0 nên lúc đầu mô hình y hệt bản gốc.
-- Số tham số học giảm từ $dk$ xuống $r(d+k)$; sau huấn luyện gộp $BA$ vào $W_0$, không tốn thêm khi suy luận.
-- QLoRA kết hợp LoRA với lượng tử hóa 4-bit để fine-tune mô hình lớn trên một GPU.
-- Một dạng của [[transfer-learning]].
+- $B$ is initialized to zero, so the model starts out identical to the original.
+- Trainable parameters drop from $dk$ to $r(d+k)$; after training, $BA$ is merged into $W_0$ with no extra inference cost.
+- QLoRA combines LoRA with 4-bit quantization to fine-tune large models on a single GPU.
+- A form of [[transfer-learning]].

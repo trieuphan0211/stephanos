@@ -9,4 +9,4 @@ progress: 0
 roadmapNode: neural-networks
 ---
 
-Tự viết từ đầu: autograd (micrograd), mô hình ngôn ngữ ký tự, rồi tới GPT. Hiểu backpropagation và Transformer bằng code.
+Building from scratch: autograd (micrograd), a character-level language model, then GPT. Understanding backpropagation and Transformers through code.

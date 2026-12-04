@@ -206,7 +206,7 @@ export default async function HomePage() {
               <div className="flex flex-wrap gap-3">
                 {papersPublic && (
                   <Button asChild size="lg" className="h-11 px-6 text-base">
-                    <Link href={'/papers' as Route}>Xem papers</Link>
+                    <Link href={'/papers' as Route}>Browse papers</Link>
                   </Button>
                 )}
                 {aboutPublic && (

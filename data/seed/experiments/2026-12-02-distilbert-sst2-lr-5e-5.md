@@ -1,10 +1,10 @@
 ---
 draft: true
-title: "Fine-tune DistilBERT trên SST-2, lr 5e-5 (MẪU)"
+title: "Fine-tune DistilBERT on SST-2, lr 5e-5 (SAMPLE)"
 slug: 2026-12-02-distilbert-sst2-lr-5em5
 tags: [fine-tuning, nlp]
 date: 2026-12-02
-hypothesis: Learning rate nhỏ hơn cho kết quả ổn định hơn khi fine-tune DistilBERT.
+hypothesis: A smaller learning rate gives more stable results when fine-tuning DistilBERT.
 dataset: GLUE SST-2
 model: distilbert-base-uncased
 hyperparams:
@@ -20,6 +20,6 @@ relatedProject: stephanos
 relatedPapers: [bert]
 ---
 
-<!-- MẪU: thay bằng thí nghiệm thật -->
+<!-- SAMPLE: replace with a real experiment -->
 
-_Số liệu minh họa, chưa phải kết quả thật._
+_Illustrative numbers, not real results._

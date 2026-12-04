@@ -4,5 +4,5 @@ slug: arxiv
 tags: [research]
 url: https://arxiv.org/
 category: research
-description: "Kho preprint mở cho bài báo khoa học; hầu hết paper ML xuất hiện ở đây trước."
+description: "Open preprint archive for scientific papers; most ML papers show up here first."
 ---

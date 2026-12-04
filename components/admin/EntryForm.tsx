@@ -94,7 +94,7 @@ export function EntryForm(p: EntryFormProps) {
         </Alert>
       )}
 
-      <Group title="Chung">
+      <Group title="General">
         <FieldRow id="f-title" label="Title *">
           <Input id="f-title" name="title" defaultValue={p.common.title} required className={control} />
         </FieldRow>

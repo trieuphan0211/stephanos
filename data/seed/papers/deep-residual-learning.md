@@ -21,19 +21,19 @@ bibtex: |
   }
 ---
 
-<!-- Ghi chú do Claude soạn từ bài báo: đọc bài gốc rồi sửa theo cách hiểu của mình. -->
+<!-- Notes drafted by Claude from the paper: read the original and revise them in your own words. -->
 
-## Tóm tắt 3 câu
+## Summary in three sentences
 
-Mạng càng sâu lại càng khó huấn luyện: lỗi trên cả tập huấn luyện tăng lên, không phải do overfitting. ResNet cho mỗi khối học phần dư $F(x)$ và cộng thẳng đầu vào qua [[residual-connection]], thành $F(x) + x$. Nhờ vậy mạng 152 lớp huấn luyện được và thắng ImageNet 2015.
+Deeper networks turned out harder to train: error rises even on the training set, and not because of overfitting. ResNet has each block learn a residual $F(x)$ and adds the input straight back through a [[residual-connection]], giving $F(x) + x$. This makes a 152-layer network trainable, and it won ImageNet 2015.
 
-## Ý tưởng chính
+## Key ideas
 
-- Nếu ánh xạ tối ưu gần với hàm đồng nhất, học phần dư bằng 0 dễ hơn học lại cả ánh xạ.
-- Đường tắt (shortcut) giúp gradient chảy thẳng về các lớp đầu.
-- Khối bottleneck 1×1, 3×3, 1×1 và [[batch-normalization]] sau mỗi tích chập.
+- If the optimal mapping is close to the identity, learning a zero residual is easier than relearning the whole mapping.
+- Shortcuts let gradients flow straight back to the early layers.
+- 1×1, 3×3, 1×1 bottleneck blocks with [[batch-normalization]] after every convolution.
 
-## Điểm hay – chưa ổn
+## Strengths and weaknesses
 
-- Hay: ý tưởng cực đơn giản, nay có mặt trong hầu hết kiến trúc, kể cả Transformer.
-- Chưa ổn: bài giải thích chủ yếu bằng thực nghiệm; vì sao residual dễ tối ưu được làm rõ hơn ở các nghiên cứu sau.
+- Strength: an extremely simple idea, now present in almost every architecture, the Transformer included.
+- Weakness: the paper's explanation is mostly empirical; why residuals are easier to optimize was clarified by later work.

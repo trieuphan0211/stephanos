@@ -19,13 +19,13 @@ bibtex: |
   }
 ---
 
-<!-- Ghi chú do Claude soạn từ bài báo: đọc bài gốc rồi sửa theo cách hiểu của mình. -->
+<!-- Notes drafted by Claude from the paper: read the original and revise them in your own words. -->
 
-## Tóm tắt 3 câu
+## Summary in three sentences
 
-Adam là biến thể của [[gradient-descent]] ngẫu nhiên, mỗi tham số có learning rate riêng. Nó giữ trung bình trượt của gradient (moment bậc một) và của bình phương gradient (moment bậc hai), có hiệu chỉnh độ lệch lúc đầu. Phương pháp ít phải chỉnh siêu tham số nên trở thành bộ tối ưu mặc định cho deep learning.
+Adam is a variant of stochastic [[gradient-descent]] with a separate learning rate for each parameter. It keeps running averages of the gradient (first moment) and of the squared gradient (second moment), with bias correction early on. It needs little hyperparameter tuning, so it became the default optimizer for deep learning.
 
-## Ý tưởng chính
+## Key ideas
 
 $$
 m_t = \beta_1 m_{t-1} + (1-\beta_1) g_t,\qquad v_t = \beta_2 v_{t-1} + (1-\beta_2) g_t^2
@@ -35,9 +35,9 @@ $$
 \theta_t = \theta_{t-1} - \alpha \frac{\hat m_t}{\sqrt{\hat v_t} + \epsilon}
 $$
 
-- Mặc định $\beta_1 = 0.9$, $\beta_2 = 0.999$, $\epsilon = 10^{-8}$.
+- Defaults: $\beta_1 = 0.9$, $\beta_2 = 0.999$, $\epsilon = 10^{-8}$.
 
-## Điểm hay – chưa ổn
+## Strengths and weaknesses
 
-- Hay: hội tụ nhanh, ổn định với gradient thưa và nhiễu.
-- Chưa ổn: chứng minh hội tụ trong bài có lỗi (được chỉ ra trong AMSGrad); weight decay gộp vào gradient kém hiệu quả, dẫn tới AdamW.
+- Strength: converges quickly and stays stable with sparse, noisy gradients.
+- Weakness: the convergence proof in the paper has an error (pointed out by AMSGrad); weight decay folded into the gradient works poorly, which led to AdamW.

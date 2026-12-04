@@ -7,8 +7,8 @@ tech: [React, Spring Boot]
 startDate: 2025-04-01
 ---
 
-Trang chủ và các trang thông tin sản phẩm của nền tảng CheckID Facialsense.
+The home page and product information pages of the CheckID Facialsense platform.
 
-- Phát triển và duy trì trang chủ cùng các trang giới thiệu sản phẩm.
-- Thiết kế kiến trúc frontend, giao diện responsive trên nhiều thiết bị.
-- Tối ưu hiệu năng tải trang (PageSpeed) và áp dụng SEO cho các trang nội dung.
+- Built and maintained the home page and product pages.
+- Designed the frontend architecture and a responsive UI across devices.
+- Optimized page load performance (PageSpeed) and applied SEO to content pages.

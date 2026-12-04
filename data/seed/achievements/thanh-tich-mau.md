@@ -1,8 +1,9 @@
 ---
 draft: true
-title: Thành tích mẫu (MẪU)
+title: Sample achievement (SAMPLE)
+slug: thanh-tich-mau-mau
 date: 2026-01-01
-issuer: (tổ chức cấp)
+issuer: (issuing organization)
 ---
 
-<!-- MẪU: thay bằng thành tích thật -->
+<!-- SAMPLE: replace with a real achievement -->

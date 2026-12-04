@@ -23,18 +23,18 @@ bibtex: |
   }
 ---
 
-<!-- Ghi chú do Claude soạn từ bài báo: đọc bài gốc rồi sửa theo cách hiểu của mình. -->
+<!-- Notes drafted by Claude from the paper: read the original and revise them in your own words. -->
 
-## Tóm tắt 3 câu
+## Summary in three sentences
 
-Mô hình ngôn ngữ lớn chỉ đoán token tiếp theo nên không tự làm theo ý người dùng. InstructGPT dùng [[rlhf]]: fine-tune có giám sát trên câu trả lời mẫu, học mô hình phần thưởng từ xếp hạng của con người, rồi tối ưu bằng PPO. Người đánh giá thích câu trả lời của mô hình 1,3 tỉ tham số này hơn GPT-3 175 tỉ tham số.
+Large language models only predict the next token, so they do not naturally do what users ask. InstructGPT uses [[rlhf]]: supervised fine-tuning on demonstration answers, a reward model learned from human rankings, then optimization with PPO. Human raters preferred answers from this 1.3-billion-parameter model over the 175-billion-parameter GPT-3.
 
-## Ý tưởng chính
+## Key ideas
 
-- Ba bước: SFT, reward model, PPO có phạt KL để không lệch quá xa mô hình SFT.
-- Căn chỉnh theo ý người dùng quan trọng hơn chỉ tăng kích thước.
+- Three steps: SFT, a reward model, and PPO with a KL penalty to stay close to the SFT model.
+- Aligning with user intent matters more than raw scale.
 
-## Điểm hay – chưa ổn
+## Strengths and weaknesses
 
-- Hay: quy trình nền tảng của ChatGPT và các trợ lý sau này.
-- Chưa ổn: phụ thuộc vào nhóm người gán nhãn; mô hình vẫn bịa thông tin; PPO khó ổn định (DPO ra đời để đơn giản hóa).
+- Strength: the foundational recipe behind ChatGPT and later assistants.
+- Weakness: depends on the group of labelers; the model still hallucinates; PPO is hard to stabilize (DPO arrived to simplify it).

@@ -15,7 +15,7 @@ export default async function TagsPage() {
         crumbs={[{ label: 'Stephanos', href: '/' }]}
         title="Tags"
         standfirst="Topics that run across the notebook."
-        count={tags.length > 0 ? { value: tags.length, unit: 'tag' } : undefined}
+        count={tags.length > 0 ? { value: tags.length, unit: 'tags' } : undefined}
       />
       {tags.length === 0 ? (
         <p className="text-muted-foreground">No tags yet.</p>

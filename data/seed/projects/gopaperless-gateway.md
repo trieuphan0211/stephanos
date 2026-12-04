@@ -8,8 +8,8 @@ startDate: 2023-08-01
 endDate: 2024-08-31
 ---
 
-Cổng ký tài liệu điện tử, tiền thân của Gopaperless Workflow Portal.
+An electronic document signing gateway, the predecessor of Gopaperless Workflow Portal.
 
-- Tích hợp USB Token (ký phía client), Remote Signing (cloud) và Internal Server Signing tự động.
-- Ký với tư cách khách qua link xác thực có thời hạn, không cần tài khoản.
-- Trình xem tài liệu và kéo-thả để đặt chữ ký, cấu hình luồng ký bằng React.
+- Integrated USB Token (client-side signing), Remote Signing (cloud) and automatic Internal Server Signing.
+- Guest signing through expiring authenticated links, no account needed.
+- A document viewer with drag-and-drop signature placement and signing workflow configuration in React.

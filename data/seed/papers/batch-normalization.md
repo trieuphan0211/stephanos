@@ -19,21 +19,21 @@ bibtex: |
   }
 ---
 
-<!-- Ghi chú do Claude soạn từ bài báo: đọc bài gốc rồi sửa theo cách hiểu của mình. -->
+<!-- Notes drafted by Claude from the paper: read the original and revise them in your own words. -->
 
-## Tóm tắt 3 câu
+## Summary in three sentences
 
-Bài báo chuẩn hóa đầu vào của mỗi lớp theo trung bình và phương sai của mini-batch, rồi cho mạng học lại tỉ lệ và độ dịch. [[batch-normalization]] cho phép dùng learning rate lớn hơn, bớt phụ thuộc vào khởi tạo và có tác dụng điều chuẩn nhẹ. Mạng Inception dùng BN đạt cùng độ chính xác với số bước huấn luyện ít hơn 14 lần.
+The paper normalizes each layer's inputs by the mean and variance of the mini-batch, then lets the network relearn a scale and shift. [[batch-normalization]] allows larger learning rates, reduces dependence on initialization and has a mild regularizing effect. An Inception network with BN reaches the same accuracy in 14 times fewer training steps.
 
-## Ý tưởng chính
+## Key ideas
 
 $$
 \hat x = \frac{x - \mu_B}{\sqrt{\sigma_B^2 + \epsilon}},\qquad y = \gamma \hat x + \beta
 $$
 
-- Lúc suy luận dùng trung bình và phương sai trượt tích lũy khi huấn luyện.
+- At inference time, the running mean and variance accumulated during training are used.
 
-## Điểm hay – chưa ổn
+## Strengths and weaknesses
 
-- Hay: tăng tốc huấn luyện rõ rệt, gần như thành tiêu chuẩn cho CNN.
-- Chưa ổn: lời giải thích "internal covariate shift" bị các nghiên cứu sau đặt nghi vấn; phụ thuộc kích thước batch nên Transformer dùng [[layer-normalization]] thay thế.
+- Strength: speeds up training dramatically and became almost standard for CNNs.
+- Weakness: the "internal covariate shift" explanation was questioned by later work; it depends on batch size, so Transformers use [[layer-normalization]] instead.

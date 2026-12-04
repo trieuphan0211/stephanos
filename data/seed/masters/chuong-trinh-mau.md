@@ -1,14 +1,15 @@
 ---
-title: Chương trình thạc sĩ AI (MẪU)
+title: Master's program in AI (SAMPLE)
+slug: chuong-trinh-thac-si-ai-mau
 tags: [masters]
-university: Đại học Mẫu
+university: Sample University
 program: MSc Artificial Intelligence
-country: (điền quốc gia)
+country: (fill in country)
 deadline: 2027-01-15
-requirements: [CV, Statement of Purpose, 2 thư giới thiệu, Bảng điểm]
+requirements: [CV, Statement of Purpose, 2 recommendation letters, Transcript]
 status: researching
 ---
 
-<!-- MẪU: thay bằng chương trình thật -->
+<!-- SAMPLE: replace with a real program -->
 
-## Ghi chú
+## Notes

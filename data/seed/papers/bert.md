@@ -21,23 +21,23 @@ bibtex: |
   }
 ---
 
-<!-- Ghi chú do Claude soạn từ bài báo: đọc bài gốc rồi sửa theo cách hiểu của mình. -->
+<!-- Notes drafted by Claude from the paper: read the original and revise them in your own words. -->
 
-## Tóm tắt 3 câu
+## Summary in three sentences
 
-BERT tiền huấn luyện encoder Transformer hai chiều trên văn bản không nhãn, rồi fine-tune cho từng tác vụ chỉ với một lớp đầu ra nhỏ. Hai mục tiêu tiền huấn luyện là che từ (masked language model) và dự đoán câu kế tiếp. Mô hình lập kỷ lục trên 11 tác vụ NLP, gồm GLUE và SQuAD.
+BERT pretrains a bidirectional Transformer encoder on unlabeled text, then fine-tunes it for each task with just a small output layer. The two pretraining objectives are masked language modeling and next sentence prediction. The model set new records on 11 NLP tasks, including GLUE and SQuAD.
 
-## Ý tưởng chính
+## Key ideas
 
-- Masked LM: che ngẫu nhiên 15% token và đoán lại, nên mỗi token nhìn được ngữ cảnh cả trái lẫn phải nhờ [[self-attention]].
-- Tiền huấn luyện một lần, [[transfer-learning]] sang nhiều tác vụ.
-- Biểu diễn đầu vào là tổng [[embedding]] của token, vị trí và đoạn câu.
+- Masked LM: randomly mask 15% of tokens and predict them, so every token sees both left and right context through [[self-attention]].
+- Pretrain once, then [[transfer-learning]] to many tasks.
+- The input representation is the sum of token, position and segment [[embedding]]s.
 
-## Điểm hay – chưa ổn
+## Strengths and weaknesses
 
-- Hay: một mô hình nền dùng chung cho nhiều tác vụ, fine-tune rẻ.
-- Chưa ổn: token [MASK] không xuất hiện lúc fine-tune; mục tiêu dự đoán câu kế tiếp về sau (RoBERTa) cho thấy không cần thiết.
+- Strength: one shared foundation model for many tasks, with cheap fine-tuning.
+- Weakness: the [MASK] token never appears during fine-tuning; next sentence prediction later proved unnecessary (RoBERTa).
 
-## Câu hỏi mở & ý tưởng nghiên cứu
+## Open questions and research ideas
 
-- Mô hình encoder-only như BERT còn chỗ đứng gì khi LLM decoder-only làm được cả phân loại?
+- What place is left for encoder-only models like BERT when decoder-only LLMs can also classify?

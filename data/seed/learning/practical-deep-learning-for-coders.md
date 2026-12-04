@@ -9,4 +9,4 @@ progress: 0
 roadmapNode: neural-networks
 ---
 
-Học từ trên xuống: huấn luyện mô hình thật ngay từ bài đầu, lý thuyết đến sau. Hợp với người đã quen lập trình.
+Top-down learning: train real models from the first lesson, theory comes later. A good fit for people who already code.
